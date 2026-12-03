@@ -1,93 +1,114 @@
-# Story Game — Visual Style Guide
+# Willow Bay — Visual Style Guide
 
-The game looks like a bright, chunky console-era island: simple low-poly assets,
-flat colors, cleanly rendered edges, and a cheerful daytime palette. The reference is
-the smooth Animal Crossing-style look — low-poly *assets*, not a pixelated *render*.
-
-Existing content already follows these rules. Everything added later must too.
+The target is a **soft plush diorama**: rounded low-poly forms, hand-painted 256–512 px
+textures, warm high-ambient light, no hard cast shadows, and a gentle world curve. It is
+inspired by the smooth Wii-era *Animal Crossing* look, not by a PS1 render. Everything
+added later must follow these rules.
 
 ## Rendering
 
-- Render at native resolution: **1440x810** internal viewport and window
-  (`project.godot`), `stretch/mode="canvas_items"`. Never use a 480x270-style
-  low-res viewport, `stretch/mode="viewport"`, or nearest-neighbor upscaling.
-- 2x MSAA on 3D, TAA and screen-space AA off. Edges stay crisp and stable, not jagged
-  or shimmering.
-- All 3D materials use `shaders/ps1.gdshader`:
-  - `albedo` — flat color, no textures.
-  - `emission` — optional soft glow for windows and lamps.
-  - `flat_shading` — true, giving clean faceted low-poly planes.
-- **No vertex snapping.** Geometry must not wobble or swim as the camera moves. The
-  low-poly style comes from the blocky shapes and flat colors, not screen jitter.
-- Textures (for future content) use linear filtering with mipmaps, low resolution
-  (128–256 px), painted by hand. No nearest filtering, no pixel-art upscaling.
-- No vignette, CRT/scanline overlay, dithering, or intentional pixelation.
+- Native **1440×810** viewport and window (`project.godot`), `stretch/mode="canvas_items"`,
+  `aspect="expand"`.
+- 2× MSAA on 3D and FXAA on. **No low-resolution viewport, nearest filtering, dithering,
+  scanlines, CRT overlay or intentional pixelation.**
+- Textures are linear-filtered **with mipmaps**, 256–512 px, and stay slightly soft.
+- Materials:
+  - `shaders/world.gdshader` — textured, tinted, curved world surfaces. Roughness 1.0,
+    specular 0.0, no normal maps.
+  - `shaders/foliage.gdshader` — alpha-scissor leaves/fronds, `cull_disabled`,
+    `depth_draw_opaque`.
+  - `shaders/water.gdshader` — unshaded, alpha 0.85, depth-based shallow/deep mix,
+    caustic glints, shore foam and rain rings. The ocean is deliberately **flat**: it
+    does not take the world-curve vertex offset, so the sea reaches the skyline instead
+    of bending below it. Its `horizon_color` is synced to the sky each frame.
+  - `shaders/shadow.gdshader` — soft blue-gray blob shadows on flat quads.
+  - `Style.flat_lit()` — matte StandardMaterial for small untextured details.
+- Terrain and prop materials share the curve uniforms (`curve_strength = 0.0007`,
+  `curve_camera_position`) so the island bends away at the horizon. The ocean and the
+  overview camera opt out of the curve (overview sets `_flat_world`), keeping the map
+  readable and the waterline level.
+- Do not enable directional shadow casting on large ground meshes. Contact is sold with
+  blob shadows and ambient occlusion in the texture, never with dark hard bands.
 
 ## Palette
 
-| Use | Color (linear) |
+| Use | Color |
 | --- | --- |
-| Grass | `0.26, 0.52, 0.17` |
-| Grass alt | `0.22, 0.47, 0.15` |
-| Grass tile border | `0.2, 0.42, 0.13` |
-| Path / dirt | `0.72, 0.58, 0.38` / `0.66, 0.52, 0.34` |
-| Dirt yard | `0.6, 0.48, 0.32` / `0.55, 0.43, 0.28` |
-| Wall plaster | `0.86, 0.8, 0.66` |
-| Roof clay | `0.56, 0.23, 0.16` |
-| Door / crate wood | `0.44, 0.27, 0.15` / `0.6, 0.43, 0.24` |
-| Stone | `0.62, 0.62, 0.58` |
-| Fence wood | `0.7, 0.53, 0.32` |
-| Pine foliage | `0.23, 0.52, 0.19` / `0.18, 0.44, 0.15` |
-| Round canopy | `0.21, 0.52, 0.19` / `0.16, 0.43, 0.15` |
-| Bush / hill | `0.2, 0.49, 0.18` / `0.24, 0.44, 0.2` |
-| Flowers | yellow `0.95, 0.78, 0.2`, red `0.82, 0.24, 0.2`, pink `0.9, 0.52, 0.68` |
-| Sky top / horizon | `0.25, 0.52, 0.85` / `0.72, 0.85, 0.93` |
-| Fog | `0.78, 0.87, 0.92` |
-| Warm sun / cool fill | `1, 0.97, 0.9` / `0.6, 0.72, 0.9` |
+| Turf base | `#6C9D4A` with warm yellow-green mottling |
+| Turf light / dark | `#86B45C` / `#5B8A3F` |
+| Dirt path | `#C9923A`, `#A8742A`, `#E0B25A`, `#8A5A2B` |
+| Sand | `#E8CF98` with fine shell specks |
+| Plaza stone | `#CBC5B8` and `#BAB4A7` diamond tiles |
+| Cliff strata | muted rose, tan and mauve horizontal bands |
+| Water shallow / deep | `#3FA6E0` / `#1757A8`; foam `#8FD0F5` |
+| Sky top / horizon | `#174CC2` / `#A8D8F4` |
+| Cottage wall | `#F8F1E4` |
+| Roof / shutters | `#3F78D2` / `#6E9FCB` |
+| Timber / door | `#9B4A32` / `#A8482A` |
+| Hat cream / band | `#F6EBD0` / `#2E8E82`, gold stars `#F0C045` |
+| Pig / boar coat | `#F2A9B8` / `#B98558` |
+| Blush | `#F7A59A` |
+| Parasol / towel | cream `#F6EBD0`, gold `#F0C045`, teal `#63A9A0` |
 
-Colors are bright and saturated but soft — toy-like, never neon or muddy. Keep large
-surfaces in the green/earth family; save strong reds, yellows, and pinks for small
-props and story beats.
+Large surfaces stay in the green/earth family. Strong pinks, reds, golds and teals are
+reserved for characters and small props. No neon lime, no pure black, no muddy gray.
 
 ## Geometry
 
-- Build from boxes, prisms, cylinders, and low-segment spheres. Cylinders use 5–8 radial
-  segments; spheres use 5–7 segments and 3–4 rings. Crisp facets are welcome; smooth
-  subdivided surfaces are not.
-- Characters are blocky and stubby: head ~1/4 of total height, visible hair cap, dark
-  eyes, chunky boots. Keep silhouettes readable from the fixed camera.
-- Buildings are boxes with prism gable roofs, flat oversized door/window slabs, and a
-  chimney. Trim is separate boxes — no bevels.
-- Props live in `scenes/props/` as self-contained scenes so they can be reused. Solid
-  props get a `StaticBody3D` + collision shape.
-- Distant set dressing (hills, clouds) should not cast shadows.
+- Rounded boxes and superellipsoids first; spheres are squashed for bean-like bodies.
+  Cylinders use 16–20 radial segments, spheres 18–24 segments. Silhouettes are smooth, not
+  faceted or blocky.
+- Characters are **two heads tall**: oversized rounded head, tiny body, stubby limbs,
+  mitten hands, simple oval feet. Eyes are dark ovals; blush and a small smile are
+  separate flat shapes.
+- Buildings are rounded plaster volumes with oversized rounded roofs, cream trim, blue
+  shutters and a warm timber door. Chimneys are short and chunky.
+- Props are built from the same vocabulary: rounded crates, barrels, stone lamps, a
+  striped market stall, a blue ATM with a cream `ATM` plaque, a wooden bench, palms with
+  ringed tapered trunks, and the golden axe wedged in a stump by the east cliff.
+- Trees: rounded canopy clusters, never cones or pixel foliage. Palms use a single
+  tapered ringed trunk and broad serrated fronds.
+- Distant islands are smooth green mounds on pale cliff bases; clouds are clusters of
+  rounded puffs with no hard edges.
 
-## Ground
+## World and camera
 
-- Ground, paths, and yards use `shaders/ground.gdshader`: world-space square tiles with
-  a soft rounded highlight inside each tile, a subtle darker seam, and organic color
-  patches. It should read as a mowed lawn, not a pixel grid.
-- Grass: `cell_size = 3.0`, `line_width = 0.05`.
-- Path: `cell_size = 1.0`, warm tan palette.
-- Dirt yard: `cell_size = 1.5`, sits just above the grass (y ≈ 0.015).
-- The ground plane does not cast shadows, which avoids shadow acne on the large plane.
+- Island footprint `54 × 44` m (`HALF_X = 27`, `HALF_Z = 22`). North and east/west edges
+  drop as striped cliffs; the south edge is a walkable **17° sand slope** into the sea.
+  The beach spans the full 54 m width and the south boundary sits at z 31.6. The east
+  outcrop is 15 m long so its end stays outside the cliff close-up.
+- Raised northern terrace at `y = 2.2`, with a striped cliff face, grass lip and a ramp.
+- The camera is a fixed third-person rig: distance **6.1 m**, pitch **−12°**, FOV **40°**,
+  damped follow, collision ray, and a **Tab** overview pull-back.
+- Frame the player **lower-center**, the cottage left, and the plaza/bench right. Keep the
+  horizon around 25–30% of screen height.
 
-## Lighting, sky, fog
+## Light, sky and weather
 
-- One warm `DirectionalLight3D` sun (energy ≈ 1.2, soft shadows, bias 0.5,
-  normal bias 2.0, max distance 40) plus a dim cool fill light (≈ 0.25).
-- `WorldEnvironment`: procedural gradient sky (bright blue to pale horizon), ambient
-  light from the sky (≈ 0.85), Filmic tonemapping with exposure ≈ 1.04, saturation
-  ≈ 1.1. No glow and no vignette.
-- Depth fog is light blue-white and gentle: `fog_depth_begin ≈ 40`,
-  `fog_depth_end ≈ 160`. The horizon stays visible with soft hills and clouds.
-- Mood: clear late-morning island weather. For night/rain beats, darken the sky and fog
-  and add warm point lights, but keep the flat shading, clean edges, and palette logic.
+- Ambient `#E6EEDD` at **0.75** energy; warm sun **0.98**; cool fill **0.26**.
+- Filmic tonemapping, exposure **0.9**, white **6.0**.
+- Procedural gradient sky: deep blue `#174CC2` top, pale `#A8D8F4` horizon; sky curve
+  **0.10**.
+- Depth fog: **0.30** density, begin **48 m**, end **230 m**, aerial perspective **0.12**,
+  sky affect **0.28**. The horizon should melt into pale blue, never a hard band.
+- Day, dusk, night and rain palettes live in `world.gd` (`SKY_DAY`, `SKY_DUSK`,
+  `SKY_NIGHT`, `SKY_RAIN`). Rain adds screen-space streaks, water ripples, a desaturated
+  sky and the held umbrella.
 
-## UI and future content
+## UI
 
-- UI is clean and readable at native resolution: simple flat-color panels, short labels,
-  no faux low-res pixel fonts or dithering.
-- New content must match the same low-poly vocabulary and palette. No photoreal textures,
-  normal maps, rim lighting, bloom-heavy effects, or smooth animation curves.
-- When in doubt, make the shape chunkier and the color flatter — then render it clean.
+- Cream rounded panels (`#FBF4E4`), soft brown text (`#5B4636`), thin tan borders,
+  generous padding, no pixel fonts and no hard drop shadows.
+- Prompts are small floating pills; dialogue is a larger bottom panel with a name tag.
+- The cursor is a cream glove pointing hand, hidden while the mouse is captured.
+- Tool chip, prompts and dialogue must stay legible at 1440×810 and on a phone-width
+  window; no fixed pixel layouts that clip.
+
+## Future content checklist
+
+1. Build the shape from rounded primitives, then texture it at 256–512 px.
+2. Use a palette entry above or derive a tint from one; keep saturation soft.
+3. Give it a blob shadow and a collider if it is solid.
+4. Check it from the fixed camera and the overview; no floating props, no clipped slopes.
+5. If it moves, use eased sine curves, squash-and-stretch and a small overshoot.
+6. Update `STYLE_NOTES.md` when a new tuning value becomes part of the look.

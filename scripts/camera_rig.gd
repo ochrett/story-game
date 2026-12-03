@@ -1,31 +1,93 @@
 extends Node3D
 
-@export var mouse_sensitivity := 0.0035
-@export var distance := 4.0
-@export var start_pitch_deg := -18.0
-@export var min_pitch_deg := -75.0
-@export var max_pitch_deg := 15.0
+## Fixed, gently damped third-person camera in the Animal Crossing tradition.
+## The pivot is top-level so turning the character never whips the camera.
 
-@onready var camera: Camera3D = $Camera3D
+@export var distance := 6.1
+@export var pitch_deg := -12.0
+@export var fov := 40.0
+@export var follow_height := 1.78
+@export var follow_speed := 7.0
+@export var look_ahead := 0.22
+@export var overview := false
+@export var overview_distance := 25.0
+@export var overview_pitch := -53.0
+@export var debug_freeze := false
 
-var _orbiting := false
-
+var camera: Camera3D
+var _smooth_target := Vector3.ZERO
+var _overview_blend := 0.0
+var _initialized := false
 
 func _ready() -> void:
-	rotation.x = deg_to_rad(start_pitch_deg)
-	camera.position = Vector3(0.0, 0.0, distance)
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	top_level = true
+	camera = get_node_or_null("Camera3D")
+	if camera:
+		camera.fov = fov
+		camera.current = true
+	reset()
 
+func reset() -> void:
+	var p := get_parent() as Node3D
+	if p == null:
+		return
+	_smooth_target = p.global_position + Vector3.UP * follow_height
+	global_position = _smooth_target
+	_initialized = true
+	_apply_camera(0.0, true)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		_orbiting = event.pressed
-		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED if _orbiting else Input.MOUSE_MODE_VISIBLE)
-		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and _orbiting:
-		rotation.y -= event.relative.x * mouse_sensitivity
-		rotation.x = clampf(
-			rotation.x - event.relative.y * mouse_sensitivity,
-			deg_to_rad(min_pitch_deg),
-			deg_to_rad(max_pitch_deg)
-		)
+	if debug_freeze:
+		return
+	if event.is_action_pressed("overview"):
+		overview = not overview
+
+func _process(delta: float) -> void:
+	if debug_freeze or camera == null:
+		return
+	var p := get_parent() as CharacterBody3D
+	if p == null:
+		return
+	if not _initialized:
+		reset()
+		return
+	var target := p.global_position + Vector3.UP * follow_height
+	target += Vector3(p.velocity.x, 0.0, p.velocity.z) * look_ahead
+	var t := 1.0 - exp(-follow_speed * delta)
+	_smooth_target = _smooth_target.lerp(target, t)
+	global_position = _smooth_target
+	var goal := 1.0 if overview else 0.0
+	_overview_blend = lerp(_overview_blend, goal, 1.0 - exp(-3.5 * delta))
+	_apply_camera(delta, false)
+
+func _apply_camera(_delta: float, snap: bool) -> void:
+	if camera == null:
+		return
+	var blend := smoothstep(0.0, 1.0, _overview_blend)
+	var pitch: float = lerp(pitch_deg, overview_pitch, blend)
+	rotation = Vector3(deg_to_rad(pitch), 0.0, 0.0)
+	var wanted: float = lerp(distance, overview_distance, blend)
+	var actual: float = wanted
+	var p := get_parent() as CollisionObject3D
+	if p and not snap:
+		var from := global_position
+		var to := global_transform * Vector3(0.0, 0.0, wanted)
+		var query := PhysicsRayQueryParameters3D.create(from, to)
+		query.exclude = [p.get_rid()]
+		query.collision_mask = 0xFFFFFFFF
+		var hit := p.get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			actual = maxf(1.1, from.distance_to(hit.position) - 0.35)
+	camera.position = Vector3(0.0, 0.0, actual)
+	camera.fov = lerp(fov, 35.0, blend)
+
+func debug_frame(cam_pos: Vector3, look_target: Vector3, cam_fov: float = 40.0) -> void:
+	debug_freeze = true
+	if camera == null:
+		camera = get_node_or_null("Camera3D")
+	if camera == null:
+		return
+	camera.global_position = cam_pos
+	camera.look_at(look_target, Vector3.UP)
+	camera.fov = cam_fov
+	camera.current = true
