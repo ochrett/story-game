@@ -19,6 +19,7 @@ var _height := 1.7
 
 func _ready() -> void:
 	_build()
+	_build_tools()
 
 func _build() -> void:
 	var skin := Style.flat_material(Color("#F9D9B8"), Vector2(1, 1))
@@ -156,6 +157,7 @@ func _process(delta: float) -> void:
 		if _face:
 			_face.texture = Style.texture("face_neutral.png")
 
+	_animate_tools(delta)
 	_update_shadow(p, delta)
 
 func _update_shadow(p: CharacterBody3D, delta: float) -> void:
@@ -185,3 +187,94 @@ func set_expression(kind: String) -> void:
 	elif kind == "blink":
 		tex = "face_blink.png"
 	_face.texture = Style.texture(tex)
+# --------------------------------------------------------------------------
+# Held tools: props strapped to the right hand, switched with Q or 1-5.
+# The umbrella is mounted over the shoulder so it clears the tall hat.
+# --------------------------------------------------------------------------
+
+const TOOL_NAMES := ["Axe", "Fishing Rod", "Net", "Golden Axe", "Umbrella"]
+
+var _hand_anchor: Node3D
+var _tools: Array[Node3D] = []
+var _umbrella: Node3D
+var _tool_index := 0
+var _swing := 0.0
+
+func _build_tools() -> void:
+	_hand_anchor = Node3D.new()
+	_hand_anchor.name = "HandAnchor"
+	_hand_anchor.position = Vector3(0, -0.33, 0.0)
+	_hand_anchor.scale = Vector3.ONE * 1.15
+	_arm_r.add_child(_hand_anchor)
+
+	var steel := Style.flat_lit(Color("#C9D6E2"))
+	var wood := Style.world_material("door_wood.png", Color("#D7A878"), Vector2(1, 1))
+	var gold := Style.flat_lit(Color("#E8BE45"))
+	var net := Style.flat_lit(Color("#F2F0E6"))
+
+	for kind in ["axe", "rod", "net", "gold"]:
+		var root := Node3D.new()
+		root.name = "Tool_" + kind
+		root.visible = false
+		_hand_anchor.add_child(root)
+		_tools.append(root)
+		match kind:
+			"axe", "gold":
+				var head_mat: Material = steel if kind == "axe" else gold
+				Style.add_mesh(root, Style.cylinder(0.022, 0.026, 0.62, 10), wood, Vector3(0, 0.20, 0))
+				Style.add_mesh(root, Style.superellipsoid(Vector3(0.16, 0.11, 0.035), 0.25, 18, 10), head_mat, Vector3(0.03, 0.50, 0), Vector3(0, 0, -8))
+				Style.add_mesh(root, Style.superellipsoid(Vector3(0.05, 0.07, 0.045), 0.3, 10, 6), head_mat, Vector3(-0.12, 0.50, 0))
+			"rod":
+				Style.add_mesh(root, Style.cylinder(0.018, 0.030, 1.05, 10), wood, Vector3(0, 0.42, 0), Vector3(14, 0, 0))
+				Style.add_mesh(root, Style.cylinder(0.024, 0.026, 0.10, 10), Style.flat_lit(Color("#4A6A8C")), Vector3(0, 0.02, 0))
+			"net":
+				Style.add_mesh(root, Style.cylinder(0.022, 0.026, 0.70, 10), wood, Vector3(0, 0.25, 0))
+				Style.add_mesh(root, Style.cylinder(0.16, 0.16, 0.30, 18), net, Vector3(0, 0.70, 0), Vector3(0, 0, 90), Vector3(1, 1, 0.35))
+
+	# Umbrella lives on the model, not the hand, so its canopy sits above the hat.
+	_umbrella = Node3D.new()
+	_umbrella.name = "Umbrella"
+	_umbrella.position = Vector3(0.34, 0, -0.02)
+	_umbrella.visible = false
+	_model.add_child(_umbrella)
+	Style.add_mesh(_umbrella, Style.cylinder(0.018, 0.022, 1.72, 8), Style.flat_lit(Color("#8A6A50")), Vector3(0, 1.40, 0))
+	Style.add_mesh(_umbrella, Style.sphere(0.64, 0.40, 30, 12), Style.world_material("umbrella_green.png", Color.WHITE, Vector2(1, 1)), Vector3(0, 2.38, 0))
+	Style.add_mesh(_umbrella, Style.cylinder(0.60, 0.18, 0.18, 30), Style.flat_lit(Color("#F3E8D2")), Vector3(0, 2.20, 0))
+	Style.add_mesh(_umbrella, Style.sphere(0.042, 0.08, 10, 6), Style.flat_lit(Color("#E8BE45")), Vector3(0, 2.58, 0))
+
+	select_slot(-1)
+
+func select_slot(index: int) -> void:
+	_tool_index = clampi(index, -1, 4)
+	for i in range(_tools.size()):
+		_tools[i].visible = i == _tool_index
+	if _umbrella:
+		_umbrella.visible = _tool_index == 4
+	var ui := get_tree().get_first_node_in_group("ui")
+	if ui and ui.has_method("show_tool"):
+		ui.show_tool("" if _tool_index < 0 else TOOL_NAMES[_tool_index])
+
+func current_tool() -> int:
+	return _tool_index
+
+func use_tool() -> void:
+	if _tool_index < 0:
+		return
+	_swing = 1.0
+	var player := get_parent() as Node3D
+	var world := get_tree().current_scene
+	if world and world.has_method("tool_used"):
+		world.tool_used(self, TOOL_NAMES[_tool_index], player)
+
+func _animate_tools(delta: float) -> void:
+	_swing = move_toward(_swing, 0.0, delta * 3.2)
+	if _umbrella and _umbrella.visible:
+		_umbrella.rotation.z = sin(_time * 1.7) * 0.025
+		_umbrella.position.y = 0.02 + sin(_time * 2.3) * 0.012
+	if _tool_index < 0 or _tool_index >= _tools.size():
+		return
+	var lift := sin(_swing * PI) * 1.5
+	var tool := _tools[_tool_index]
+	tool.rotation.x = 0.18 + lift
+	_arm_r.rotation.x += -sin(_swing * PI) * 1.6
+

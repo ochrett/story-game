@@ -6,10 +6,12 @@ extends CharacterBody3D
 @export var villager_name := "Pip"
 @export var face_texture := "face_neutral.png"
 @export var coat := Color("#F6C25A")
+@export var shirt := Color("#7FB6D8")
 @export var snout := true
 @export var home := Vector3.ZERO
 @export var wander_radius := 3.2
 @export var greeting := ["Hello there!", "Welcome to Willow Bay.", "Nice weather for a stroll, hm?"]
+@export var locked_facing := false
 
 var _model: Node3D
 var _head: Node3D
@@ -76,9 +78,13 @@ func _build() -> void:
 	_model.name = "Model"
 	add_child(_model)
 
-	# plump body
+	# plump body with a little knitted vest
 	Style.add_mesh(_model, Style.superellipsoid(Vector3(0.34, 0.30, 0.28), 0.55, 28, 16), fur, Vector3(0, 0.52, 0))
-	Style.add_mesh(_model, Style.superellipsoid(Vector3(0.24, 0.22, 0.22), 0.55, 24, 14), cream, Vector3(0, 0.48, -0.08))
+	Style.add_mesh(_model, Style.superellipsoid(Vector3(0.35, 0.20, 0.285), 0.55, 28, 16), Style.flat_material(shirt, Vector2(1, 1)), Vector3(0, 0.60, 0))
+	Style.add_mesh(_model, Style.superellipsoid(Vector3(0.24, 0.17, 0.22), 0.55, 24, 14), cream, Vector3(0, 0.46, -0.08))
+	for x in [-0.10, 0.10]:
+		Style.add_mesh(_model, Style.sphere(0.035, 0.07, 10, 6), Style.flat_material(Color("#E8B83A"), Vector2(1, 1)), Vector3(x, 0.57, -0.285))
+	Style.add_mesh(_model, Style.sphere(0.075, 0.15, 12, 8), fur_light, Vector3(0, 0.50, 0.30))
 	# little feet
 	_leg_l = Node3D.new(); _leg_l.position = Vector3(-0.13, 0.24, 0); _model.add_child(_leg_l)
 	_leg_r = Node3D.new(); _leg_r.position = Vector3(0.13, 0.24, 0); _model.add_child(_leg_r)
@@ -120,6 +126,11 @@ func _create_shadow() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= 22.0 * delta
+	if locked_facing:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
 	_next_think -= delta
 	if _next_think <= 0.0:
 		_next_think = randf_range(3.5, 7.5)

@@ -52,13 +52,13 @@ def stamp(draw, pts, fill, S, shadow=None):
 # Smooth painted turf with a faint stipple. Detail comes from flowers, props
 # and lighting; keeping the base quiet avoids a boiling, high-contrast carpet.
 S = 512
-grass = Image.new("RGBA", (S, S), (116, 172, 78, 255))
-grass = macro(grass, 0.035, 128)
+grass = Image.new("RGBA", (S, S), (108, 157, 74, 255))
+grass = macro(grass, 0.05, 96)
 gd = ImageDraw.Draw(grass, "RGBA")
 for i in range(900):
     x = random.uniform(0, S); y = random.uniform(0, S)
     rx = random.uniform(1.4, 3.2); ry = rx * random.uniform(0.6, 1.0)
-    col = random.choice([(126, 182, 84), (104, 162, 72), (136, 190, 92)])
+    col = random.choice([(118, 167, 80), (97, 145, 66), (129, 175, 88)])
     gd.ellipse([x - rx, y - ry, x + rx, y + ry], fill=col + (random.randint(10, 22),))
 # a scattering of tiny three-leaf clovers, all close in value
 leaf_cols = [(112, 170, 78), (120, 178, 84), (128, 184, 90)]
@@ -259,8 +259,8 @@ s = 128
 yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
 u = xx + yy; v = xx - yy
 parity = (np.floor(u / s) + np.floor(v / s)).astype(np.int64) % 2
-c1 = np.array([173, 129, 88], np.float32)
-c2 = np.array([153, 106, 68], np.float32)
+c1 = np.array([203, 197, 184], np.float32)
+c2 = np.array([186, 180, 167], np.float32)
 arr = np.where(parity[..., None] == 0, c1, c2)
 # bevel and AO seams
 e1 = np.minimum(np.mod(u, s), s - np.mod(u, s))
@@ -407,20 +407,26 @@ for k in range(26):
     hd.ellipse([x - r, y - r, x + r, y + r], fill=(84, 170, 148, 150))
 save(hat, "hat_stars.png")
 
-def plaid(name, base, line1, line2):
-    im = Image.new("RGBA", (256, 256), base + (255,))
+def parasol(name, green, cream, seam):
+    # Eight alternating gores; when wrapped round the dome they read as
+    # stitched fabric panels rather than a woven basket.
+    im = Image.new("RGBA", (512, 128), cream + (255,))
     d = ImageDraw.Draw(im, "RGBA")
-    for x in range(0, 256, 32):
-        d.rectangle([x, 0, x + 12, 256], fill=line1 + (180,))
-    for y in range(0, 256, 32):
-        d.rectangle([0, y, 256, y + 12], fill=line2 + (170,))
-    for x in range(16, 256, 64):
-        d.line([x, 0, x, 256], fill=(255, 255, 255, 100), width=3)
-    for y in range(16, 256, 64):
-        d.line([0, y, 256, y], fill=(255, 255, 255, 100), width=3)
+    for i in range(8):
+        x = i * 64
+        if i % 2 == 0:
+            d.rectangle([x, 0, x + 64, 128], fill=green + (255,))
+        d.line([x, 0, x, 128], fill=seam + (255,), width=3)
+    for i in range(0, 8, 2):
+        for k in range(5):
+            cx = i * 64 + random.uniform(12, 52)
+            cy = random.uniform(18, 110)
+            r = random.uniform(3.0, 5.5)
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=cream + (230,))
+    im = im.filter(ImageFilter.GaussianBlur(0.6))
     save(im, name)
-plaid("umbrella_green.png", (64, 126, 74), (236, 232, 210), (42, 90, 52))
-plaid("umbrella_lilac.png", (156, 128, 190), (240, 224, 244), (112, 84, 146))
+parasol("umbrella_green.png", (62, 132, 76), (244, 238, 216), (40, 86, 50))
+parasol("umbrella_lilac.png", (154, 126, 188), (248, 232, 246), (104, 78, 138))
 
 shirt = Image.new("RGBA", (256, 256), (248, 246, 238, 255))
 shd = ImageDraw.Draw(shirt, "RGBA")

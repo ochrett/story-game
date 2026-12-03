@@ -72,6 +72,9 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("tool_use") and controls_enabled:
 		if visual.has_method("use_tool"):
 			visual.use_tool()
+	if Input.is_action_just_pressed("tool_next") and controls_enabled:
+		if visual.has_method("select_slot") and visual.has_method("current_tool"):
+			visual.select_slot((int(visual.call("current_tool")) + 1) % 5)
 	for i in range(1, 6):
 		if Input.is_action_just_pressed("tool_%d" % i) and controls_enabled:
 			if visual.has_method("select_slot"):

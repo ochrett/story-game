@@ -21,7 +21,7 @@ void vertex() {
 
 void fragment() {
 	vec4 tex = texture(albedo_tex, UV);
-	ALBEDO = tex.rgb * tint.rgb;
+	ALBEDO = tex.rgb * tint.rgb * COLOR.rgb;
 	EMISSION = emission_color.rgb;
 	ROUGHNESS = roughness_value;
 	METALLIC = 0.0;

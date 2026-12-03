@@ -15,7 +15,7 @@ const LEAF_MID := Color("#5AA457")
 const LEAF_LIGHT := Color("#7CBE68")
 const BLUE := Color("#4D86C4")
 const SHUTTER := Color("#6E9FCB")
-const ROOF_BLUE := Color("#4A86D8")
+const ROOF_BLUE := Color("#3F78D2")
 
 static func box(size: Vector3) -> BoxMesh:
 	var m := BoxMesh.new()
@@ -99,6 +99,13 @@ static func build_house(parent: Node3D, pos: Vector3) -> Node3D:
 	Style.add_mesh(root, Style.sphere(0.068, 0.136, 12, 8), gold, Vector3(0.97, 1.05, 2.91))
 	Style.add_mesh(root, box(Vector3(1.70, 0.10, 0.76)), Style.flat_material(STONE), Vector3(0.55, 0.05, 3.02))
 
+	# small flat porch awning, tilted just enough to shed rain
+	Style.add_mesh(root, box(Vector3(1.92, 0.09, 0.82)), roof, Vector3(0.55, 2.56, 3.02), Vector3(9, 0, 0))
+	Style.add_mesh(root, box(Vector3(2.00, 0.10, 0.07)), trim, Vector3(0.55, 2.48, 3.42))
+	for bx in [-0.36, 1.46]:
+		Style.add_mesh(root, box(Vector3(0.07, 0.56, 0.07)), trim, Vector3(bx, 2.28, 3.31))
+		Style.add_mesh(root, box(Vector3(0.07, 0.07, 0.62)), trim, Vector3(bx, 2.56, 3.08))
+
 	# windows with blue shutters and flower boxes
 	for wx in [-1.85, 2.15]:
 		Style.add_mesh(root, box(Vector3(0.95, 1.05, 0.10)), trim, Vector3(wx, 1.88, 2.73))
@@ -155,7 +162,7 @@ static func build_fence_run(parent: Node3D, a: Vector3, b: Vector3) -> Node3D:
 	for i in range(posts):
 		var x := -length * 0.5 + i * length / float(maxi(1, posts - 1))
 		Style.add_mesh(root, box(Vector3(0.13, 1.02, 0.13)), white, Vector3(x, 0.51, 0))
-		Style.add_mesh(root, Style.sphere(0.09, 0.18, 10, 6), white, Vector3(x, 1.04, 0))
+		Style.add_mesh(root, Style.cylinder(0.10, 0.10, 0.06, 12), white, Vector3(x, 1.04, 0))
 	Style.blob_shadow(root, Vector3.ZERO, length * 1.05, 0.04)
 	add_collider(root, Vector3(length, 1.1, 0.12), Vector3(0, 0.55, 0), Vector3.ZERO, "FenceBody")
 	return root
@@ -212,9 +219,7 @@ static func build_tree(parent: Node3D, pos: Vector3, kind: String = "cedar", see
 	else:
 		var height := rng.randf_range(2.25, 2.65)
 		Style.add_mesh(root, Style.cylinder(0.22, 0.36, height, 12), bark, Vector3(0, height * 0.5, 0))
-		# two gentle branches
-		for side in [-1.0, 1.0]:
-			Style.add_mesh(root, Style.cylinder(0.10, 0.16, 1.4, 10), bark, Vector3(0.32 * side, height - 0.25, 0), Vector3(0, 0, 28 * side))
+		# branches stay hidden under the crown, like the reference art
 		var blobs := [
 			[Vector3(0, height + 0.85, 0), Vector3(2.05, 1.25, 1.95), 0],
 			[Vector3(1.25, height + 0.60, 0.30), Vector3(1.15, 0.90, 1.10), 1],
@@ -226,7 +231,21 @@ static func build_tree(parent: Node3D, pos: Vector3, kind: String = "cedar", see
 		for blobs_spec in blobs:
 			var b: Array = blobs_spec
 			var m: Material = leaves if b[2] == 0 else (leaves_light if b[2] == 1 else leaves_dark)
-			Style.add_mesh(root, Style.superellipsoid(b[1], 0.85, 26, 14), m, b[0], Vector3(0, rng.randf_range(-20, 20), 0))
+			var lump: ArrayMesh = Style.superellipsoid(b[1], 0.85, 26, 14)
+			# hand-painted look: shade the underside down and lift the sunlit top
+			var cols := PackedColorArray()
+			var verts := lump.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+			var horizon: float = float(b[0].y)
+			var top: float = horizon + float(b[1].y) * 1.25
+			for v in verts:
+				var k := clampf((v.y + horizon - (horizon - b[1].y)) / maxf(0.001, top - (horizon - b[1].y)), 0.0, 1.0)
+				var shade := Color(0.76, 0.80, 0.72).lerp(Color(1.14, 1.16, 1.08), smoothstep(0.0, 1.0, k))
+				cols.push_back(Color(shade.r, shade.g, shade.b, 1.0))
+			var arrays := lump.surface_get_arrays(0)
+			arrays[Mesh.ARRAY_COLOR] = cols
+			lump.surface_remove(0)
+			lump.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			Style.add_mesh(root, lump, m, b[0], Vector3(0, rng.randf_range(-20, 20), 0))
 		if kind == "fruit":
 			for i in range(7):
 				var a := rng.randf_range(0, TAU)
@@ -371,6 +390,16 @@ static func build_stall(parent: Node3D, pos: Vector3, yaw_deg: float = 0) -> Nod
 			Style.add_mesh(root, Style.cylinder(0.055, 0.07, 2.3, 10), white, Vector3(x, 1.15, z))
 	Style.add_mesh(root, box(Vector3(3.1, 0.10, 1.7)), awning, Vector3(0, 2.36, 0), Vector3(-9, 0, 0))
 	Style.add_mesh(root, box(Vector3(3.1, 0.28, 0.06)), awning, Vector3(0, 2.16, 0.83))
+	# scalloped valance under the front edge
+	for i in range(9):
+		Style.add_mesh(root, Style.sphere(0.172, 0.34, 12, 6), awning, Vector3(-1.38 + i * 0.345, 2.02, 0.86))
+	# wooden produce crates and a leafy bin
+	for c in [[Vector3(-1.05, 0, 1.05), Color("#C08A5E")], [Vector3(-0.25, 0, 1.12), Color("#B5855A")], [Vector3(0.62, 0, 1.08), Color("#C79767")]]:
+		Style.add_mesh(root, box(Vector3(0.52, 0.40, 0.46)), material("door_wood.png", c[1], Vector2(1, 1)), c[0] + Vector3(0, 0.20, 0))
+		for k in range(3):
+			Style.add_mesh(root, Style.sphere(0.075, 0.15, 10, 6), Style.flat_material([Color("#E8584C"), Color("#F0C045"), Color("#8FC153")][(k + int(c[0].x * 3.0)) % 3]), c[0] + Vector3(-0.14 + k * 0.14, 0.44, 0.0))
+	for i in range(3):
+		Style.add_mesh(root, Style.sphere(0.14, 0.24, 12, 8), Style.flat_material(Color("#6FAE5C"), Vector2(1, 1)), Vector3(1.42, 0.20 + i * 0.16, 1.10), Vector3(0, i * 40.0, 0))
 	Style.add_mesh(root, box(Vector3(2.4, 0.55, 0.08)), Style.flat_material(Color("#F7EEDC")), Vector3(0, 1.55, 0.82))
 	Style.flat_label(root, "FRUIT", Vector3(0, 1.58, 0.89), 44, Color("#8A4E3A"))
 	for i in range(3):

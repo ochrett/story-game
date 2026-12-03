@@ -4,7 +4,7 @@ extends Node3D
 ## The pivot is top-level so turning the character never whips the camera.
 
 @export var distance := 6.1
-@export var pitch_deg := -9.5
+@export var pitch_deg := -12.0
 @export var fov := 40.0
 @export var follow_height := 1.78
 @export var follow_speed := 7.0

@@ -12,6 +12,9 @@ var _bubble_timer := 0.0
 var _prompt_alpha := 0.0
 var _cursor: TextureRect
 var dialogue_open := false
+var _flush_timer := -1.0
+var _tool_label: Label
+var _tool_chip: PanelContainer
 
 func _ready() -> void:
 	add_to_group("ui")
@@ -92,6 +95,28 @@ func _build() -> void:
 	_cursor.visible = false
 	root.add_child(_cursor)
 
+	var chip := PanelContainer.new()
+	_tool_chip = chip
+	chip.name = "ToolChip"
+	chip.add_theme_stylebox_override("panel", _round(Color(1, 0.99, 0.95, 0.88), Color("#D9C9A8"), 16))
+	chip.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	chip.position = Vector2(-232, 22)
+	chip.custom_minimum_size = Vector2(210, 0)
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(chip)
+	_tool_label = Label.new()
+	_tool_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tool_label.add_theme_font_size_override("font_size", 20)
+	_tool_label.add_theme_color_override("font_color", Color("#5B4636"))
+	chip.add_child(_tool_label)
+	chip.visible = false
+
+func show_tool(tool_name: String) -> void:
+	if _tool_label:
+		_tool_label.text = tool_name + "   [Q]"
+	if _tool_chip:
+		_tool_chip.visible = tool_name != ""
+
 func set_prompt(text: String) -> void:
 	if text == "":
 		_prompt_alpha = 0.0
@@ -107,6 +132,10 @@ func say(speaker: String, line: String) -> void:
 	_bubble_timer = 600.0
 	dialogue_open = true
 
+func auto_close(seconds: float) -> void:
+	dialogue_open = false
+	_flush_timer = seconds
+
 func advance() -> void:
 	dialogue_open = false
 	_bubble_timer = 0.0
@@ -118,6 +147,10 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_bubble_timer -= delta
+	if _flush_timer > 0.0:
+		_flush_timer -= delta
+		if _flush_timer <= 0.0:
+			_bubble_timer = 0.0
 	if dialogue_open:
 		_prompt_alpha = 0.0
 	var want := 1.0 if _bubble_timer > 0.0 else 0.0
