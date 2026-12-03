@@ -369,6 +369,16 @@ static func build_atm(parent: Node3D, pos: Vector3) -> Node3D:
 			Style.add_mesh(root, box(Vector3(0.065, 0.05, 0.03)), screen, Vector3(-0.10 + j * 0.10, 0.88 + i * 0.09, 0.545))
 	Style.add_mesh(root, box(Vector3(0.34, 0.05, 0.04)), Style.flat_material(Color("#203A3A")), Vector3(0, 0.72, 0.545))
 	Style.add_mesh(root, box(Vector3(0.72, 0.10, 0.06)), trim, Vector3(0, 1.72, 0.50))
+	Style.add_mesh(root, box(Vector3(0.64, 0.22, 0.05)), trim, Vector3(0, 1.75, 0.60))
+	var label := Label3D.new()
+	label.text = "ATM"
+	label.font_size = 64
+	label.pixel_size = 0.005
+	label.modulate = Color("#244A66")
+	label.outline_size = 0
+	label.position = Vector3(0, 1.75, 0.632)
+	label.no_depth_test = false
+	root.add_child(label)
 	Style.add_mesh(root, Style.sphere(0.045, 0.09, 10, 6), green, Vector3(0.62, 1.56, 0.45))
 	Style.blob_shadow(root, Vector3.ZERO, 1.7, 0.04)
 	add_collider(root, Vector3(1.0, 1.9, 0.75), Vector3(0, 0.95, 0), Vector3.ZERO, "ATM_Body")
@@ -447,7 +457,7 @@ static func build_palm(parent: Node3D, pos: Vector3, height: float = 4.6, lean: 
 		Style.add_mesh(root, Style.cylinder(rr + 0.014, rr + 0.020, 0.045, 14),
 			Style.flat_lit(Color("#A9825A")), Vector3(lean * t, height * t + 0.10, 0), Vector3(0, 0, -tilt))
 	Style.add_mesh(root, Style.sphere(0.23, 0.30, 14, 8), bark, top + Vector3(0, 0.16, 0))
-	var frond_mat := Style.foliage_material("palm_frond.png", Color.WHITE, Vector2.ONE, 0.5)
+	var frond_mat := Style.foliage_material("palm_frond.png", Color.WHITE, Vector2.ONE, 0.22)
 	for i in range(9):
 		var frond := Node3D.new()
 		frond.name = "Frond"

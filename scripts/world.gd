@@ -16,6 +16,7 @@ var _clouds: Node3D
 var _water_material: ShaderMaterial
 var _cloud_drift := 0.0
 var _view := "default"
+var _flat_world := false
 
 func _ready() -> void:
 	_view = _read_view()
@@ -61,6 +62,8 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		RenderingServer.global_shader_parameter_set("curve_camera_position", cam.global_position)
+	if _flat_world:
+		RenderingServer.global_shader_parameter_set("curve_strength", 0.0)
 	_update_fishing(delta)
 	if _sky_blend < 1.0:
 		_sky_blend = minf(1.0, _sky_blend + delta * 0.8)
@@ -84,8 +87,8 @@ func _build_environment() -> void:
 	var sky := Sky.new()
 	_sky_material = ProceduralSkyMaterial.new()
 	_sky_material.sky_top_color = Color("#174CC2")
-	_sky_material.sky_horizon_color = Color("#9ACDF5")
-	_sky_material.sky_curve = 0.06
+	_sky_material.sky_horizon_color = Color("#A8D8F4")
+	_sky_material.sky_curve = 0.10
 	_sky_material.sky_energy_multiplier = 1.0
 	_sky_material.ground_bottom_color = Color("#5B9AC2")
 	_sky_material.ground_horizon_color = Color("#BFE3F2")
@@ -117,15 +120,13 @@ func _build_environment() -> void:
 	_env.volumetric_fog_enabled = false
 	_env.fog_enabled = true
 	_env.fog_mode = Environment.FOG_MODE_DEPTH
-	_env.fog_light_color = Color("#CFE8FA")
-	_env.fog_light_energy = 0.9
-	_env.fog_density = 0.42
-	_env.fog_depth_begin = 34.0
-	_env.fog_depth_end = 210.0
-	_env.fog_aerial_perspective = 0.16
-	_env.fog_sky_affect = 0.35
-	_env.fog_depth_begin = 58.0
-	_env.fog_depth_end = 210.0
+	_env.fog_light_color = Color("#D9EFFB")
+	_env.fog_light_energy = 0.95
+	_env.fog_density = 0.30
+	_env.fog_depth_begin = 48.0
+	_env.fog_depth_end = 230.0
+	_env.fog_aerial_perspective = 0.12
+	_env.fog_sky_affect = 0.28
 	_env.fog_depth_curve = 1.2
 
 	var we := WorldEnvironment.new()
@@ -206,20 +207,29 @@ func _build_island() -> void:
 	var slope := MeshInstance3D.new()
 	slope.name = "BeachSlope"
 	var slope_mesh := PlaneMesh.new()
-	slope_mesh.size = Vector2(HALF_X * 2.0 + 4.0, 12.0)
+	slope_mesh.size = Vector2(HALF_X * 2.0, 12.0)
 	slope_mesh.subdivide_width = 28
 	slope_mesh.subdivide_depth = 8
 	slope.mesh = slope_mesh
-	slope.material_override = Style.world_material("sand.png", Color.WHITE, Vector2(14.5, 1.9))
+	slope.material_override = Style.world_material("sand.png", Color.WHITE, Vector2(13.5, 1.9))
 	slope.rotation_degrees.x = 17.0
 	slope.position = Vector3(0, -1.754, 27.74)
 	slope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(slope)
+	# a soft sand seam hides the step where the lawn meets the slope
+	var seam := MeshInstance3D.new()
+	var sm := PlaneMesh.new()
+	sm.size = Vector2(HALF_X * 2.0, 1.5)
+	seam.mesh = sm
+	seam.material_override = Style.world_material("sand.png", Color.WHITE, Vector2(14.5, 0.25))
+	seam.position = Vector3(0, 0.028, HALF_Z - 0.35)
+	seam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(seam)
 	# the beach is walkable: a tilted slab sits flush under the sand
-	_add_static_box(Vector3(HALF_X * 2.0 + 4.0, 0.8, 12.0), Vector3(0, -2.136, 27.74), Vector3(17.0, 0, 0))
+	_add_static_box(Vector3(HALF_X * 2.0, 0.8, 12.0), Vector3(0, -2.136, 27.74), Vector3(17.0, 0, 0))
 
 	# rounded dirt lip along the three landward cliff edges
-	var lip_mat := Style.world_material("dirt.png", Color.WHITE, Vector2(16, 1))
+	var lip_mat := Style.world_material("grass.png", Color("#7FA85C"), Vector2(10, 0.5))
 	for z in [-HALF_Z + 0.18]:
 		var lip := MeshInstance3D.new()
 		lip.mesh = Style.superellipsoid(Vector3(HALF_X - 0.6, 0.16, 0.30), 0.35, 40, 8)
@@ -250,6 +260,8 @@ func _build_island() -> void:
 		[Vector3(12, -4.5, -140), Vector3(46, 12, 26)],
 	]:
 		var island := Node3D.new()
+		island.name = "FarIsland"
+		island.visible = _view != "overview"
 		island.position = spec[0]
 		var hill := MeshInstance3D.new()
 		hill.mesh = Style.superellipsoid(spec[1], 0.42, 28, 16)
@@ -259,7 +271,7 @@ func _build_island() -> void:
 		var base := MeshInstance3D.new()
 		base.mesh = Style.superellipsoid(Vector3(spec[1].x * 0.98, spec[1].y * 0.7, spec[1].z * 0.98), 0.35, 24, 12)
 		base.material_override = far_cliff
-		base.position = Vector3(0, -spec[1].y * 0.6, 0)
+		base.position = Vector3(0, -spec[1].y * 0.30, 0)
 		base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		island.add_child(base)
 		add_child(island)
@@ -278,10 +290,11 @@ func _build_water() -> void:
 	add_child(seabed)
 
 	_water_material = Style.water_material()
+	_water_material.set_shader_parameter("horizon_color", Color("#A8D8F4"))
 	var water := MeshInstance3D.new()
 	water.name = "Ocean"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(520, 520)
+	plane.size = Vector2(30000, 30000)
 	plane.subdivide_width = 110
 	plane.subdivide_depth = 110
 	water.mesh = plane
@@ -295,13 +308,14 @@ func _build_beach() -> void:
 	# a soft irregular tongue of sand reaching into the grass
 	for spec in [
 		[Vector3(-18, 0, 14.2), Vector2(12, 4.0)],
-		[Vector3(16, 0, 14.0), Vector2(14, 4.5)],
+		[Vector3(7.5, 0, 14.2), Vector2(8.5, 3.2)],
 		[Vector3(2, 0, 13.8), Vector2(10, 3.0)],
 	]:
 		var q := Style.ground_quad(self, "sand.png", spec[0], spec[1], Vector2(spec[1].x / 4.0, spec[1].y / 4.0), 0.95, 0.05)
 		q.rotation_degrees.y = randf_range(-4, 4)
 	# a single leaning palm frames the water side of the beach
-	Props.build_palm(self, Vector3(-3.0, _beach_y(28.4) - 0.16, 28.4), 3.3, -0.95)
+	var shore_palm := Props.build_palm(self, Vector3(-3.8, _beach_y(29.2) - 0.16, 29.2), 3.8, -0.9)
+	shore_palm.scale = Vector3.ONE * 0.76
 	# scattered shells and a starfish
 	for shell in [
 		[Vector2(-1.4, 23.4), Color("#F4C8C2"), 0.9], [Vector2(0.9, 24.3), Color("#F7E7CF"), 1.3],
@@ -370,6 +384,7 @@ func _build_terrace() -> void:
 	var fm := PlaneMesh.new(); fm.size = Vector2(size.x, top_y)
 	front.mesh = fm
 	front.material_override = cliff_mat
+	front.rotation_degrees.x = 90.0
 	front.position = Vector3(centre.x, top_y * 0.5, centre.z + size.y * 0.5)
 	add_child(front)
 	# east side face
@@ -377,7 +392,7 @@ func _build_terrace() -> void:
 	var em := PlaneMesh.new(); em.size = Vector2(size.y, top_y)
 	east.mesh = em
 	east.material_override = cliff_mat
-	east.rotation_degrees.y = -90
+	east.rotation_degrees = Vector3(90, 90, 0)
 	east.position = Vector3(centre.x + size.x * 0.5, top_y * 0.5, centre.z)
 	add_child(east)
 	# west side face
@@ -385,7 +400,7 @@ func _build_terrace() -> void:
 	var wm := PlaneMesh.new(); wm.size = Vector2(size.y, top_y)
 	west.mesh = wm
 	west.material_override = cliff_mat
-	west.rotation_degrees.y = 90
+	west.rotation_degrees = Vector3(90, -90, 0)
 	west.position = Vector3(centre.x - size.x * 0.5, top_y * 0.5, centre.z)
 	add_child(west)
 	# supporting colliders for the open faces
@@ -524,6 +539,39 @@ func _add_static_box(size: Vector3, pos: Vector3, rot_deg: Vector3 = Vector3.ZER
 # Verification viewpoints
 # --------------------------------------------------------------------------
 
+func _axe_prism(points: PackedVector2Array, half_depth: float, mat: Material) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centre := Vector2(0.14, 0.0)
+	var n := points.size()
+	for side in [-1.0, 1.0]:
+		var z: float = half_depth * float(side)
+		for i in range(n):
+			var p := points[i]
+			var q := points[(i + 1) % n]
+			if side > 0.0:
+				st.add_vertex(Vector3(centre.x, centre.y, z))
+				st.add_vertex(Vector3(p.x, p.y, z))
+				st.add_vertex(Vector3(q.x, q.y, z))
+			else:
+				st.add_vertex(Vector3(centre.x, centre.y, z))
+				st.add_vertex(Vector3(q.x, q.y, z))
+				st.add_vertex(Vector3(p.x, p.y, z))
+	for i in range(n):
+		var p := points[i]
+		var q := points[(i + 1) % n]
+		st.add_vertex(Vector3(p.x, p.y, half_depth))
+		st.add_vertex(Vector3(q.x, q.y, half_depth))
+		st.add_vertex(Vector3(q.x, q.y, -half_depth))
+		st.add_vertex(Vector3(p.x, p.y, half_depth))
+		st.add_vertex(Vector3(q.x, q.y, -half_depth))
+		st.add_vertex(Vector3(p.x, p.y, -half_depth))
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	return mi
+
 func _apply_view() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	var rig := player.get_node("CameraPivot")
@@ -536,9 +584,13 @@ func _apply_view() -> void:
 			rig.reset()
 			rig.debug_frame(Vector3(-1.8, 2.8, 6.5), Vector3(-7.4, 2.2, -0.2), 38.0)
 		"overview":
+			_flat_world = true
+			for n in get_children():
+				if n.name.begins_with("FarIsland"):
+					(n as Node3D).visible = false
 			player.global_position = Vector3(0, 0.07, 4.0)
 			rig.reset()
-			rig.debug_frame(Vector3(0, 38, 38), Vector3(0, 0, 1.0), 36.0)
+			rig.debug_frame(Vector3(0, 56, 66), Vector3(0, -0.5, 4.0), 44.0)
 		"talk":
 			player.global_position = Vector3(0.6, 0.07, 9.6)
 			player.rotation.y = deg_to_rad(-120.0)
@@ -549,6 +601,9 @@ func _apply_view() -> void:
 				if villager and villager.has_method("set"):
 					villager.set("locked_facing", true)
 					villager.rotation.y = deg_to_rad(-115.0)
+			var hud := get_tree().get_first_node_in_group("ui")
+			if hud and hud.has_method("say"):
+				hud.say("Barnaby", "If you find a golden axe by the cliffs, do bring it back, hm?")
 		"shore":
 			player.global_position = Vector3(2.3, _beach_y(26.0) + 0.07, 26.0)
 			player.rotation.y = PI
@@ -560,6 +615,8 @@ func _apply_view() -> void:
 			rig.reset()
 			rig.debug_frame(Vector3(-3.8, 1.55, 20.8), Vector3(4.2, -0.15, 30.0), 40.0)
 		"plaza":
+			for v in get_tree().get_nodes_in_group("villager"):
+				(v as Node3D).visible = false
 			player.global_position = Vector3(4.0, 0.07, 6.2)
 			player.rotation.y = PI * 0.72
 			rig.reset()
@@ -569,6 +626,11 @@ func _apply_view() -> void:
 			player.rotation.y = PI * 0.6
 			rig.reset()
 			rig.debug_frame(Vector3(4.5, 2.8, 13.0), Vector3(11.0, 1.5, 7.0), 38.0)
+		"cliff":
+			player.global_position = Vector3(18.2, 0.07, 15.2)
+			player.visible = false
+			rig.reset()
+			rig.debug_frame(Vector3(18.6, 2.5, 14.8), Vector3(21.8, 1.25, 10.7), 38.0)
 		"close":
 			player.global_position = Vector3(-6.3, 0.07, 1.5)
 			player.rotation.y = PI * 0.9
@@ -634,6 +696,103 @@ func _build_town() -> void:
 	Props.build_flowers(self, Vector3(6.1, 0.0, 6.9), "flower_yellow.png", 6, 0.8, 23)
 	Props.build_flowers(self, Vector3(13.8, 0.0, 0.0), "flower_pink.png", 5, 0.7, 29)
 	Props.build_flowers(self, Vector3(9.0, 0.0, 8.0), "flower_white.png", 7, 0.9, 31)
+
+	# a raised striped outcrop frames the east cliff and its golden axe
+	var outcrop_mat := Style.world_material("grass.png", Color.WHITE, Vector2(1.6, 5.0))
+	var ledge := MeshInstance3D.new()
+	var lp := PlaneMesh.new()
+	lp.size = Vector2(3.2, 15.0)
+	ledge.mesh = lp
+	ledge.material_override = outcrop_mat
+	ledge.position = Vector3(25.4, 2.2, 13.0)
+	add_child(ledge)
+	Style.add_mesh(self, Style.superellipsoid(Vector3(1.9, 0.13, 7.5), 0.4, 28, 8),
+		Style.world_material("grass.png", Color("#A8D07E"), Vector2(1.1, 4.4)), Vector3(25.4, 2.16, 13.0))
+	var face_mat := Style.world_material("cliff.png", Color.WHITE, Vector2(7.0, 1.0))
+	var face := MeshInstance3D.new()
+	var fp := PlaneMesh.new()
+	fp.size = Vector2(15.0, 2.2)
+	face.mesh = fp
+	face.material_override = face_mat
+	face.rotation_degrees = Vector3(90, -90, 0)
+	face.position = Vector3(23.8, 1.1, 13.0)
+	add_child(face)
+	for z in [5.5, 20.5]:
+		var side := MeshInstance3D.new()
+		var sp := PlaneMesh.new()
+		sp.size = Vector2(3.2, 2.2)
+		side.mesh = sp
+		side.material_override = face_mat
+		side.rotation_degrees = Vector3(90, 0, 0) if z > 13.0 else Vector3(90, 180, 0)
+		side.position = Vector3(25.4, 1.1, z)
+		add_child(side)
+	_add_static_box(Vector3(3.2, 2.2, 15.0), Vector3(25.4, 1.1, 13.0))
+
+	# a boulder and a bush soften the end of the outcrop
+	Style.add_mesh(self, Style.sphere(0.95, 1.05, 20, 12),
+		Style.world_material("cliff.png", Color("#D5C3B0"), Vector2(1.2, 1.2)), Vector3(23.0, 0.5, 18.6),
+		Vector3(0, 24, 0), Vector3(1.15, 0.8, 0.9))
+
+	# the golden axe, still buried in a stump by the east cliff
+	var stump := Vector3(21.6, 0.0, 10.6)
+	var bark_mat := Style.world_material("bark.png", Color("#C9A173"), Vector2(2, 1))
+	Style.add_mesh(self, Style.cylinder(0.42, 0.54, 0.66, 18), bark_mat, stump + Vector3(0, 0.33, 0))
+	Style.add_mesh(self, Style.cylinder(0.41, 0.41, 0.07, 18),
+		Style.flat_lit(Color("#E8CD9F")), stump + Vector3(0, 0.67, 0))
+	for k in range(3):
+		var a := TAU * k / 3.0
+		Style.add_mesh(self, Style.cylinder(0.10, 0.17, 0.30, 8), bark_mat,
+			stump + Vector3(cos(a) * 0.46, 0.11, sin(a) * 0.46), Vector3(0, 0, 0))
+	var axe_wood := Style.world_material("bark.png", Color("#D9B07E"), Vector2(1, 2))
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color("#D19A24")
+	gold.metallic = 0.45
+	gold.roughness = 0.40
+	gold.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var gold_edge := StandardMaterial3D.new()
+	gold_edge.albedo_color = Color("#F5C84F")
+	gold_edge.metallic = 0.35
+	gold_edge.roughness = 0.22
+	gold_edge.cull_mode = BaseMaterial3D.CULL_DISABLED
+	Style.add_mesh(self, Style.cylinder(0.040, 0.058, 1.55, 10), axe_wood,
+		stump + Vector3(0.20, 1.15, 0.03), Vector3(0, 0, -22))
+	Style.add_mesh(self, Style.cylinder(0.070, 0.070, 0.10, 10), gold,
+		stump + Vector3(0.46, 1.80, 0.03), Vector3(0, 0, -22))
+	Style.add_mesh(self, Style.cylinder(0.062, 0.062, 0.28, 10),
+		Style.flat_lit(Color("#6B4326")), stump + Vector3(0.11, 0.72, 0.03), Vector3(0, 0, -22))
+	var head := _axe_prism(PackedVector2Array([
+		Vector2(-0.06, -0.05), Vector2(0.08, -0.08), Vector2(0.22, -0.24), Vector2(0.32, -0.34),
+		Vector2(0.42, -0.28), Vector2(0.50, -0.12), Vector2(0.52, 0.0), Vector2(0.50, 0.10),
+		Vector2(0.44, 0.24), Vector2(0.36, 0.26), Vector2(0.24, 0.18), Vector2(0.08, 0.08),
+		Vector2(-0.06, 0.05),
+	]), 0.058, gold)
+	head.position = stump + Vector3(0.49, 1.87, 0.03)
+	head.rotation_degrees = Vector3(0, -35, -22)
+	add_child(head)
+	var edge := _axe_prism(PackedVector2Array([
+		Vector2(0.36, 0.20), Vector2(0.44, 0.24), Vector2(0.50, 0.10), Vector2(0.52, 0.0),
+		Vector2(0.50, -0.12), Vector2(0.42, -0.28), Vector2(0.32, -0.34), Vector2(0.38, -0.24),
+		Vector2(0.44, -0.12), Vector2(0.46, 0.0), Vector2(0.44, 0.10), Vector2(0.39, 0.19),
+	]), 0.064, gold_edge)
+	edge.position = head.position
+	edge.rotation_degrees = Vector3(0, -35, -22)
+	add_child(edge)
+	Style.blob_shadow(self, stump + Vector3(0.12, 0.02, 0), 1.05)
+	var glint := OmniLight3D.new()
+	glint.light_color = Color("#FFD98A")
+	glint.light_energy = 0.28
+	glint.omni_range = 2.4
+	glint.position = stump + Vector3(0.35, 1.55, 0.1)
+	add_child(glint)
+	for spec in [
+		[Vector3(19.8, 0.0, 14.0), 0.38],
+		[Vector3(24.1, 0.0, 7.2), 0.30],
+		[Vector3(22.3, 0.0, 13.2), 0.24],
+	]:
+		Props.build_rock(self, spec[0], spec[1])
+	Props.build_flowers(self, Vector3(19.4, 0.0, 8.6), "flower_yellow.png", 5, 0.8, 41)
+	Props.build_flowers(self, Vector3(23.0, 0.0, 5.6), "flower_white.png", 4, 0.7, 43)
+	Props.build_flowers(self, Vector3(20.2, 0.0, 12.4), "flower_pink.png", 3, 0.6, 47)
 
 	# stepping stones from the gate to the front door
 	for i in range(3):
@@ -868,7 +1027,9 @@ func _current_sky() -> Dictionary:
 func _apply_sky(d: Dictionary, k: float) -> void:
 	_sky_material.sky_top_color = Color(_sky_from.top).lerp(Color(d.top), k)
 	_sky_material.sky_horizon_color = Color(_sky_from.horizon).lerp(Color(d.horizon), k)
-	_sky_material.ground_horizon_color = Color(_sky_from.grnd).lerp(Color(d.grnd), k)
+	if _water_material:
+		_water_material.set_shader_parameter("horizon_color", _sky_material.sky_horizon_color)
+	_sky_material.ground_horizon_color = _sky_material.sky_horizon_color
 	_sun.light_color = Color(_sky_from.sun).lerp(Color(d.sun), k)
 	_sun.light_energy = lerpf(_sky_from.sun_e, d.sun_e, k)
 	_env.ambient_light_color = Color(_sky_from.amb).lerp(Color(d.amb), k)
@@ -926,6 +1087,8 @@ func _build_rain() -> void:
 
 func _read_weather_flag() -> String:
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--view=rain":
+			return "rain"
 		if arg == "--rain":
 			return "rain"
 		if arg == "--dusk":

@@ -125,6 +125,7 @@ func set_prompt(text: String) -> void:
 	_prompt_alpha = 1.0
 
 func say(speaker: String, line: String) -> void:
+	_bubble.modulate.a = 1.0
 	_name_label.text = speaker
 	_name_label.visible = speaker != ""
 	_prompt_alpha = 0.0

@@ -136,28 +136,39 @@ for i in range(2400):
 save(sand, "sand.png")
 
 # ---------------- cliff stripes ----------------
-cliff = Image.new("RGBA", (S, S), (192, 138, 120, 255))
+cliff = Image.new("RGBA", (S, S), (194, 158, 134, 255))
 cd = ImageDraw.Draw(cliff, "RGBA")
-cols = [(192, 138, 120), (122, 75, 107), (216, 180, 143), (160, 103, 138), (188, 128, 108), (102, 62, 88)]
-x = 0; i = 0
-while x < S:
-    w = random.choice([32, 40, 48, 56, 64])
-    cd.rectangle([x, 0, x + w, S], fill=cols[i % len(cols)] + (255,))
-    # vertical grain
-    for k in range(w // 6):
-        gx = x + random.uniform(0, w)
-        cd.line([gx, 0, gx + random.uniform(-6, 6), S], fill=cols[(i + 2) % len(cols)] + (random.randint(30, 70),), width=random.choice([1, 2]))
-    # horizontal strata
-    for k in range(random.randint(2, 4)):
-        gy = random.uniform(0, S)
-        cd.line([x, gy, x + w, gy], fill=(60, 40, 55, random.randint(35, 80)), width=random.randint(1, 3))
-    x += w; i += 1
+cols = [(194, 163, 142), (178, 146, 130), (205, 178, 154), (166, 132, 124), (187, 154, 138), (173, 139, 128)]
+y = 0; i = 0
+while y < S:
+    h = random.choice([20, 26, 32, 38, 46, 56])
+    cd.rectangle([0, y, S, y + h], fill=cols[i % len(cols)] + (255,))
+    # soft wavy sediment seams
+    for k in range(random.randint(1, 3)):
+        gy = y + random.uniform(0, h)
+        pts = []
+        for x in range(0, S + 12, 12):
+            pts.append((x, gy + math.sin(x * 0.018 + i) * 3.0 + random.uniform(-1.5, 1.5)))
+        cd.line(pts, fill=(105, 78, 74, random.randint(18, 42)), width=random.choice([1, 2]))
+    # sparse vertical cracks, not planks
+    for k in range(random.randint(1, 3)):
+        gx = random.uniform(0, S)
+        cd.line([(gx, y), (gx + random.uniform(-8, 8), y + h)], fill=(112, 84, 80, random.randint(20, 45)), width=1)
+    y += h; i += 1
 cliff = macro(cliff, 0.06, 24)
 cd = ImageDraw.Draw(cliff, "RGBA")
-for k in range(1300):
+for k in range(260):
     x = random.uniform(0, S); y = random.uniform(0, S)
-    r = random.uniform(1, 4)
-    cd.ellipse([x - r, y - r, x + r, y + r], fill=random.choice([(80, 55, 70, 50), (240, 210, 180, 45)]))
+    r = random.uniform(0.8, 2.2)
+    cd.ellipse([x - r, y - r, x + r, y + r], fill=random.choice([(120, 92, 84, 30), (236, 214, 188, 28)]))
+# long, wandering fractures break up the sediment bands
+for k in range(12):
+    gx = random.uniform(0, S)
+    phase = random.uniform(0, math.tau)
+    pts = []
+    for yy in range(-8, S + 24, 14):
+        pts.append((gx + math.sin(yy * 0.045 + phase) * 4.5 + random.uniform(-1.2, 1.2), yy))
+    cd.line(pts, fill=(104, 78, 72, random.randint(28, 58)), width=random.choice([1, 2]))
 save(cliff, "cliff.png")
 
 # ---------------- roof shingles (blue, plus hue variants) ----------------
@@ -263,22 +274,28 @@ top, bot = [], []
 for i in range(41):
     t = i / 40.0
     x = 16 + t * 480
-    half = 62 * (math.sin(math.pi * min(1.0, t * 1.08)) ** 0.62)
-    half *= 1.0 - 0.10 * math.sin(t * 34.0)
+    half = 64 * (math.sin(math.pi * min(1.0, t * 1.08)) ** 0.58)
+    half *= 1.0 - 0.035 * math.sin(t * 30.0)
     top.append((x, 100 - half))
     bot.append((x, 100 + half))
 shape = top + list(reversed(bot))
 pd.polygon(shape, fill=(72, 148, 66, 255))
-pd.line(top, fill=(92, 172, 82, 255), width=3)
+pd.line(top, fill=(96, 176, 86, 255), width=3)
 pd.line(bot, fill=(52, 120, 54, 255), width=3)
 # central rib
-pd.line([(16, 100), (496, 100)], fill=(45, 102, 48, 255), width=5)
-# pinnae notches along both edges
-for i in range(1, 22):
-    x = 22 + i * 21.0
-    half = 58 * (math.sin(math.pi * min(1.0, i / 22.0 * 1.08)) ** 0.62)
-    pd.polygon([(x - 10, 100 - half), (x + 5, 100 - half * 0.42), (x + 12, 100 - half * 0.9)], fill=(0, 0, 0, 0))
-    pd.polygon([(x - 10, 100 + half), (x + 5, 100 + half * 0.42), (x + 12, 100 + half * 0.9)], fill=(0, 0, 0, 0))
+pd.line([(16, 100), (496, 100)], fill=(45, 102, 48, 255), width=6)
+# shallow serrations keep the silhouette feathery without eating the leaf
+for i in range(1, 24):
+    x = 20 + i * 20.0
+    half = 62 * (math.sin(math.pi * min(1.0, i / 24.0 * 1.08)) ** 0.58)
+    pd.polygon([(x - 8, 100 - half), (x + 3, 100 - half * 0.86), (x + 9, 100 - half * 1.02)], fill=(0, 0, 0, 0))
+    pd.polygon([(x - 8, 100 + half), (x + 3, 100 + half * 0.86), (x + 9, 100 + half * 1.02)], fill=(0, 0, 0, 0))
+# painted pinnae veins give the frond its feather pattern up close
+for i in range(6, 38):
+    x = 16 + i * 13.0
+    half = 58 * (math.sin(math.pi * min(1.0, i / 40.0 * 1.08)) ** 0.58)
+    pd.line([(x, 100), (x + 30, 100 - half * 0.88)], fill=(47, 110, 52, 150), width=2)
+    pd.line([(x, 100), (x + 30, 100 + half * 0.88)], fill=(47, 110, 52, 150), width=2)
 palm = palm.filter(ImageFilter.GaussianBlur(0.5))
 save(palm, "palm_frond.png")
 # ---------------- plaza diamond tiles ----------------
@@ -557,7 +574,8 @@ def rain_loop():
     for _ in range(400):
         p = random.randrange(0, n - 600)
         s = marimba(random.uniform(900, 2200), 0.02, 0.05)
-        pat[p:p + s.size] += s
+        m = min(s.size, n - p)
+        pat[p:p + m] += s[:m]
     buf = hiss * 0.5 + pat * 0.6
     write_wav("ambience_rain.wav", buf / max(1e-6, np.max(np.abs(buf))) * 0.45)
 

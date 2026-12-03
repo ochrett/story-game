@@ -232,7 +232,8 @@ func _build_tools() -> void:
 	# Umbrella lives on the model, not the hand, so its canopy sits above the hat.
 	_umbrella = Node3D.new()
 	_umbrella.name = "Umbrella"
-	_umbrella.position = Vector3(0.34, 0, -0.02)
+	_umbrella.position = Vector3(0.52, 0, -0.02)
+	_umbrella.rotation_degrees.z = -5.0
 	_umbrella.visible = false
 	_model.add_child(_umbrella)
 	Style.add_mesh(_umbrella, Style.cylinder(0.018, 0.022, 1.72, 8), Style.flat_lit(Color("#8A6A50")), Vector3(0, 1.40, 0))
