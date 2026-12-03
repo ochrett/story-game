@@ -1,37 +1,39 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=48 format=3]
 
 [ext_resource type="Shader" path="res://shaders/ground.gdshader" id="1_ground"]
 [ext_resource type="Shader" path="res://shaders/ps1.gdshader" id="2_ps1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/props/tree.tscn" id="4_tree"]
-[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="5_vignette"]
-[ext_resource type="PackedScene" path="res://scenes/props/tree_round.tscn" id="6_tree_round"]
+[ext_resource type="PackedScene" path="res://scenes/props/tree_round.tscn" id="5_tree_round"]
+[ext_resource type="PackedScene" path="res://scenes/props/cloud.tscn" id="6_cloud"]
+[ext_resource type="PackedScene" path="res://scenes/props/flower.tscn" id="7_flower"]
+[ext_resource type="PackedScene" path="res://scenes/props/flower_red.tscn" id="8_flower_red"]
+[ext_resource type="PackedScene" path="res://scenes/props/flower_pink.tscn" id="9_flower_pink"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 shader = ExtResource("1_ground")
-shader_parameter/grass_color = Color(0.34, 0.36, 0.24, 1)
-shader_parameter/grass_alt = Color(0.29, 0.31, 0.21, 1)
-shader_parameter/line_color = Color(0.24, 0.25, 0.18, 1)
+shader_parameter/grass_color = Color(0.26, 0.52, 0.17, 1)
+shader_parameter/grass_alt = Color(0.22, 0.47, 0.15, 1)
+shader_parameter/line_color = Color(0.2, 0.42, 0.13, 1)
 shader_parameter/cell_size = 3.0
 shader_parameter/line_width = 0.05
-shader_parameter/vertex_snap = 64.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = SubResource("ShaderMaterial_ground")
 size = Vector2(120, 120)
-subdivide_width = 48
-subdivide_depth = 48
+subdivide_width = 24
+subdivide_depth = 24
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(120, 1, 120)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
-sky_top_color = Color(0.5, 0.52, 0.52, 1)
-sky_horizon_color = Color(0.66, 0.65, 0.6, 1)
-ground_bottom_color = Color(0.32, 0.31, 0.27, 1)
-ground_horizon_color = Color(0.64, 0.63, 0.58, 1)
-sun_angle_max = 15.0
-sun_curve = 0.15
+sky_top_color = Color(0.25, 0.52, 0.85, 1)
+sky_horizon_color = Color(0.72, 0.85, 0.93, 1)
+ground_bottom_color = Color(0.32, 0.45, 0.3, 1)
+ground_horizon_color = Color(0.62, 0.76, 0.62, 1)
+sun_angle_max = 10.0
+sun_curve = 0.12
 
 [sub_resource type="Sky" id="Sky_main"]
 sky_material = SubResource("ProceduralSkyMaterial_sky")
@@ -40,134 +42,117 @@ sky_material = SubResource("ProceduralSkyMaterial_sky")
 background_mode = 2
 sky = SubResource("Sky_main")
 ambient_light_source = 2
-ambient_light_color = Color(0.58, 0.57, 0.52, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.62, 0.7, 0.78, 1)
+ambient_light_energy = 0.85
 tonemap_mode = 2
-tonemap_exposure = 1.0
+tonemap_exposure = 1.04
 tonemap_white = 1.0
-glow_enabled = true
-glow_intensity = 0.4
-glow_bloom = 0.05
-glow_hdr_threshold = 0.9
+glow_enabled = false
 fog_enabled = true
-fog_light_color = Color(0.64, 0.63, 0.58, 1)
-fog_light_energy = 0.95
+fog_light_color = Color(0.78, 0.87, 0.92, 1)
+fog_light_energy = 0.6
 fog_density = 0.0
-fog_sky_affect = 0.8
-fog_depth_begin = 9.0
-fog_depth_end = 70.0
-fog_depth_curve = 1.4
+fog_sky_affect = 0.6
+fog_depth_begin = 40.0
+fog_depth_end = 160.0
+fog_depth_curve = 1.5
 adjustment_enabled = true
 adjustment_brightness = 1.0
-adjustment_contrast = 1.03
-adjustment_saturation = 0.78
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
-shader = ExtResource("5_vignette")
-shader_parameter/strength = 0.45
-shader_parameter/radius = 0.55
+adjustment_contrast = 1.02
+adjustment_saturation = 1.1
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_path"]
 shader = ExtResource("1_ground")
-shader_parameter/grass_color = Color(0.42, 0.37, 0.28, 1)
-shader_parameter/grass_alt = Color(0.38, 0.33, 0.25, 1)
-shader_parameter/line_color = Color(0.3, 0.26, 0.2, 1)
+shader_parameter/grass_color = Color(0.72, 0.58, 0.38, 1)
+shader_parameter/grass_alt = Color(0.66, 0.52, 0.34, 1)
+shader_parameter/line_color = Color(0.55, 0.43, 0.28, 1)
 shader_parameter/cell_size = 1.0
 shader_parameter/line_width = 0.06
-shader_parameter/vertex_snap = 64.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dirt"]
 shader = ExtResource("1_ground")
-shader_parameter/grass_color = Color(0.38, 0.33, 0.24, 1)
-shader_parameter/grass_alt = Color(0.34, 0.29, 0.21, 1)
-shader_parameter/line_color = Color(0.28, 0.24, 0.18, 1)
+shader_parameter/grass_color = Color(0.6, 0.48, 0.32, 1)
+shader_parameter/grass_alt = Color(0.55, 0.43, 0.28, 1)
+shader_parameter/line_color = Color(0.46, 0.36, 0.24, 1)
 shader_parameter/cell_size = 1.5
 shader_parameter/line_width = 0.04
-shader_parameter/vertex_snap = 64.0
 
 [sub_resource type="ShaderMaterial" id="Mat_wall"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.62, 0.58, 0.5, 1)
+shader_parameter/albedo = Color(0.86, 0.8, 0.66, 1)
 shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
 shader_parameter/flat_shading = true
+
 [sub_resource type="ShaderMaterial" id="Mat_roof"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.4, 0.24, 0.18, 1)
+shader_parameter/albedo = Color(0.56, 0.23, 0.16, 1)
 shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
 shader_parameter/flat_shading = true
+
 [sub_resource type="ShaderMaterial" id="Mat_door"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.25, 0.16, 0.1, 1)
+shader_parameter/albedo = Color(0.44, 0.27, 0.15, 1)
 shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
 shader_parameter/flat_shading = true
+
 [sub_resource type="ShaderMaterial" id="Mat_window"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.45, 0.5, 0.42, 1)
-shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.55, 0.72, 0.78, 1)
+shader_parameter/emission = Color(0.12, 0.16, 0.18, 1)
 shader_parameter/flat_shading = true
+
 [sub_resource type="ShaderMaterial" id="Mat_stone"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.45, 0.45, 0.42, 1)
+shader_parameter/albedo = Color(0.62, 0.62, 0.58, 1)
 shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
 shader_parameter/flat_shading = true
+
 [sub_resource type="ShaderMaterial" id="Mat_fence"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.5, 0.42, 0.32, 1)
+shader_parameter/albedo = Color(0.7, 0.53, 0.32, 1)
 shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
 shader_parameter/flat_shading = true
+
 [sub_resource type="ShaderMaterial" id="Mat_crate"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.36, 0.27, 0.17, 1)
+shader_parameter/albedo = Color(0.6, 0.43, 0.24, 1)
 shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
 shader_parameter/flat_shading = true
+
 [sub_resource type="ShaderMaterial" id="Mat_bush"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.28, 0.35, 0.2, 1)
+shader_parameter/albedo = Color(0.2, 0.49, 0.18, 1)
 shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
 shader_parameter/flat_shading = true
-[sub_resource type="ShaderMaterial" id="Mat_lamp_post"]
-render_priority = 0
+
+[sub_resource type="ShaderMaterial" id="Mat_hill"]
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.22, 0.18, 0.14, 1)
+shader_parameter/albedo = Color(0.24, 0.44, 0.2, 1)
+shader_parameter/flat_shading = true
+
+[sub_resource type="ShaderMaterial" id="Mat_lamp_post"]
+shader = ExtResource("2_ps1")
+shader_parameter/albedo = Color(0.34, 0.28, 0.2, 1)
 shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
 shader_parameter/flat_shading = true
 
 [sub_resource type="ShaderMaterial" id="Mat_lamp"]
-render_priority = 0
 shader = ExtResource("2_ps1")
-shader_parameter/albedo = Color(0.3, 0.25, 0.18, 1)
-shader_parameter/emission = Color(0, 0, 0, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.9, 0.78, 0.5, 1)
+shader_parameter/emission = Color(0.55, 0.42, 0.16, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="PlaneMesh" id="Mesh_path"]
 material = SubResource("ShaderMaterial_path")
 size = Vector2(2.4, 16)
-subdivide_width = 6
+subdivide_width = 4
 subdivide_depth = 16
 
 [sub_resource type="PlaneMesh" id="Mesh_dirt"]
 material = SubResource("ShaderMaterial_dirt")
 size = Vector2(8, 7)
-subdivide_width = 8
-subdivide_depth = 7
+subdivide_width = 4
+subdivide_depth = 4
 
 [sub_resource type="BoxMesh" id="Mesh_house_body"]
 material = SubResource("Mat_wall")
@@ -219,15 +204,22 @@ size = Vector3(0.9, 0.55, 0.08)
 material = SubResource("Mat_stone")
 radius = 0.5
 height = 0.7
-radial_segments = 5
-rings = 3
+radial_segments = 6
+rings = 4
 
 [sub_resource type="SphereMesh" id="Mesh_bush"]
 material = SubResource("Mat_bush")
 radius = 0.65
 height = 0.9
-radial_segments = 6
-rings = 3
+radial_segments = 7
+rings = 4
+
+[sub_resource type="SphereMesh" id="Mesh_hill"]
+material = SubResource("Mat_hill")
+radius = 18.0
+height = 11.0
+radial_segments = 8
+rings = 4
 
 [sub_resource type="CylinderMesh" id="Mesh_lamp_post"]
 material = SubResource("Mat_lamp_post")
@@ -247,21 +239,25 @@ size = Vector3(0.32, 0.36, 0.32)
 environment = SubResource("Environment_main")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -38, 0)
-light_color = Color(1, 0.94, 0.82, 1)
-light_energy = 1.15
+rotation_degrees = Vector3(-55, -35, 0)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.2
 shadow_enabled = true
-shadow_opacity = 0.55
-shadow_blur = 1.0
+shadow_opacity = 0.45
+shadow_blur = 0.0
+shadow_bias = 0.5
+shadow_normal_bias = 2.0
+directional_shadow_max_distance = 40.0
 
 [node name="FillLight" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-25, 145, 0)
-light_color = Color(0.55, 0.65, 0.85, 1)
-light_energy = 0.35
+rotation_degrees = Vector3(-22, 140, 0)
+light_color = Color(0.6, 0.72, 0.9, 1)
+light_energy = 0.25
 
 [node name="Ground" type="StaticBody3D" parent="."]
 
 [node name="Mesh" type="MeshInstance3D" parent="Ground"]
+cast_shadow = 0
 mesh = SubResource("PlaneMesh_ground")
 
 [node name="Collision" type="CollisionShape3D" parent="Ground"]
@@ -274,10 +270,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 [node name="SetDressing" type="Node3D" parent="."]
 
 [node name="DirtYard" type="MeshInstance3D" parent="SetDressing"]
+cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.015, -5.5)
 mesh = SubResource("Mesh_dirt")
 
 [node name="Path" type="MeshInstance3D" parent="SetDressing"]
+cast_shadow = 0
 transform = Transform3D(0.819, 0, -0.574, 0, 1, 0, 0.574, 0, 0.819, -3.5, 0.02, -1)
 mesh = SubResource("Mesh_path")
 
@@ -336,20 +334,23 @@ transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 14, 0, -12)
 [node name="Tree8" parent="SetDressing" instance=ExtResource("4_tree")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, -18)
 
-[node name="Tree9" parent="SetDressing" instance=ExtResource("4_tree")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -6, 0, -16)
-
-[node name="TreeRound1" parent="SetDressing" instance=ExtResource("6_tree_round")]
+[node name="TreeRound1" parent="SetDressing" instance=ExtResource("5_tree_round")]
 transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 9, 0, 3)
 
-[node name="TreeRound2" parent="SetDressing" instance=ExtResource("6_tree_round")]
+[node name="TreeRound2" parent="SetDressing" instance=ExtResource("5_tree_round")]
 transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -9.5, 0, 3)
 
-[node name="TreeRound3" parent="SetDressing" instance=ExtResource("6_tree_round")]
+[node name="TreeRound3" parent="SetDressing" instance=ExtResource("5_tree_round")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -12, 0, -10)
 
-[node name="TreeRound4" parent="SetDressing" instance=ExtResource("6_tree_round")]
+[node name="TreeRound4" parent="SetDressing" instance=ExtResource("5_tree_round")]
 transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 6.5, 0, 7)
+
+[node name="TreeRound5" parent="SetDressing" instance=ExtResource("5_tree_round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -10)
+
+[node name="TreeRound6" parent="SetDressing" instance=ExtResource("5_tree_round")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 4)
 
 [node name="Fence" type="Node3D" parent="SetDressing"]
 
@@ -430,15 +431,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.8, -2)
 mesh = SubResource("Mesh_fence_rail")
 
 [node name="Rock1" type="MeshInstance3D" parent="SetDressing"]
-transform = Transform3D(1, 0, 0, 0, 0.780, 0, 0, 0, 1, 2.6, 0.280, 2.2)
+transform = Transform3D(1.0000, 0, 0.0000, 0, 0.7800, 0, 0.0000, 0, 1.0000, 2.6, 0.280, 2.2)
 mesh = SubResource("Mesh_rock")
 
 [node name="Rock2" type="MeshInstance3D" parent="SetDressing"]
-transform = Transform3D(0.65, 0, 0, 0, 0.507, 0, 0, 0, 0.65, -2.6, 0.182, 1)
+transform = Transform3D(-0.5874, 0, 0.2783, 0, 0.5070, 0, -0.2783, 0, -0.5874, -2.6, 0.182, 1)
 mesh = SubResource("Mesh_rock")
 
 [node name="Rock3" type="MeshInstance3D" parent="SetDressing"]
-transform = Transform3D(1.1, 0, 0, 0, 0.858, 0, 0, 0, 1.1, 6.4, 0.308, -6.2)
+transform = Transform3D(1.1000, 0, 0.0000, 0, 0.8580, 0, 0.0000, 0, 1.1000, 6.4, 0.308, -6.2)
+mesh = SubResource("Mesh_rock")
+
+[node name="Rock4" type="MeshInstance3D" parent="SetDressing"]
+transform = Transform3D(-0.6078, 0, -0.5202, 0, 0.6240, 0, 0.5202, 0, -0.6078, -6.5, 0.224, 4.5)
 mesh = SubResource("Mesh_rock")
 
 [node name="Bush1" type="MeshInstance3D" parent="SetDressing"]
@@ -457,6 +462,10 @@ mesh = SubResource("Mesh_bush")
 transform = Transform3D(0.9, 0, 0, 0, 0.720, 0, 0, 0, 0.9, 4, 0.288, 5.5)
 mesh = SubResource("Mesh_bush")
 
+[node name="Bush5" type="MeshInstance3D" parent="SetDressing"]
+transform = Transform3D(0.7, 0, 0, 0, 0.560, 0, 0, 0, 0.7, -7.5, 0.224, 1.5)
+mesh = SubResource("Mesh_bush")
+
 [node name="Lamp" type="Node3D" parent="SetDressing"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0, 1.0)
 
@@ -470,9 +479,9 @@ mesh = SubResource("Mesh_lamp_head")
 
 [node name="Glow" type="OmniLight3D" parent="SetDressing/Lamp"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
-light_color = Color(1, 0.72, 0.4, 1)
-light_energy = 1.6
-omni_range = 7.0
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 0.5
+omni_range = 5.0
 
 [node name="Sign" type="Node3D" parent="SetDressing"]
 transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, -1.5, 0, 1.8)
@@ -504,15 +513,68 @@ mesh = SubResource("Mesh_crate")
 transform = Transform3D(0.734, 0, -0.104, 0, 0.75, 0, 0.104, 0, 0.734, -3.6, 0.3, -5.0)
 mesh = SubResource("Mesh_crate")
 
-[node name="VignetteLayer" type="CanvasLayer" parent="."]
-layer = 10
+[node name="Hills" type="Node3D" parent="."]
 
-[node name="Vignette" type="ColorRect" parent="VignetteLayer"]
-material = SubResource("ShaderMaterial_vignette")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(1, 1, 1, 1)
+[node name="Hill1" type="MeshInstance3D" parent="Hills"]
+cast_shadow = 0
+transform = Transform3D(1.6, 0, 0, 0, 0.9, 0, 0, 0, 1.1, -28, -2, -52)
+mesh = SubResource("Mesh_hill")
+
+[node name="Hill2" type="MeshInstance3D" parent="Hills"]
+cast_shadow = 0
+transform = Transform3D(1.8, 0, 0, 0, 0.8, 0, 0, 0, 1.2, 18, -3, -60)
+mesh = SubResource("Mesh_hill")
+
+[node name="Hill3" type="MeshInstance3D" parent="Hills"]
+cast_shadow = 0
+transform = Transform3D(2.2, 0, 0, 0, 1.0, 0, 0, 0, 1.3, -4, -4, -84)
+mesh = SubResource("Mesh_hill")
+
+[node name="Clouds" type="Node3D" parent="."]
+
+[node name="Cloud1" parent="Clouds" instance=ExtResource("6_cloud")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -26, 10, -62)
+
+[node name="Cloud2" parent="Clouds" instance=ExtResource("6_cloud")]
+transform = Transform3D(2.0, 0, 0, 0, 1.6, 0, 0, 0, 2.0, 22, 12, -78)
+
+[node name="Cloud3" parent="Clouds" instance=ExtResource("6_cloud")]
+transform = Transform3D(1.2, 0, 0, 0, 1.0, 0, 0, 0, 1.2, 10, 8.5, -48)
+
+[node name="Flowers" type="Node3D" parent="SetDressing"]
+
+[node name="Flower1" parent="SetDressing/Flowers" instance=ExtResource("7_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, 2.7)
+
+[node name="Flower2" parent="SetDressing/Flowers" instance=ExtResource("7_flower")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0.7, 0, 0.3)
+
+[node name="Flower3" parent="SetDressing/Flowers" instance=ExtResource("7_flower")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -4.6, 0, -1.4)
+
+[node name="Flower4" parent="SetDressing/Flowers" instance=ExtResource("7_flower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, -2.8)
+
+[node name="Flower5" parent="SetDressing/Flowers" instance=ExtResource("7_flower")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -8.8, 0, -3.4)
+
+[node name="Flower6" parent="SetDressing/Flowers" instance=ExtResource("7_flower")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 2.5, 0, 3.9)
+
+[node name="Flower7" parent="SetDressing/Flowers" instance=ExtResource("8_flower_red")]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -1.3, 0, 1.6)
+
+[node name="Flower8" parent="SetDressing/Flowers" instance=ExtResource("8_flower_red")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 4.2, 0, -4.4)
+
+[node name="Flower9" parent="SetDressing/Flowers" instance=ExtResource("8_flower_red")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -5.8, 0, 2.2)
+
+[node name="Flower10" parent="SetDressing/Flowers" instance=ExtResource("9_flower_pink")]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 1.2, 0, 2.0)
+
+[node name="Flower11" parent="SetDressing/Flowers" instance=ExtResource("9_flower_pink")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -3.0, 0, 4.6)
+
+[node name="Flower12" parent="SetDressing/Flowers" instance=ExtResource("9_flower_pink")]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 5.2, 0, 0.6)

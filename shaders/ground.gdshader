@@ -1,22 +1,16 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled, cull_back, depth_draw_opaque;
 
-uniform vec4 grass_color : source_color = vec4(0.34, 0.36, 0.24, 1.0);
-uniform vec4 grass_alt : source_color = vec4(0.29, 0.31, 0.21, 1.0);
-uniform vec4 line_color : source_color = vec4(0.24, 0.25, 0.18, 1.0);
+uniform vec4 grass_color : source_color = vec4(0.26, 0.52, 0.17, 1.0);
+uniform vec4 grass_alt : source_color = vec4(0.22, 0.47, 0.15, 1.0);
+uniform vec4 line_color : source_color = vec4(0.2, 0.42, 0.13, 1.0);
 uniform float cell_size = 3.0;
 uniform float line_width = 0.05;
-uniform float vertex_snap : hint_range(0.0, 256.0, 1.0) = 64.0;
 
 varying vec3 world_position;
 
 void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	if (vertex_snap > 0.0) {
-		vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-		clip.xy = floor(clip.xy / clip.w * vertex_snap) / vertex_snap * clip.w;
-		POSITION = clip;
-	}
 }
 
 float hash21(vec2 p) {
@@ -39,19 +33,28 @@ float value_noise(vec2 p) {
 void fragment() {
 	vec2 coord = world_position.xz / cell_size;
 	vec2 local = fract(coord);
+	vec2 cell = floor(coord);
 
-	float patch = value_noise(world_position.xz * 0.32);
-	float mottle = value_noise(world_position.xz * 2.6);
-	vec3 base = mix(grass_color.rgb, grass_alt.rgb, patch);
-	base *= 0.88 + 0.24 * mottle;
+	float cell_variation = hash21(cell);
+	float patch = value_noise(world_position.xz * 0.28);
 
+	// Rounded, lighter center per grass tile, like the reference ground.
+	float dist = length(local - 0.5) * 2.0;
+	float inner = smoothstep(0.95, 0.55, dist);
+
+	vec3 base = mix(grass_color.rgb, grass_alt.rgb, cell_variation * 0.7 + patch * 0.3);
+	base = mix(base, base * 1.10, inner * 0.75);
+
+	// Soft seams between tiles.
 	vec2 edge = min(local, 1.0 - local);
 	float border = 1.0 - clamp(min(edge.x, edge.y) / line_width, 0.0, 1.0);
+	base = mix(base, line_color.rgb, border * 0.45);
 
-	ALBEDO = mix(base, line_color.rgb, border * 0.28);
+	ALBEDO = base;
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
+
 	vec3 flat_n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 	NORMAL = dot(flat_n, VERTEX) > 0.0 ? -flat_n : flat_n;
 }

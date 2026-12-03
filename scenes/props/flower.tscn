@@ -1,0 +1,31 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://shaders/ps1.gdshader" id="1_ps1"]
+
+[sub_resource type="ShaderMaterial" id="Mat_stem"]
+shader = ExtResource("1_ps1")
+shader_parameter/albedo = Color(0.2, 0.45, 0.15, 1)
+shader_parameter/flat_shading = true
+
+[sub_resource type="ShaderMaterial" id="Mat_petal"]
+shader = ExtResource("1_ps1")
+shader_parameter/albedo = Color(0.95, 0.78, 0.2, 1)
+shader_parameter/flat_shading = true
+
+[sub_resource type="BoxMesh" id="Mesh_stem"]
+material = SubResource("Mat_stem")
+size = Vector3(0.05, 0.32, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_head"]
+material = SubResource("Mat_petal")
+size = Vector3(0.18, 0.12, 0.18)
+
+[node name="Flower" type="Node3D"]
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("Mesh_stem")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+mesh = SubResource("Mesh_head")

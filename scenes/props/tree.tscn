@@ -1,32 +1,26 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Shader" path="res://shaders/ps1.gdshader" id="1_ps1"]
 
 [sub_resource type="ShaderMaterial" id="Mat_trunk"]
-render_priority = 0
 shader = ExtResource("1_ps1")
-shader_parameter/albedo = Color(0.3, 0.22, 0.15, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.45, 0.31, 0.19, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="ShaderMaterial" id="Mat_leaves"]
-render_priority = 0
 shader = ExtResource("1_ps1")
-shader_parameter/albedo = Color(0.28, 0.45, 0.2, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.23, 0.52, 0.19, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="ShaderMaterial" id="Mat_leaves_dark"]
-render_priority = 0
 shader = ExtResource("1_ps1")
-shader_parameter/albedo = Color(0.2, 0.34, 0.15, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.18, 0.44, 0.15, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="CylinderMesh" id="Mesh_trunk"]
 material = SubResource("Mat_trunk")
 top_radius = 0.14
-bottom_radius = 0.22
+bottom_radius = 0.24
 height = 1.8
 radial_segments = 6
 
@@ -35,21 +29,21 @@ material = SubResource("Mat_leaves")
 top_radius = 0.0
 bottom_radius = 1.5
 height = 1.7
-radial_segments = 5
+radial_segments = 7
 
 [sub_resource type="CylinderMesh" id="Mesh_foliage_mid"]
 material = SubResource("Mat_leaves_dark")
 top_radius = 0.0
 bottom_radius = 1.15
 height = 1.4
-radial_segments = 5
+radial_segments = 7
 
 [sub_resource type="CylinderMesh" id="Mesh_foliage_top"]
 material = SubResource("Mat_leaves")
 top_radius = 0.0
 bottom_radius = 0.75
 height = 1.1
-radial_segments = 4
+radial_segments = 6
 
 [sub_resource type="CylinderShape3D" id="Shape_tree"]
 radius = 0.35

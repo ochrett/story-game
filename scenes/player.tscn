@@ -11,43 +11,43 @@ height = 1.7
 [sub_resource type="ShaderMaterial" id="Mat_shirt"]
 render_priority = 0
 shader = ExtResource("3_ps1")
-shader_parameter/albedo = Color(0.2, 0.32, 0.16, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.28, 0.55, 0.25, 1)
+shader_parameter/emission = Color(0, 0, 0, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="ShaderMaterial" id="Mat_pants"]
 render_priority = 0
 shader = ExtResource("3_ps1")
-shader_parameter/albedo = Color(0.32, 0.25, 0.17, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.45, 0.34, 0.22, 1)
+shader_parameter/emission = Color(0, 0, 0, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="ShaderMaterial" id="Mat_skin"]
 render_priority = 0
 shader = ExtResource("3_ps1")
-shader_parameter/albedo = Color(0.78, 0.64, 0.5, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.96, 0.8, 0.65, 1)
+shader_parameter/emission = Color(0, 0, 0, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="ShaderMaterial" id="Mat_hair"]
 render_priority = 0
 shader = ExtResource("3_ps1")
-shader_parameter/albedo = Color(0.1, 0.08, 0.06, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.16, 0.11, 0.08, 1)
+shader_parameter/emission = Color(0, 0, 0, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="ShaderMaterial" id="Mat_eye"]
 render_priority = 0
 shader = ExtResource("3_ps1")
-shader_parameter/albedo = Color(0.08, 0.07, 0.07, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.1, 0.08, 0.07, 1)
+shader_parameter/emission = Color(0, 0, 0, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="ShaderMaterial" id="Mat_boot"]
 render_priority = 0
 shader = ExtResource("3_ps1")
-shader_parameter/albedo = Color(0.14, 0.1, 0.07, 1)
-shader_parameter/vertex_snap = 64.0
+shader_parameter/albedo = Color(0.3, 0.2, 0.13, 1)
+shader_parameter/emission = Color(0, 0, 0, 1)
 shader_parameter/flat_shading = true
 
 [sub_resource type="BoxMesh" id="Mesh_torso"]
@@ -56,11 +56,11 @@ size = Vector3(0.5, 0.55, 0.28)
 
 [sub_resource type="BoxMesh" id="Mesh_head"]
 material = SubResource("Mat_skin")
-size = Vector3(0.36, 0.36, 0.34)
+size = Vector3(0.4, 0.4, 0.38)
 
 [sub_resource type="BoxMesh" id="Mesh_hair"]
 material = SubResource("Mat_hair")
-size = Vector3(0.38, 0.14, 0.36)
+size = Vector3(0.42, 0.16, 0.4)
 
 [sub_resource type="BoxMesh" id="Mesh_eye"]
 material = SubResource("Mat_eye")
@@ -86,26 +86,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("CapsuleShape3D_player")
 
 [node name="Visual" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Torso" type="MeshInstance3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 mesh = SubResource("Mesh_torso")
 
 [node name="Head" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.41, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.43, 0)
 mesh = SubResource("Mesh_head")
 
 [node name="Hair" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
 mesh = SubResource("Mesh_hair")
 
 [node name="EyeL" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 1.44, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 1.46, -0.2)
 mesh = SubResource("Mesh_eye")
 
 [node name="EyeR" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 1.44, -0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 1.46, -0.2)
 mesh = SubResource("Mesh_eye")
 
 [node name="ArmL" type="MeshInstance3D" parent="Visual"]
@@ -133,14 +132,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.06, -0.02)
 mesh = SubResource("Mesh_boot")
 
 [node name="CameraPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 mouse_sensitivity = 0.003
-distance = 4.6
-start_pitch_deg = -22.0
+distance = 5.0
+start_pitch_deg = -26.0
 script = ExtResource("2_camera")
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
 current = true
 fov = 65.0
 near = 0.05
