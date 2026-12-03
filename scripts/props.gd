@@ -426,3 +426,48 @@ static func build_sign(parent: Node3D, pos: Vector3, yaw_deg: float = 0) -> Node
 	Style.blob_shadow(root, Vector3.ZERO, 1.9, 0.04)
 	add_collider(root, Vector3(2.5, 1.9, 0.25), Vector3(0, 0.95, 0), Vector3.ZERO, "SignBody")
 	return root
+
+static func build_palm(parent: Node3D, pos: Vector3, height: float = 4.6, lean: float = 0.7) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Palm"
+	root.position = pos
+	parent.add_child(root)
+	var bark := material("bark.png", Color("#CBA678"), Vector2(1, 2))
+	var leaf := Style.flat_lit(Color("#4E9B4E"))
+	var leaf_light := Style.flat_lit(Color("#63AE58"))
+	var nut := Style.flat_lit(Color("#7A5A34"))
+	var top := Vector3(lean, height, 0)
+	var tilt := rad_to_deg(atan(lean / height))
+	Style.add_mesh(root, Style.cylinder(0.085, 0.145, height + 0.30, 14), bark,
+		Vector3(lean * 0.5, height * 0.5 + 0.10, 0), Vector3(0, 0, -tilt))
+	# raised leaf scars give the trunk its ringed palm silhouette
+	for i in range(1, 6):
+		var t := float(i) / 6.0
+		var rr := lerpf(0.145, 0.085, t)
+		Style.add_mesh(root, Style.cylinder(rr + 0.014, rr + 0.020, 0.045, 14),
+			Style.flat_lit(Color("#A9825A")), Vector3(lean * t, height * t + 0.10, 0), Vector3(0, 0, -tilt))
+	Style.add_mesh(root, Style.sphere(0.23, 0.30, 14, 8), bark, top + Vector3(0, 0.16, 0))
+	var frond_mat := Style.foliage_material("palm_frond.png", Color.WHITE, Vector2.ONE, 0.5)
+	for i in range(9):
+		var frond := Node3D.new()
+		frond.name = "Frond"
+		frond.position = top + Vector3(0, 0.20, 0)
+		frond.rotation.y = TAU * float(i) / 9.0 + 0.2
+		frond.rotation.x = deg_to_rad(randf_range(12.0, 34.0))
+		frond.rotation.z = deg_to_rad(randf_range(-9.0, 9.0))
+		root.add_child(frond)
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.84, 3.15)
+		var leaf_mesh := MeshInstance3D.new()
+		leaf_mesh.mesh = quad
+		leaf_mesh.material_override = frond_mat
+		leaf_mesh.position = Vector3(0, 0, 1.47)
+		leaf_mesh.rotation_degrees = Vector3(90, 0, 0)
+		frond.add_child(leaf_mesh)
+	for i in range(3):
+		var a2 := TAU * float(i) / 3.0
+		Style.add_mesh(root, Style.sphere(0.115, 0.20, 10, 6), nut, top + Vector3(cos(a2) * 0.21, -0.02, sin(a2) * 0.21))
+	Style.blob_shadow(root, Vector3.ZERO, 1.9, 0.04)
+	add_collider(parent, Vector3(0.6, 4.2, 0.6), pos + Vector3(lean * 0.5, 2.1, 0), Vector3.ZERO, "PalmTrunk")
+	return root
+

@@ -102,7 +102,7 @@ func _build() -> void:
 	_head = Node3D.new(); _head.position = Vector3(0, 1.05, 0); _model.add_child(_head)
 	Style.add_mesh(_head, Style.sphere(0.40, 0.80, 36, 20), fur, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.0, 0.96))
 	for x in [-0.26, 0.26]:
-		Style.add_mesh(_head, Style.sphere(0.135, 0.20, 16, 10), fur, Vector3(x, 0.34, -0.02), Vector3(0, 0, 0), Vector3(1.0, 1.0, 0.7))
+		Style.add_mesh(_head, Style.sphere(0.118, 0.17, 16, 10), fur, Vector3(x, 0.33, -0.04), Vector3(0, 0, 0), Vector3(1.0, 1.0, 0.7))
 		Style.add_mesh(_head, Style.sphere(0.085, 0.13, 12, 8), cream, Vector3(x, 0.33, -0.09), Vector3(0, 0, 0), Vector3(1.0, 1.0, 0.6))
 	if snout:
 		Style.add_mesh(_head, Style.superellipsoid(Vector3(0.15, 0.11, 0.10), 0.5, 18, 10), fur_light, Vector3(0, -0.10, -0.37))
@@ -144,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	var wanted := Vector3.ZERO
 	if _talk_timer <= 0.0:
 		var player := get_tree().get_first_node_in_group("player") as Node3D
-		if player and global_position.distance_to(player.global_position) < 2.4:
+		if player and global_position.distance_to(player.global_position) < 4.8:
 			var look := player.global_position - global_position
 			rotation.y = lerp_angle(rotation.y, atan2(-look.x, -look.z), 1.0 - exp(-6.0 * delta))
 		else:

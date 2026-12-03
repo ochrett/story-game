@@ -254,6 +254,33 @@ leaf = Image.alpha_composite(leaf, layer)
 leaf = macro(leaf, 0.07, 32)
 save(leaf, "leaf.png")
 
+
+# ---------------- palm frond ----------------
+pw, ph = 512, 200
+palm = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+pd = ImageDraw.Draw(palm, "RGBA")
+top, bot = [], []
+for i in range(41):
+    t = i / 40.0
+    x = 16 + t * 480
+    half = 62 * (math.sin(math.pi * min(1.0, t * 1.08)) ** 0.62)
+    half *= 1.0 - 0.10 * math.sin(t * 34.0)
+    top.append((x, 100 - half))
+    bot.append((x, 100 + half))
+shape = top + list(reversed(bot))
+pd.polygon(shape, fill=(72, 148, 66, 255))
+pd.line(top, fill=(92, 172, 82, 255), width=3)
+pd.line(bot, fill=(52, 120, 54, 255), width=3)
+# central rib
+pd.line([(16, 100), (496, 100)], fill=(45, 102, 48, 255), width=5)
+# pinnae notches along both edges
+for i in range(1, 22):
+    x = 22 + i * 21.0
+    half = 58 * (math.sin(math.pi * min(1.0, i / 22.0 * 1.08)) ** 0.62)
+    pd.polygon([(x - 10, 100 - half), (x + 5, 100 - half * 0.42), (x + 12, 100 - half * 0.9)], fill=(0, 0, 0, 0))
+    pd.polygon([(x - 10, 100 + half), (x + 5, 100 + half * 0.42), (x + 12, 100 + half * 0.9)], fill=(0, 0, 0, 0))
+palm = palm.filter(ImageFilter.GaussianBlur(0.5))
+save(palm, "palm_frond.png")
 # ---------------- plaza diamond tiles ----------------
 s = 128
 yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)

@@ -85,7 +85,7 @@ func _build_environment() -> void:
 	_sky_material = ProceduralSkyMaterial.new()
 	_sky_material.sky_top_color = Color("#174CC2")
 	_sky_material.sky_horizon_color = Color("#9ACDF5")
-	_sky_material.sky_curve = 0.12
+	_sky_material.sky_curve = 0.06
 	_sky_material.sky_energy_multiplier = 1.0
 	_sky_material.ground_bottom_color = Color("#5B9AC2")
 	_sky_material.ground_horizon_color = Color("#BFE3F2")
@@ -96,9 +96,10 @@ func _build_environment() -> void:
 	_env.sky = sky
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.ambient_light_color = Color("#E6EEDD")
-	_env.ambient_light_energy = 0.65
+	_env.ambient_light_energy = 0.75
 	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_env.tonemap_exposure = 0.9
+	_env.tonemap_white = 6.0
 	_env.adjustment_enabled = true
 	_env.adjustment_brightness = 1.0
 	_env.adjustment_contrast = 1.05
@@ -118,8 +119,10 @@ func _build_environment() -> void:
 	_env.fog_mode = Environment.FOG_MODE_DEPTH
 	_env.fog_light_color = Color("#CFE8FA")
 	_env.fog_light_energy = 0.9
-	_env.fog_density = 1.0
-	_env.fog_aerial_perspective = 0.25
+	_env.fog_density = 0.42
+	_env.fog_depth_begin = 34.0
+	_env.fog_depth_end = 210.0
+	_env.fog_aerial_perspective = 0.16
 	_env.fog_sky_affect = 0.35
 	_env.fog_depth_begin = 58.0
 	_env.fog_depth_end = 210.0
@@ -133,7 +136,7 @@ func _build_environment() -> void:
 	_sun = DirectionalLight3D.new()
 	_sun.name = "Sun"
 	_sun.light_color = Color("#FFF2CF")
-	_sun.light_energy = 0.92
+	_sun.light_energy = 0.98
 	_sun.rotation_degrees = Vector3(-52, -32, 0)
 	_sun.shadow_enabled = false
 	_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
@@ -142,7 +145,7 @@ func _build_environment() -> void:
 	var fill := DirectionalLight3D.new()
 	fill.name = "Fill"
 	fill.light_color = Color("#BFD8FF")
-	fill.light_energy = 0.15
+	fill.light_energy = 0.26
 	fill.rotation_degrees = Vector3(-18, 150, 0)
 	fill.shadow_enabled = false
 	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
@@ -175,8 +178,8 @@ func _build_island() -> void:
 	add_child(floor_body)
 
 	var cliff_mat := Style.world_material("cliff.png", Color.WHITE, Vector2(13.5, 1.3))
-	# north and south walls
-	for z in [-HALF_Z, HALF_Z]:
+	# north wall only; the south side is a walkable sand beach
+	for z in [-HALF_Z]:
 		var wall := MeshInstance3D.new()
 		var wm := PlaneMesh.new()
 		wm.size = Vector2(HALF_X * 2.0, 5.2)
@@ -199,9 +202,25 @@ func _build_island() -> void:
 		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(wall)
 
+	# sandy slope down to the water on the south shore, hiding the cliff wall
+	var slope := MeshInstance3D.new()
+	slope.name = "BeachSlope"
+	var slope_mesh := PlaneMesh.new()
+	slope_mesh.size = Vector2(HALF_X * 2.0 + 4.0, 12.0)
+	slope_mesh.subdivide_width = 28
+	slope_mesh.subdivide_depth = 8
+	slope.mesh = slope_mesh
+	slope.material_override = Style.world_material("sand.png", Color.WHITE, Vector2(14.5, 1.9))
+	slope.rotation_degrees.x = 17.0
+	slope.position = Vector3(0, -1.754, 27.74)
+	slope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(slope)
+	# the beach is walkable: a tilted slab sits flush under the sand
+	_add_static_box(Vector3(HALF_X * 2.0 + 4.0, 0.8, 12.0), Vector3(0, -2.136, 27.74), Vector3(17.0, 0, 0))
+
 	# rounded dirt lip along the three landward cliff edges
 	var lip_mat := Style.world_material("dirt.png", Color.WHITE, Vector2(16, 1))
-	for z in [-HALF_Z + 0.18, HALF_Z - 0.18]:
+	for z in [-HALF_Z + 0.18]:
 		var lip := MeshInstance3D.new()
 		lip.mesh = Style.superellipsoid(Vector3(HALF_X - 0.6, 0.16, 0.30), 0.35, 40, 8)
 		lip.material_override = lip_mat
@@ -220,11 +239,11 @@ func _build_island() -> void:
 	_add_static_box(Vector3(0.5, 4.0, HALF_Z * 2.0), Vector3(-HALF_X - 0.25, 1.2, 0))
 	_add_static_box(Vector3(0.5, 4.0, HALF_Z * 2.0), Vector3(HALF_X + 0.25, 1.2, 0))
 	_add_static_box(Vector3(HALF_X * 2.0, 4.0, 0.5), Vector3(0, 1.2, -HALF_Z - 0.25))
-	_add_static_box(Vector3(HALF_X * 2.0, 4.0, 0.5), Vector3(0, 1.2, HALF_Z + 0.25))
+	_add_static_box(Vector3(HALF_X * 2.0, 4.0, 0.5), Vector3(0, -2.0, HALF_Z + 9.6))
 
 	# a few distant soft islands for the horizon
-	var far_grass := Style.world_material("grass.png", Color("#7FB979"), Vector2(8, 8))
-	var far_cliff := Style.world_material("cliff.png", Color("#C9A7A0"), Vector2(8, 2))
+	var far_grass := Style.world_material("grass.png", Color("#93BE8E"), Vector2(8, 8))
+	var far_cliff := Style.world_material("cliff.png", Color("#C2D6C9"), Vector2(6, 2))
 	for spec in [
 		[Vector3(-78, -4.0, -92), Vector3(24, 7, 17)],
 		[Vector3(85, -4.2, -75), Vector3(30, 9, 20)],
@@ -254,7 +273,7 @@ func _build_water() -> void:
 	bed.subdivide_depth = 12
 	seabed.mesh = bed
 	seabed.material_override = Style.world_material("sand.png", Color("#D8C79B"), Vector2(45, 45))
-	seabed.position = Vector3(0, -4.6, 0)
+	seabed.position = Vector3(0, -10.0, 0)
 	seabed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(seabed)
 
@@ -281,24 +300,71 @@ func _build_beach() -> void:
 	]:
 		var q := Style.ground_quad(self, "sand.png", spec[0], spec[1], Vector2(spec[1].x / 4.0, spec[1].y / 4.0), 0.95, 0.05)
 		q.rotation_degrees.y = randf_range(-4, 4)
+	# a single leaning palm frames the water side of the beach
+	Props.build_palm(self, Vector3(-3.0, _beach_y(28.4) - 0.16, 28.4), 3.3, -0.95)
+	# scattered shells and a starfish
+	for shell in [
+		[Vector2(-1.4, 23.4), Color("#F4C8C2"), 0.9], [Vector2(0.9, 24.3), Color("#F7E7CF"), 1.3],
+		[Vector2(3.1, 23.8), Color("#E9C3D8"), 0.7], [Vector2(4.0, 28.6), Color("#F6D9B8"), 1.1],
+		[Vector2(8.9, 25.2), Color("#F3D3C8"), 1.5], [Vector2(10.4, 28.0), Color("#EFE2CE"), 0.6],
+	]:
+		var sz: float = shell[0].y
+		var sm := Style.add_mesh(self, Style.superellipsoid(Vector3(0.095, 0.038, 0.12), 0.45, 14, 8),
+			Style.flat_lit(shell[1]), Vector3(shell[0].x, _beach_y(sz) + 0.05, sz), Vector3(0, shell[2] * 90.0, 0))
+		sm.name = "Shell"
+	var star_y := _beach_y(27.0) + 0.06
+	for i in range(5):
+		var a := TAU * float(i) / 5.0
+		Style.add_mesh(self, Style.superellipsoid(Vector3(0.045, 0.035, 0.20), 0.5, 10, 6),
+			Style.flat_lit(Color("#E88A6A")), Vector3(6.9, star_y, 27.0) + Vector3(cos(a) * 0.14, 0, sin(a) * 0.14),
+			Vector3(0, rad_to_deg(a), 0))
+	# beach umbrella and towel
+	var uy := _beach_y(26.4)
+	var pole := Style.add_mesh(self, Style.cylinder(0.055, 0.075, 2.05, 10),
+		Props.material("bark.png", Color("#C9A173"), Vector2(1, 1)), Vector3(7.6, uy + 1.02, 26.4))
+	pole.name = "ParasolPole"
+	var canopy := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.05
+	cone.bottom_radius = 1.22
+	cone.height = 0.46
+	cone.radial_segments = 24
+	canopy.mesh = cone
+	canopy.material_override = Style.world_material("umbrella_green.png", Color.WHITE, Vector2(1, 1))
+	canopy.position = Vector3(7.6, uy + 2.06, 26.4)
+	add_child(canopy)
+	Style.add_mesh(self, Style.cylinder(1.23, 1.23, 0.06, 24),
+		Style.flat_lit(Color("#F6EBD0")), Vector3(7.6, uy + 1.82, 26.4))
+	Style.add_mesh(self, Style.sphere(0.075, 0.12, 10, 6), Style.flat_lit(Color("#F0C045")), Vector3(7.6, uy + 2.33, 26.4))
+	var ty := _beach_y(27.4)
+	Style.add_mesh(self, Props.box(Vector3(1.55, 0.05, 2.5)), Style.flat_lit(Color("#F5DCA6")), Vector3(5.0, ty + 0.02, 27.4), Vector3(0, -14, 0))
+	for i in range(3):
+		Style.add_mesh(self, Props.box(Vector3(1.55, 0.055, 0.16)), Style.flat_lit(Color("#63A9A0")), Vector3(5.0, ty + 0.03, 26.6 + i * 0.72), Vector3(0, -14, 0))
+	# footprints wander down to the water
+	for i in range(12):
+		var fz := 26.7 + i * 0.24
+		var fx := 1.9 - i * 0.10 + (0.16 if i % 2 == 0 else -0.16)
+		Style.add_mesh(self, Style.superellipsoid(Vector3(0.065, 0.012, 0.105), 0.5, 10, 6),
+			Style.flat_lit(Color("#DCC794")), Vector3(fx, _beach_y(fz) + 0.02, fz), Vector3(17, 0, 0))
+
 
 func _build_terrace() -> void:
 	var top_y := 2.2
 	var centre := Vector3(-11.5, top_y, -17.3)
-	var size := Vector2(15.0, 8.6)
+	var size := Vector2(19.5, 13.0)
 	var top := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = size
 	plane.subdivide_width = 15
 	plane.subdivide_depth = 9
 	top.mesh = plane
-	top.material_override = Style.world_material("grass.png", Color.WHITE, Vector2(3.75, 2.15))
+	top.material_override = Style.world_material("grass.png", Color.WHITE, Vector2(4.9, 3.25))
 	top.position = centre
 	top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(top)
 
 	_add_static_box(Vector3(size.x, 0.4, size.y), centre + Vector3(0, -0.2, 0))
-	var cliff_mat := Style.world_material("cliff.png", Color.WHITE, Vector2(3.75, 0.55))
+	var cliff_mat := Style.world_material("cliff.png", Color.WHITE, Vector2(4.9, 0.55))
 	# front face
 	var front := MeshInstance3D.new()
 	var fm := PlaneMesh.new(); fm.size = Vector2(size.x, top_y)
@@ -333,7 +399,7 @@ func _build_terrace() -> void:
 	var ramp := MeshInstance3D.new()
 	ramp.mesh = ramp_mesh
 	ramp.material_override = Style.world_material("dirt.png", Color.WHITE, Vector2(3, 6))
-	ramp.position = Vector3(-9.0, 1.0, -9.9)
+	ramp.position = Vector3(-20.2, 1.0, -9.9)
 	ramp.rotation_degrees.x = 19.5
 	ramp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ramp)
@@ -348,7 +414,7 @@ func _build_terrace() -> void:
 	add_child(ramp_body)
 
 	# rounded stone at the ramp foot
-	Style.add_mesh(self, Style.superellipsoid(Vector3(2.2, 0.12, 0.6), 0.4, 24, 8), Style.world_material("plaster.png", Color("#C7B8A2")), Vector3(-9.0, 0.06, -6.6))
+	Style.add_mesh(self, Style.superellipsoid(Vector3(2.2, 0.12, 0.6), 0.4, 24, 8), Style.world_material("plaster.png", Color("#C7B8A2")), Vector3(-20.2, 0.06, -6.6))
 
 func _build_paths() -> void:
 	# One continuous trail that wanders from the cottage door to the shore,
@@ -408,12 +474,13 @@ func _build_clouds() -> void:
 	var mat_top := Style.world_material("plaster.png", Color("#FFFDF5"), Vector2(1.4, 1.1))
 	var mat_low := Style.world_material("plaster.png", Color("#E3EDF7"), Vector2(1.4, 1.1))
 	var specs := [
-		[Vector3(-30, 16.5, -108), 1.55],
-		[Vector3(36, 18.0, -116), 1.7],
-		[Vector3(86, 14.5, -76), 1.25],
-		[Vector3(-90, 15.0, -60), 1.35],
-		[Vector3(24, 20.0, 88), 1.55],
-		[Vector3(-64, 18.0, 92), 1.3],
+		[Vector3(-30, 22.0, -118), 1.05],
+		[Vector3(38, 24.0, -124), 1.15],
+		[Vector3(86, 21.0, -96), 0.9],
+		[Vector3(-90, 20.0, -86), 0.9],
+		[Vector3(16, 19.0, 118), 1.15],
+		[Vector3(-40, 21.0, 126), 1.0],
+		[Vector3(56, 20.0, 132), 0.9],
 	]
 	for spec in specs:
 		var cluster := Node3D.new()
@@ -438,6 +505,9 @@ func _build_clouds() -> void:
 			blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			cluster.add_child(blob)
 
+func _beach_y(z: float) -> float:
+	return -(z - HALF_Z) * tan(deg_to_rad(17.0))
+
 func _add_static_box(size: Vector3, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
@@ -455,6 +525,7 @@ func _add_static_box(size: Vector3, pos: Vector3, rot_deg: Vector3 = Vector3.ZER
 # --------------------------------------------------------------------------
 
 func _apply_view() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	var rig := player.get_node("CameraPivot")
 	match _view:
 		"default":
@@ -472,22 +543,22 @@ func _apply_view() -> void:
 			player.global_position = Vector3(0.6, 0.07, 9.6)
 			player.rotation.y = deg_to_rad(-120.0)
 			rig.reset()
-			rig.debug_frame(Vector3(5.6, 2.2, 14.2), Vector3(1.8, 1.25, 9.4), 36.0)
+			rig.debug_frame(Vector3(4.6, 1.55, 14.6), Vector3(1.6, 1.15, 10.2), 38.0)
 			for v in get_tree().get_nodes_in_group("villager"):
 				var villager := v as Node3D
 				if villager and villager.has_method("set"):
 					villager.set("locked_facing", true)
 					villager.rotation.y = deg_to_rad(-115.0)
 		"shore":
-			player.global_position = Vector3(3.0, 0.07, 16.5)
+			player.global_position = Vector3(2.3, _beach_y(26.0) + 0.07, 26.0)
 			player.rotation.y = PI
 			rig.reset()
-			rig.debug_frame(Vector3(-3.6, 2.6, 12.2), Vector3(4.0, 1.3, 19.2), 38.0)
+			rig.debug_frame(Vector3(-3.8, 1.55, 20.8), Vector3(4.2, -0.15, 30.0), 40.0)
 		"rain":
-			player.global_position = Vector3(3.0, 0.07, 16.5)
+			player.global_position = Vector3(2.3, _beach_y(26.0) + 0.07, 26.0)
 			player.rotation.y = PI
 			rig.reset()
-			rig.debug_frame(Vector3(-3.6, 2.6, 12.2), Vector3(4.0, 1.3, 19.2), 38.0)
+			rig.debug_frame(Vector3(-3.8, 1.55, 20.8), Vector3(4.2, -0.15, 30.0), 40.0)
 		"plaza":
 			player.global_position = Vector3(4.0, 0.07, 6.2)
 			player.rotation.y = PI * 0.72
@@ -595,7 +666,7 @@ func _build_villagers() -> void:
 	pig.coat = Color("#F2A9B8")
 	pig.shirt = Color("#F7D98E")
 	pig.snout = true
-	pig.home = Vector3(4.0, 0.0, 15.2)
+	pig.home = Vector3(4.3, _beach_y(25.0), 25.0)
 	pig.greeting = [
 		"Sniff sniff... the clovers smell lovely today.",
 		"Have you tried fishing off the south shore?",

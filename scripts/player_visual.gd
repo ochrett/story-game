@@ -76,16 +76,14 @@ func _build() -> void:
 	_face = Style.face_sprite(_head, "face_neutral.png", Vector3(0, -0.015, -0.398), 1.08)
 	_face.rotation_degrees.y = 180.0
 
-	# chunky square sunglasses
-	var lens_mat := Style.flat_material(Color("#14110F"), Vector2(1, 1))
-	var lens_glass := Style.flat_material(Color("#241B18"), Vector2(1, 1))
-	for x in [-0.125, 0.125]:
-		Style.add_mesh(_head, Style.superellipsoid(Vector3(0.155, 0.095, 0.032), 0.32, 20, 12), lens_mat, Vector3(x, 0.02, -0.408))
-		Style.add_mesh(_head, Style.superellipsoid(Vector3(0.132, 0.073, 0.018), 0.28, 18, 10), lens_glass, Vector3(x, 0.022, -0.428))
-		Style.add_mesh(_head, Style.superellipsoid(Vector3(0.045, 0.014, 0.012), 0.4, 10, 6), white, Vector3(x - 0.055, 0.068, -0.437), Vector3(0, 0, 18))
-	Style.add_mesh(_head, Style.superellipsoid(Vector3(0.055, 0.022, 0.025), 0.4, 10, 6), lens_mat, Vector3(0, 0.024, -0.418))
-	for x in [-0.28, 0.28]:
-		Style.add_mesh(_head, Style.superellipsoid(Vector3(0.035, 0.025, 0.10), 0.4, 8, 6), lens_mat, Vector3(x, 0.035, -0.35))
+	# compact square sunglasses
+	var lens_mat := Style.flat_material(Color("#2A2320"), Vector2(1, 1))
+	var lens_glass := Style.flat_material(Color("#3E3A36"), Vector2(1, 1))
+	for x in [-0.105, 0.105]:
+		Style.add_mesh(_head, Style.superellipsoid(Vector3(0.108, 0.066, 0.028), 0.32, 20, 12), lens_mat, Vector3(x, 0.018, -0.408))
+		Style.add_mesh(_head, Style.superellipsoid(Vector3(0.090, 0.048, 0.016), 0.28, 18, 10), lens_glass, Vector3(x, 0.020, -0.426))
+		Style.add_mesh(_head, Style.superellipsoid(Vector3(0.032, 0.010, 0.010), 0.4, 10, 6), white, Vector3(x - 0.040, 0.052, -0.435), Vector3(0, 0, 18))
+	Style.add_mesh(_head, Style.superellipsoid(Vector3(0.040, 0.016, 0.022), 0.4, 10, 6), lens_mat, Vector3(0, 0.022, -0.416))
 
 	# starry wizard hat with a brown band and gold buckle
 	var hat := Style.world_material("hat_stars.png", Color.WHITE, Vector2(2.2, 1.6))
