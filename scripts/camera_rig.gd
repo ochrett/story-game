@@ -74,7 +74,7 @@ func _apply_camera(_delta: float, snap: bool) -> void:
 		var to := global_transform * Vector3(0.0, 0.0, wanted)
 		var query := PhysicsRayQueryParameters3D.create(from, to)
 		query.exclude = [p.get_rid()]
-		query.collision_mask = 0xFFFFFFFF
+		query.collision_mask = 0x00000001
 		var hit := p.get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
 			actual = maxf(1.1, from.distance_to(hit.position) - 0.35)
