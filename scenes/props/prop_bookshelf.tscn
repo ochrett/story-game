@@ -1,0 +1,1559 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_jbtd6"]
+[ext_resource type="Texture2D" path="res://textures/wood_desk.png" id="2_52ckj"]
+[ext_resource type="Texture2D" path="res://textures/plaster.png" id="3_6i30p"]
+[ext_resource type="Shader" path="res://shaders/shadow.gdshader" id="4_em5s8"]
+[ext_resource type="Texture2D" path="res://textures/blob_shadow.png" id="5_aispr"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4bnnv"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("2_52ckj")
+shader_parameter/tint = Color(0.6627451, 0.5137255, 0.3529412, 1)
+shader_parameter/uv_scale = Vector2(4, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_c0xr3"]
+size = Vector3(0.9, 0.024, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d8pp8"]
+size = Vector3(0.9, 0.024, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_25r7e"]
+size = Vector3(0.9, 0.024, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pgsvs"]
+size = Vector3(0.9, 0.024, 0.28)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ioov3"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("2_52ckj")
+shader_parameter/tint = Color(0.5882353, 0.44705883, 0.29803923, 1)
+shader_parameter/uv_scale = Vector2(1, 6)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_mwa6p"]
+size = Vector3(0.024, 1.18, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1etym"]
+size = Vector3(0.024, 1.18, 0.28)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tdpl0"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("2_52ckj")
+shader_parameter/tint = Color(0.7254902, 0.60784316, 0.4392157, 1)
+shader_parameter/uv_scale = Vector2(4, 5)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_vdkxo"]
+size = Vector3(0.9, 1.16, 0.014)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5gtvy"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("2_52ckj")
+shader_parameter/tint = Color(0.5882353, 0.44705883, 0.29803923, 1)
+shader_parameter/uv_scale = Vector2(4, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_t5vnt"]
+size = Vector3(0.9, 0.024, 0.3)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hji54"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.7529412, 0.3137255, 0.24313726, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_mke2q"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hntsk"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.9490196, 0.9254902, 0.8627451, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_006rn"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1v0fb"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.23921569, 0.47843137, 0.3529412, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_xhg1f"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kj2pr"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2ip8q"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.29803923, 0.43137255, 0.61960787, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_ng2n0"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gunlm"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ljeos"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.78431374, 0.63529414, 0.2901961, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_55dxi"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6vcd6"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iub6i"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.5568628, 0.43137255, 0.32156864, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_v2n0e"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1dwn5"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7b7du"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.41568628, 0.49411765, 0.54901963, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_kysp7"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5epcu"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yv7d2"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.7058824, 0.39607844, 0.3529412, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_m74l0"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qchoj"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_38g5j"]
+render_priority = 0
+shader = ExtResource("1_jbtd6")
+shader_parameter/albedo_tex = ExtResource("3_6i30p")
+shader_parameter/tint = Color(0.36862746, 0.47843137, 0.38431373, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_bkrp5"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vk7mq"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1am5n"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mq6se"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rw0vc"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_okn4a"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r6rh6"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_00nw4"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ohfe"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1xuai"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o7tjh"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u3emr"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_egrls"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wg5wa"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_c2a1j"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ujcy3"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4c1ve"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_78085"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k0t6o"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5rfh8"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ipo4w"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o7j1r"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_byalv"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vf1pv"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_atxol"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ee07x"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6qwcu"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_764m4"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q1gmf"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mideh"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hf2gp"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dt6yh"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k4d8g"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pyobo"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3vpeh"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_acugc"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p5ej8"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6ej52"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gddu4"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3wsin"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eb5o0"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qqwlc"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_528y3"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r7bpi"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0a4xc"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cu222"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i0jur"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eqlu6"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8djx6"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kghhl"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hff3s"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p7x6i"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8yxfm"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cikbj"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jmiw5"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xp1uu"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_88ajm"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1ns8v"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qd7ka"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_recu0"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5fb6m"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l676i"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_16leh"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ramkh"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ful17"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_72px0"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_coghk"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n2dv2"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e8arf"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ge63y"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wpvwt"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2co2t"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mfl5f"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_me85k"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2j014"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mjdjo"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h53pg"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8kbxl"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_phayt"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5kegf"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pcow2"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ghwrp"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e2ccn"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5go4r"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stjrk"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_li2rr"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rkyqt"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xkxf4"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3fbxf"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kjs1h"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tl0jw"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6fyco"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fevea"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6msmk"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3ucdk"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rg3jv"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rtp5q"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gr6j7"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qy0hd"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3khvp"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o6cqt"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8p6ct"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2sjyq"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qg2n8"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_c8v4s"]
+size = Vector3(0.036, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wmujw"]
+size = Vector3(0.03384, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iwunn"]
+size = Vector3(0.028, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h5mqu"]
+size = Vector3(0.02632, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tohgs"]
+size = Vector3(0.052, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y1eq4"]
+size = Vector3(0.04888, 0.141, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4oftb"]
+size = Vector3(0.044, 0.15, 0.17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hbhth"]
+size = Vector3(0.04136, 0.141, 0.012)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1ds1a"]
+render_priority = 10
+shader = ExtResource("4_em5s8")
+shader_parameter/albedo_tex = ExtResource("5_aispr")
+shader_parameter/tint = Color(1, 1, 1, 0.52)
+shader_parameter/use_curve = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_2b1ov"]
+size = Vector2(0.8640001, 0.8640001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nm68l"]
+size = Vector3(0.92, 1.2, 0.3)
+
+[node name="Prop_Bookshelf" type="Node3D" unique_id=1820254260]
+
+[node name="Shelf_1" type="MeshInstance3D" parent="." unique_id=783435944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = SubResource("ShaderMaterial_4bnnv")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_c0xr3")
+
+[node name="Shelf_2" type="MeshInstance3D" parent="." unique_id=2120840115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+material_override = SubResource("ShaderMaterial_4bnnv")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_d8pp8")
+
+[node name="Shelf_3" type="MeshInstance3D" parent="." unique_id=807250858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+material_override = SubResource("ShaderMaterial_4bnnv")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_25r7e")
+
+[node name="Shelf_4" type="MeshInstance3D" parent="." unique_id=2093349268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
+material_override = SubResource("ShaderMaterial_4bnnv")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pgsvs")
+
+[node name="Side" type="MeshInstance3D" parent="." unique_id=1662790705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.438, 0.59, 0)
+material_override = SubResource("ShaderMaterial_ioov3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mwa6p")
+
+[node name="@MeshInstance3D@81" type="MeshInstance3D" parent="." unique_id=2125447991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.438, 0.59, 0)
+material_override = SubResource("ShaderMaterial_ioov3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1etym")
+
+[node name="Back" type="MeshInstance3D" parent="." unique_id=762566714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, -0.14)
+material_override = SubResource("ShaderMaterial_tdpl0")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vdkxo")
+
+[node name="Cap" type="MeshInstance3D" parent="." unique_id=1765013801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+material_override = SubResource("ShaderMaterial_5gtvy")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_t5vnt")
+
+[node name="Book_1_1" type="Node3D" parent="." unique_id=2056831792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.386, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_1" unique_id=536486857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mke2q")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_1" unique_id=1056481165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_006rn")
+
+[node name="Book_1_2" type="Node3D" parent="." unique_id=1802536574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.338, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_2" unique_id=323721097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_1v0fb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xhg1f")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_2" unique_id=621023827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kj2pr")
+
+[node name="Book_1_3" type="Node3D" parent="." unique_id=696067908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.282, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_3" unique_id=1953913654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_2ip8q")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ng2n0")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_3" unique_id=1704675180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gunlm")
+
+[node name="Book_1_4" type="Node3D" parent="." unique_id=1330887716]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, -0.234, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_4" unique_id=1163837669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_ljeos")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_55dxi")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_4" unique_id=141233327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6vcd6")
+
+[node name="Book_1_5" type="Node3D" parent="." unique_id=1808072638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.194, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_5" unique_id=1310746806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_iub6i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_v2n0e")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_5" unique_id=1779816275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1dwn5")
+
+[node name="Book_1_6" type="Node3D" parent="." unique_id=40334215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.146, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_6" unique_id=550232907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_7b7du")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kysp7")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_6" unique_id=1792350632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5epcu")
+
+[node name="Book_1_7" type="Node3D" parent="." unique_id=1111014177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_7" unique_id=388665837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_yv7d2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_m74l0")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_7" unique_id=888178938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qchoj")
+
+[node name="Book_1_8" type="Node3D" parent="." unique_id=707173140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.042, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_8" unique_id=1272538927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_38g5j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bkrp5")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_8" unique_id=2068293046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vk7mq")
+
+[node name="Book_1_9" type="Node3D" parent="." unique_id=1289683684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_9" unique_id=439294141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1am5n")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_9" unique_id=1309098688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mq6se")
+
+[node name="Book_1_10" type="Node3D" parent="." unique_id=1434234223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.046, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_10" unique_id=1095326685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_1v0fb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rw0vc")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_10" unique_id=96820985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_okn4a")
+
+[node name="Book_1_11" type="Node3D" parent="." unique_id=527894733]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, 0.102, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_11" unique_id=2049466652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_2ip8q")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_r6rh6")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_11" unique_id=1828079910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_00nw4")
+
+[node name="Book_1_12" type="Node3D" parent="." unique_id=335584095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_12" unique_id=475421562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_ljeos")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0ohfe")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_12" unique_id=1044964920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1xuai")
+
+[node name="Book_1_13" type="Node3D" parent="." unique_id=1004578213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_13" unique_id=223476054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_iub6i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_o7tjh")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_13" unique_id=828940705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_u3emr")
+
+[node name="Book_1_14" type="Node3D" parent="." unique_id=1242538823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.238, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_14" unique_id=1858459752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_7b7du")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_egrls")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_14" unique_id=6465224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wg5wa")
+
+[node name="Book_1_15" type="Node3D" parent="." unique_id=1453668792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.294, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_15" unique_id=2125753503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_yv7d2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_c2a1j")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_15" unique_id=1387026447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ujcy3")
+
+[node name="Book_1_16" type="Node3D" parent="." unique_id=2133075104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.342, 0.112, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_1_16" unique_id=568517275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_38g5j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4c1ve")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_1_16" unique_id=1888959236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_78085")
+
+[node name="Book_2_1" type="Node3D" parent="." unique_id=646623881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.374, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_1" unique_id=600248093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_ljeos")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_k0t6o")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_1" unique_id=1121937082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5rfh8")
+
+[node name="Book_2_2" type="Node3D" parent="." unique_id=1536468673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.318, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_2" unique_id=1080392864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_iub6i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ipo4w")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_2" unique_id=1779018992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_o7j1r")
+
+[node name="Book_2_3" type="Node3D" parent="." unique_id=1519571807]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, -0.27, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_3" unique_id=1983237673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_7b7du")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_byalv")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_3" unique_id=1396345253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vf1pv")
+
+[node name="Book_2_4" type="Node3D" parent="." unique_id=31977925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_4" unique_id=1658369082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_yv7d2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_atxol")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_4" unique_id=1895166669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ee07x")
+
+[node name="Book_2_5" type="Node3D" parent="." unique_id=1946106820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.182, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_5" unique_id=1502166630]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_38g5j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6qwcu")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_5" unique_id=1050939290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_764m4")
+
+[node name="Book_2_6" type="Node3D" parent="." unique_id=1384746375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.126, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_6" unique_id=202339917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_q1gmf")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_6" unique_id=23700906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mideh")
+
+[node name="Book_2_7" type="Node3D" parent="." unique_id=1285028652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.078, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_7" unique_id=1999891092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_1v0fb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hf2gp")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_7" unique_id=392615390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dt6yh")
+
+[node name="Book_2_8" type="Node3D" parent="." unique_id=234686900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.038, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_8" unique_id=133856557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_2ip8q")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_k4d8g")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_8" unique_id=1604337008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pyobo")
+
+[node name="Book_2_9" type="Node3D" parent="." unique_id=1568841598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_9" unique_id=456199316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_ljeos")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3vpeh")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_9" unique_id=765161487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_acugc")
+
+[node name="Book_2_10" type="Node3D" parent="." unique_id=1512015124]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, 0.066, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_10" unique_id=381773124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_iub6i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_p5ej8")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_10" unique_id=1699698540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6ej52")
+
+[node name="Book_2_11" type="Node3D" parent="." unique_id=802904216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.114, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_11" unique_id=25248213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_7b7du")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gddu4")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_11" unique_id=927100400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3wsin")
+
+[node name="Book_2_12" type="Node3D" parent="." unique_id=714759703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.154, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_12" unique_id=1942630419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_yv7d2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_eb5o0")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_12" unique_id=1259215068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qqwlc")
+
+[node name="Book_2_13" type="Node3D" parent="." unique_id=1615024842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.202, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_13" unique_id=692251202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_38g5j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_528y3")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_13" unique_id=930229099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_r7bpi")
+
+[node name="Book_2_14" type="Node3D" parent="." unique_id=1538471293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.258, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_14" unique_id=40073186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0a4xc")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_14" unique_id=2120699314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cu222")
+
+[node name="Book_2_15" type="Node3D" parent="." unique_id=1869701468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.306, 0.432, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_2_15" unique_id=769561236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_1v0fb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_i0jur")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_2_15" unique_id=1466024423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_eqlu6")
+
+[node name="Book_3_1" type="Node3D" parent="." unique_id=1783226183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.378, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_1" unique_id=1404063891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_yv7d2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8djx6")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_1" unique_id=1832175300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kghhl")
+
+[node name="Book_3_2" type="Node3D" parent="." unique_id=1747445427]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, -0.33, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_2" unique_id=605860848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_38g5j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hff3s")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_2" unique_id=1375629663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_p7x6i")
+
+[node name="Book_3_3" type="Node3D" parent="." unique_id=1172706651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_3" unique_id=2088858158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8yxfm")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_3" unique_id=705933631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cikbj")
+
+[node name="Book_3_4" type="Node3D" parent="." unique_id=1723330966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.242, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_4" unique_id=1899803873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_1v0fb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_jmiw5")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_4" unique_id=149936667]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xp1uu")
+
+[node name="Book_3_5" type="Node3D" parent="." unique_id=1358492969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.186, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_5" unique_id=26724054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_2ip8q")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_88ajm")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_5" unique_id=1400928903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1ns8v")
+
+[node name="Book_3_6" type="Node3D" parent="." unique_id=1833756919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.138, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_6" unique_id=759069532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_ljeos")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qd7ka")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_6" unique_id=1625394769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_recu0")
+
+[node name="Book_3_7" type="Node3D" parent="." unique_id=609243297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.098, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_7" unique_id=686882756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_iub6i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5fb6m")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_7" unique_id=1072643113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_l676i")
+
+[node name="Book_3_8" type="Node3D" parent="." unique_id=1241975225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_8" unique_id=530059378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_7b7du")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_16leh")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_8" unique_id=942728716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ramkh")
+
+[node name="Book_3_9" type="Node3D" parent="." unique_id=472389540]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, 0.006, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_9" unique_id=188245835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_yv7d2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ful17")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_9" unique_id=849942414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_72px0")
+
+[node name="Book_3_10" type="Node3D" parent="." unique_id=929910813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.054, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_10" unique_id=1825578651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_38g5j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_coghk")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_10" unique_id=1567669024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_n2dv2")
+
+[node name="Book_3_11" type="Node3D" parent="." unique_id=1484112712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.094, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_11" unique_id=1664692660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_e8arf")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_11" unique_id=1487799056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ge63y")
+
+[node name="Book_3_12" type="Node3D" parent="." unique_id=899979380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.142, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_12" unique_id=710321246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_1v0fb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wpvwt")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_12" unique_id=1804677832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2co2t")
+
+[node name="Book_3_13" type="Node3D" parent="." unique_id=889035638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.198, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_13" unique_id=911636244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_2ip8q")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mfl5f")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_13" unique_id=985712197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_me85k")
+
+[node name="Book_3_14" type="Node3D" parent="." unique_id=1547954310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.246, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_14" unique_id=322711049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_ljeos")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2j014")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_14" unique_id=762437734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mjdjo")
+
+[node name="Book_3_15" type="Node3D" parent="." unique_id=1408036253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.286, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_15" unique_id=2107866471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_iub6i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_h53pg")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_15" unique_id=1711249351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8kbxl")
+
+[node name="Book_3_16" type="Node3D" parent="." unique_id=1601041856]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, 0.334, 0.752, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_3_16" unique_id=1514902635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_7b7du")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_phayt")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_3_16" unique_id=227054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5kegf")
+
+[node name="Book_4_1" type="Node3D" parent="." unique_id=1983891789]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, -0.382, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_1" unique_id=2046574878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_1v0fb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pcow2")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_1" unique_id=1177660776]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ghwrp")
+
+[node name="Book_4_2" type="Node3D" parent="." unique_id=1339310930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.342, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_2" unique_id=1894728557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_2ip8q")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_e2ccn")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_2" unique_id=1419596464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5go4r")
+
+[node name="Book_4_3" type="Node3D" parent="." unique_id=1772857067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.294, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_3" unique_id=1844584672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_ljeos")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_stjrk")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_3" unique_id=963982924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_li2rr")
+
+[node name="Book_4_4" type="Node3D" parent="." unique_id=1927165123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.238, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_4" unique_id=2056335621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_iub6i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rkyqt")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_4" unique_id=569174657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xkxf4")
+
+[node name="Book_4_5" type="Node3D" parent="." unique_id=398642443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_5" unique_id=2111518282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_7b7du")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3fbxf")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_5" unique_id=1435113400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kjs1h")
+
+[node name="Book_4_6" type="Node3D" parent="." unique_id=1568569850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_6" unique_id=738736418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_yv7d2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tl0jw")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_6" unique_id=791328888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6fyco")
+
+[node name="Book_4_7" type="Node3D" parent="." unique_id=26579759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.102, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_7" unique_id=1841980860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_38g5j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fevea")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_7" unique_id=2074372457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6msmk")
+
+[node name="Book_4_8" type="Node3D" parent="." unique_id=749151646]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, -0.046, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_8" unique_id=432110998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3ucdk")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_8" unique_id=979409262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rg3jv")
+
+[node name="Book_4_9" type="Node3D" parent="." unique_id=771849457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.002, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_9" unique_id=1749813921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_1v0fb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rtp5q")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_9" unique_id=2042539165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gr6j7")
+
+[node name="Book_4_10" type="Node3D" parent="." unique_id=1591554187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.042, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_10" unique_id=532746645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_2ip8q")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qy0hd")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_10" unique_id=1429338172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3khvp")
+
+[node name="Book_4_11" type="Node3D" parent="." unique_id=958592494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_11" unique_id=2107043981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_ljeos")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_o6cqt")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_11" unique_id=602295112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8p6ct")
+
+[node name="Book_4_12" type="Node3D" parent="." unique_id=1171342787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.146, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_12" unique_id=1223002113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_iub6i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2sjyq")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_12" unique_id=935971723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qg2n8")
+
+[node name="Book_4_13" type="Node3D" parent="." unique_id=2145557600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.194, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_13" unique_id=1533756258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_7b7du")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_c8v4s")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_13" unique_id=1036982086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wmujw")
+
+[node name="Book_4_14" type="Node3D" parent="." unique_id=1662450713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.234, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_14" unique_id=2065096759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_yv7d2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_iwunn")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_14" unique_id=12540871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_h5mqu")
+
+[node name="Book_4_15" type="Node3D" parent="." unique_id=226852782]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, 0.282, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_15" unique_id=1397295933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_38g5j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tohgs")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_15" unique_id=1804898301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_y1eq4")
+
+[node name="Book_4_16" type="Node3D" parent="." unique_id=605231259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.338, 1.072, 0.01)
+
+[node name="Spine" type="MeshInstance3D" parent="Book_4_16" unique_id=32037280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4oftb")
+
+[node name="Pages" type="MeshInstance3D" parent="Book_4_16" unique_id=1729111896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.088)
+material_override = SubResource("ShaderMaterial_hntsk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hbhth")
+
+[node name="BlobShadow" type="MeshInstance3D" parent="." unique_id=1379127726]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.085, 0)
+material_override = SubResource("ShaderMaterial_1ds1a")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_2b1ov")
+
+[node name="Collider" type="StaticBody3D" parent="." unique_id=610097461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+
+[node name="@CollisionShape3D@82" type="CollisionShape3D" parent="Collider" unique_id=838214686]
+shape = SubResource("BoxShape3D_nm68l")

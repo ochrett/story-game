@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_v68vp"]
+[ext_resource type="Texture2D" path="res://textures/newspaper_layout.png" id="2_vai0c"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tcf0e"]
+render_priority = 0
+shader = ExtResource("1_v68vp")
+shader_parameter/albedo_tex = ExtResource("2_vai0c")
+shader_parameter/tint = Color(0.95686275, 0.9411765, 0.89411765, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_oerse"]
+size = Vector3(0.58, 0.006, 0.38)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_35btu"]
+render_priority = 0
+shader = ExtResource("1_v68vp")
+shader_parameter/albedo_tex = ExtResource("2_vai0c")
+shader_parameter/tint = Color(0.9098039, 0.8862745, 0.8235294, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_2msnr"]
+size = Vector3(0.58, 0.004, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j2dq5"]
+size = Vector3(0.006, 0.002, 0.38)
+
+[node name="Prop_Newspaper" type="Node3D" unique_id=919164921]
+
+[node name="Page" type="Node3D" parent="." unique_id=73106167]
+
+[node name="Sheet" type="MeshInstance3D" parent="Page" unique_id=502658063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
+material_override = SubResource("ShaderMaterial_tcf0e")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_oerse")
+
+[node name="Fold" type="MeshInstance3D" parent="Page" unique_id=1626091886]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0.15)
+material_override = SubResource("ShaderMaterial_35btu")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2msnr")
+
+[node name="Crease" type="MeshInstance3D" parent="Page" unique_id=1602343125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0075, 0)
+material_override = SubResource("ShaderMaterial_35btu")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_j2dq5")
+
+[node name="Headline" type="Node3D" parent="Page" unique_id=931401686]
+transform = Transform3D(0.9945219, -0.104528464, 0, -4.5690842e-09, -4.3471935e-08, 1, -0.104528464, -0.9945219, -4.371139e-08, -0.16, 0.0075, -0.13)
+
+[node name="Letters" type="Label3D" parent="Page/Headline" unique_id=399555166]
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.16862746, 0.15686275, 1)
+text = "E-WASTE FIRE SPREADS
+THROUGH REGENCY FOREST"
+font_size = 5
+outline_size = 0

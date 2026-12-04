@@ -1,0 +1,541 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_lc1pv"]
+[ext_resource type="Texture2D" path="res://textures/poster_rules.png" id="2_ajx2m"]
+[ext_resource type="Texture2D" path="res://textures/plaster.png" id="3_yrrg1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mb5v6"]
+render_priority = 0
+shader = ExtResource("1_lc1pv")
+shader_parameter/albedo_tex = ExtResource("2_ajx2m")
+shader_parameter/tint = Color(0.9490196, 0.93333334, 0.8745098, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_tbpoe"]
+size = Vector3(1.2, 0.8, 0.01)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pe8sy"]
+render_priority = 0
+shader = ExtResource("1_lc1pv")
+shader_parameter/albedo_tex = ExtResource("3_yrrg1")
+shader_parameter/tint = Color(0.17254902, 0.24313726, 0.41960785, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_iareg"]
+size = Vector3(1.2, 0.09, 0.002)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rvmip"]
+render_priority = 0
+shader = ExtResource("1_lc1pv")
+shader_parameter/albedo_tex = ExtResource("3_yrrg1")
+shader_parameter/tint = Color(0.96862745, 0.9529412, 0.9019608, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_65sfr"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eld1l"]
+render_priority = 0
+shader = ExtResource("1_lc1pv")
+shader_parameter/albedo_tex = ExtResource("3_yrrg1")
+shader_parameter/tint = Color(0.8627451, 0.8392157, 0.7607843, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_aemla"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_741c8"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xynmp"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gcs72"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p5qed"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jlwer"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ur0py"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_orefy"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ianur"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v1chp"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a8j63"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pww74"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8e281"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_feb2q"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ypab6"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7c7hs"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_awvsx"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n07yg"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xilh0"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f0uff"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wv730"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k67s7"]
+size = Vector3(0.26, 0.19, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rq5uh"]
+size = Vector3(0.26, 0.19, 0.002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m1f0u"]
+size = Vector3(1.2, 0.8, 0.05)
+
+[node name="Prop_PeriodicTable" type="Node3D" unique_id=2007525777]
+
+[node name="Poster" type="Node3D" parent="." unique_id=1336547768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+
+[node name="Sheet" type="MeshInstance3D" parent="Poster" unique_id=1932767915]
+material_override = SubResource("ShaderMaterial_mb5v6")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tbpoe")
+
+[node name="Heading" type="MeshInstance3D" parent="Poster" unique_id=1975560831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0.006)
+material_override = SubResource("ShaderMaterial_pe8sy")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_iareg")
+
+[node name="Title" type="Label3D" parent="Poster" unique_id=96816755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0.01)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.95686275, 0.9411765, 0.8862745, 1)
+text = "PERIODIC TABLE"
+font_size = 16
+outline_size = 0
+
+[node name="Cell_1" type="Node3D" parent="Poster" unique_id=1571026295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.18, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_1" unique_id=1743616852]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_65sfr")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_1" unique_id=788554403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aemla")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_1" unique_id=1147853337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "H"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_1" unique_id=246174329]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "1"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_2" type="Node3D" parent="Poster" unique_id=1380276916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.18, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_2" unique_id=25332668]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_741c8")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_2" unique_id=318699877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xynmp")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_2" unique_id=1337668223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "He"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_2" unique_id=332036670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "2"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_3" type="Node3D" parent="Poster" unique_id=730724680]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.18, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_3" unique_id=1959559277]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gcs72")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_3" unique_id=1227698167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_p5qed")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_3" unique_id=1133677472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "C"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_3" unique_id=1226040945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "6"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_4" type="Node3D" parent="Poster" unique_id=862373085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.18, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_4" unique_id=1518593095]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_jlwer")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_4" unique_id=702398702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ur0py")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_4" unique_id=448850127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "N"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_4" unique_id=2116478996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "7"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_5" type="Node3D" parent="Poster" unique_id=221673089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, -0.04, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_5" unique_id=1224112533]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_orefy")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_5" unique_id=1692593744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ianur")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_5" unique_id=1863632692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "O"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_5" unique_id=95256672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "8"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_6" type="Node3D" parent="Poster" unique_id=563012942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.04, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_6" unique_id=217128816]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_v1chp")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_6" unique_id=1186248522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_a8j63")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_6" unique_id=1469052210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "Na"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_6" unique_id=478883944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "11"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_7" type="Node3D" parent="Poster" unique_id=1245522916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.04, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_7" unique_id=1417681644]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pww74")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_7" unique_id=530511842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8e281")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_7" unique_id=1393452143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "Mg"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_7" unique_id=594531782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "12"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_8" type="Node3D" parent="Poster" unique_id=1890944215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.04, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_8" unique_id=2145810397]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_feb2q")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_8" unique_id=998696932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ypab6")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_8" unique_id=506516657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "Al"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_8" unique_id=1030208468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "13"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_9" type="Node3D" parent="Poster" unique_id=281303348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, -0.26, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_9" unique_id=241635380]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7c7hs")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_9" unique_id=660942203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_awvsx")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_9" unique_id=1850639606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "Si"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_9" unique_id=1279573251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "14"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_10" type="Node3D" parent="Poster" unique_id=1598255077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, -0.26, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_10" unique_id=482206683]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_n07yg")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_10" unique_id=1833762042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xilh0")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_10" unique_id=294546220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "P"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_10" unique_id=1577428317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "15"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_11" type="Node3D" parent="Poster" unique_id=1742284591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.26, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_11" unique_id=1930801460]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_f0uff")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_11" unique_id=631074648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wv730")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_11" unique_id=968962473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "S"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_11" unique_id=569753808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "16"
+font_size = 7
+outline_size = 0
+
+[node name="Cell_12" type="Node3D" parent="Poster" unique_id=586659556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, -0.26, 0.007)
+
+[node name="Card" type="MeshInstance3D" parent="Poster/Cell_12" unique_id=425421981]
+material_override = SubResource("ShaderMaterial_rvmip")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_k67s7")
+
+[node name="Edge" type="MeshInstance3D" parent="Poster/Cell_12" unique_id=1367959317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.004)
+material_override = SubResource("ShaderMaterial_eld1l")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rq5uh")
+
+[node name="Symbol" type="Label3D" parent="Poster/Cell_12" unique_id=2045894667]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.16862746, 0.22745098, 0.2, 1)
+text = "Cl"
+font_size = 19
+outline_size = 0
+
+[node name="Number" type="Label3D" parent="Poster/Cell_12" unique_id=1048202119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.075, 0.062, 0.006)
+pixel_size = 0.004
+double_sided = false
+modulate = Color(0.41568628, 0.4, 0.3372549, 1)
+text = "17"
+font_size = 7
+outline_size = 0
+
+[node name="Collider" type="StaticBody3D" parent="." unique_id=1843154425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+
+[node name="@CollisionShape3D@86" type="CollisionShape3D" parent="Collider" unique_id=56771439]
+shape = SubResource("BoxShape3D_m1f0u")

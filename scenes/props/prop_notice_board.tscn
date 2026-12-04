@@ -1,0 +1,257 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_lp04c"]
+[ext_resource type="Texture2D" path="res://textures/wood_desk.png" id="2_fhiol"]
+[ext_resource type="Texture2D" path="res://textures/cardboard.png" id="3_7jew8"]
+[ext_resource type="Texture2D" path="res://textures/plaster.png" id="4_4p7kg"]
+[ext_resource type="Texture2D" path="res://textures/notebook_page.png" id="5_ai81j"]
+[ext_resource type="Shader" path="res://shaders/shadow.gdshader" id="6_w2q3t"]
+[ext_resource type="Texture2D" path="res://textures/blob_shadow.png" id="7_g2prb"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wva6f"]
+render_priority = 0
+shader = ExtResource("1_lp04c")
+shader_parameter/albedo_tex = ExtResource("2_fhiol")
+shader_parameter/tint = Color(0.6901961, 0.56078434, 0.40784314, 1)
+shader_parameter/uv_scale = Vector2(4, 3)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_cs63a"]
+size = Vector3(1.24, 0.9, 0.03)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_im04x"]
+render_priority = 0
+shader = ExtResource("1_lp04c")
+shader_parameter/albedo_tex = ExtResource("3_7jew8")
+shader_parameter/tint = Color(0.7882353, 0.6901961, 0.5411765, 1)
+shader_parameter/uv_scale = Vector2(2, 2)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_q43gw"]
+size = Vector3(1.15, 0.81, 0.014)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3agy6"]
+render_priority = 0
+shader = ExtResource("1_lp04c")
+shader_parameter/albedo_tex = ExtResource("4_4p7kg")
+shader_parameter/tint = Color(0.9, 0.94, 0.93, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_mlk4c"]
+size = Vector3(1.16, 0.82, 0.004)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bnqku"]
+render_priority = 0
+shader = ExtResource("1_lp04c")
+shader_parameter/albedo_tex = ExtResource("5_ai81j")
+shader_parameter/tint = Color(0.96862745, 0.9529412, 0.89411765, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_35a1a"]
+size = Vector3(0.16, 0.22, 0.004)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vj8vi"]
+render_priority = 0
+shader = ExtResource("1_lp04c")
+shader_parameter/albedo_tex = ExtResource("4_4p7kg")
+shader_parameter/tint = Color(0.7254902, 0.7764706, 0.8, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_4lt2y"]
+size = Vector3(0.15, 0.03, 0.002)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hji54"]
+render_priority = 0
+shader = ExtResource("1_lp04c")
+shader_parameter/albedo_tex = ExtResource("4_4p7kg")
+shader_parameter/tint = Color(0.7529412, 0.3137255, 0.24313726, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hx5wj"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.006
+radial_segments = 8
+rings = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_m4o5n"]
+size = Vector3(0.16, 0.22, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wyvgi"]
+size = Vector3(0.15, 0.03, 0.002)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0u32w"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.006
+radial_segments = 8
+rings = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_rffuw"]
+size = Vector3(0.16, 0.22, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qbrg1"]
+size = Vector3(0.15, 0.03, 0.002)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bb2t8"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.006
+radial_segments = 8
+rings = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_va1c0"]
+size = Vector3(0.16, 0.22, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r6sd0"]
+size = Vector3(0.15, 0.03, 0.002)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_weul0"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.006
+radial_segments = 8
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1ds1a"]
+render_priority = 10
+shader = ExtResource("6_w2q3t")
+shader_parameter/albedo_tex = ExtResource("7_g2prb")
+shader_parameter/tint = Color(1, 1, 1, 0.52)
+shader_parameter/use_curve = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_0r6py"]
+size = Vector2(0.89280003, 0.89280003)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_olqo3"]
+size = Vector3(1.24, 0.9, 0.05)
+
+[node name="Prop_NoticeBoard" type="Node3D" unique_id=43571616]
+
+[node name="Frame" type="MeshInstance3D" parent="." unique_id=1325695952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.015)
+material_override = SubResource("ShaderMaterial_wva6f")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cs63a")
+
+[node name="Cork" type="MeshInstance3D" parent="." unique_id=1883041355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.002)
+material_override = SubResource("ShaderMaterial_im04x")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_q43gw")
+
+[node name="Glass" type="Node3D" parent="." unique_id=331501501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.02)
+
+[node name="Pane" type="MeshInstance3D" parent="Glass" unique_id=1203346733]
+material_override = SubResource("ShaderMaterial_3agy6")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mlk4c")
+
+[node name="Paper_1" type="Node3D" parent="." unique_id=2126482374]
+transform = Transform3D(0.9975641, -0.06975647, 0, 0.06975647, 0.9975641, 0, 0, 0, 1, -0.32, 0.56, 0.014)
+
+[node name="Sheet" type="MeshInstance3D" parent="Paper_1" unique_id=2118182128]
+material_override = SubResource("ShaderMaterial_bnqku")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_35a1a")
+
+[node name="Header" type="MeshInstance3D" parent="Paper_1" unique_id=578832834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.003)
+material_override = SubResource("ShaderMaterial_vj8vi")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4lt2y")
+
+[node name="Pin" type="MeshInstance3D" parent="Paper_1" unique_id=1186041927]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.1, 0.006)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hx5wj")
+
+[node name="Paper_2" type="Node3D" parent="." unique_id=299420958]
+transform = Transform3D(0.9986295, 0.05233596, 0, -0.05233596, 0.9986295, 0, 0, 0, 1, -0.11, 0.48, 0.014)
+
+[node name="Sheet" type="MeshInstance3D" parent="Paper_2" unique_id=347952366]
+material_override = SubResource("ShaderMaterial_bnqku")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_m4o5n")
+
+[node name="Header" type="MeshInstance3D" parent="Paper_2" unique_id=318262729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.003)
+material_override = SubResource("ShaderMaterial_vj8vi")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wyvgi")
+
+[node name="Pin" type="MeshInstance3D" parent="Paper_2" unique_id=1642293594]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.1, 0.006)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_0u32w")
+
+[node name="Paper_3" type="Node3D" parent="." unique_id=2025783750]
+transform = Transform3D(0.9961947, -0.08715574, 0, 0.08715574, 0.9961947, 0, 0, 0, 1, 0.18, 0.54, 0.014)
+
+[node name="Sheet" type="MeshInstance3D" parent="Paper_3" unique_id=2035113044]
+material_override = SubResource("ShaderMaterial_bnqku")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rffuw")
+
+[node name="Header" type="MeshInstance3D" parent="Paper_3" unique_id=1216904979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.003)
+material_override = SubResource("ShaderMaterial_vj8vi")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qbrg1")
+
+[node name="Pin" type="MeshInstance3D" parent="Paper_3" unique_id=383800372]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.1, 0.006)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_bb2t8")
+
+[node name="Paper_4" type="Node3D" parent="." unique_id=2080707505]
+transform = Transform3D(0.9975641, 0.06975647, 0, -0.06975647, 0.9975641, 0, 0, 0, 1, 0.32, 0.33, 0.014)
+
+[node name="Sheet" type="MeshInstance3D" parent="Paper_4" unique_id=781581935]
+material_override = SubResource("ShaderMaterial_bnqku")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_va1c0")
+
+[node name="Header" type="MeshInstance3D" parent="Paper_4" unique_id=157557748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.003)
+material_override = SubResource("ShaderMaterial_vj8vi")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_r6sd0")
+
+[node name="Pin" type="MeshInstance3D" parent="Paper_4" unique_id=2008967484]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.1, 0.006)
+material_override = SubResource("ShaderMaterial_hji54")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_weul0")
+
+[node name="BlobShadow" type="MeshInstance3D" parent="." unique_id=315733745]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.085, 0)
+material_override = SubResource("ShaderMaterial_1ds1a")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_0r6py")
+
+[node name="Collider" type="StaticBody3D" parent="." unique_id=1502525779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+
+[node name="@CollisionShape3D@83" type="CollisionShape3D" parent="Collider" unique_id=1630059477]
+shape = SubResource("BoxShape3D_olqo3")

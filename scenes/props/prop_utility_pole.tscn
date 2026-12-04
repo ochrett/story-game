@@ -1,0 +1,261 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_fnib1"]
+[ext_resource type="Texture2D" path="res://textures/cement_floor.png" id="2_8n5e4"]
+[ext_resource type="Texture2D" path="res://textures/metal_brushed.png" id="3_0jhow"]
+[ext_resource type="Texture2D" path="res://textures/wood_desk.png" id="4_2rh7i"]
+[ext_resource type="Texture2D" path="res://textures/plaster.png" id="5_2xu8m"]
+[ext_resource type="Shader" path="res://shaders/shadow.gdshader" id="6_tbsve"]
+[ext_resource type="Texture2D" path="res://textures/blob_shadow.png" id="7_5y8sc"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sowbs"]
+render_priority = 0
+shader = ExtResource("1_fnib1")
+shader_parameter/albedo_tex = ExtResource("2_8n5e4")
+shader_parameter/tint = Color(0.7254902, 0.7058824, 0.65882355, 1)
+shader_parameter/uv_scale = Vector2(2, 12)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_620hg"]
+top_radius = 0.075
+bottom_radius = 0.115
+height = 7.0
+radial_segments = 14
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_llou1"]
+render_priority = 0
+shader = ExtResource("1_fnib1")
+shader_parameter/albedo_tex = ExtResource("2_8n5e4")
+shader_parameter/tint = Color(0.667451, 0.6494118, 0.60611767, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kinbk"]
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.09
+radial_segments = 14
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hobx4"]
+render_priority = 0
+shader = ExtResource("1_fnib1")
+shader_parameter/albedo_tex = ExtResource("3_0jhow")
+shader_parameter/tint = Color(0.5568628, 0.5803922, 0.59607846, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_h47jw"]
+size = Vector3(0.03, 0.026, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f4e6u"]
+size = Vector3(0.03, 0.026, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lb1is"]
+size = Vector3(0.03, 0.026, 0.03)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mdiq6"]
+render_priority = 0
+shader = ExtResource("1_fnib1")
+shader_parameter/albedo_tex = ExtResource("4_2rh7i")
+shader_parameter/tint = Color(0.6892157, 0.67058825, 0.6258824, 1)
+shader_parameter/uv_scale = Vector2(4, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_q2dha"]
+size = Vector3(1.4, 0.08, 0.08)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qp4yv"]
+render_priority = 0
+shader = ExtResource("1_fnib1")
+shader_parameter/albedo_tex = ExtResource("5_2xu8m")
+shader_parameter/tint = Color(0.84705883, 0.8235294, 0.76862746, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_f5mqk"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.09
+radial_segments = 10
+rings = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_1j2ae"]
+size = Vector3(0.06, 0.26, 0.06)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jgs6o"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.09
+radial_segments = 10
+rings = 2
+
+[sub_resource type="BoxMesh" id="BoxMesh_pryl8"]
+size = Vector3(0.06, 0.26, 0.06)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nnr0n"]
+render_priority = 0
+shader = ExtResource("1_fnib1")
+shader_parameter/albedo_tex = ExtResource("3_0jhow")
+shader_parameter/tint = Color(0.24313726, 0.22745098, 0.20392157, 1)
+shader_parameter/uv_scale = Vector2(8, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2if2o"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 3.0095847
+radial_segments = 10
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_j2206"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 3.003265
+radial_segments = 10
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_v6qp3"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 3.003265
+radial_segments = 10
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yt3cq"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 3.0095847
+radial_segments = 10
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mtjpo"]
+render_priority = 10
+shader = ExtResource("6_tbsve")
+shader_parameter/albedo_tex = ExtResource("7_5y8sc")
+shader_parameter/tint = Color(1, 1, 1, 0.52)
+shader_parameter/use_curve = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_lob4x"]
+size = Vector2(0.6048, 0.6048)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hi6ae"]
+size = Vector3(0.24, 7, 0.24)
+
+[node name="Prop_UtilityPole" type="Node3D" unique_id=493752993]
+
+[node name="Pole" type="Node3D" parent="." unique_id=1490416351]
+
+[node name="Shaft" type="MeshInstance3D" parent="Pole" unique_id=178558858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+material_override = SubResource("ShaderMaterial_sowbs")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_620hg")
+
+[node name="Cap" type="MeshInstance3D" parent="Pole" unique_id=106923090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.04, 0)
+material_override = SubResource("ShaderMaterial_llou1")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_kinbk")
+
+[node name="Staple" type="MeshInstance3D" parent="Pole" unique_id=648193960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 0)
+material_override = SubResource("ShaderMaterial_hobx4")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_h47jw")
+
+[node name="@MeshInstance3D@15" type="MeshInstance3D" parent="Pole" unique_id=327210862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 0)
+material_override = SubResource("ShaderMaterial_hobx4")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_f4e6u")
+
+[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="Pole" unique_id=1237773856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.8, 0)
+material_override = SubResource("ShaderMaterial_hobx4")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lb1is")
+
+[node name="Crossarm" type="Node3D" parent="." unique_id=1366297789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="Crossarm" unique_id=1797979676]
+material_override = SubResource("ShaderMaterial_mdiq6")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_q2dha")
+
+[node name="Insulator" type="MeshInstance3D" parent="Crossarm" unique_id=90852779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.08, 0)
+material_override = SubResource("ShaderMaterial_qp4yv")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_f5mqk")
+
+[node name="Brace" type="MeshInstance3D" parent="Crossarm" unique_id=639987806]
+transform = Transform3D(0.9961947, 0.08715574, 0, -0.08715574, 0.9961947, 0, 0, 0, 1, -0.43, 0.18, 0)
+material_override = SubResource("ShaderMaterial_hobx4")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1j2ae")
+
+[node name="@MeshInstance3D@17" type="MeshInstance3D" parent="Crossarm" unique_id=1150251620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.08, 0)
+material_override = SubResource("ShaderMaterial_qp4yv")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_jgs6o")
+
+[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="Crossarm" unique_id=421118991]
+transform = Transform3D(0.9961947, -0.08715574, 0, 0.08715574, 0.9961947, 0, 0, 0, 1, 0.43, 0.18, 0)
+material_override = SubResource("ShaderMaterial_hobx4")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pryl8")
+
+[node name="Wire" type="Node3D" parent="." unique_id=1955105714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.58, 0)
+
+[node name="Span_1" type="MeshInstance3D" parent="Wire" unique_id=475306430]
+transform = Transform3D(1, 0, 0, 0, -0.07974517, -0.99681526, 0, 0.99681526, -0.07974517, -0.5, -0.12, 1.5)
+material_override = SubResource("ShaderMaterial_nnr0n")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_2if2o")
+
+[node name="Span_2" type="MeshInstance3D" parent="Wire" unique_id=544986946]
+transform = Transform3D(1, 0, 0, 0, -0.04661596, -0.99891293, 0, 0.99891293, -0.04661596, -0.5, -0.31, 4.5)
+material_override = SubResource("ShaderMaterial_nnr0n")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_j2206")
+
+[node name="Span_3" type="MeshInstance3D" parent="Wire" unique_id=1015772233]
+transform = Transform3D(1, 0, 0, 0, 0.046616018, -0.9989129, 0, 0.9989129, 0.046616018, -0.5, -0.31, 7.5)
+material_override = SubResource("ShaderMaterial_nnr0n")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_v6qp3")
+
+[node name="Span_4" type="MeshInstance3D" parent="Wire" unique_id=426958147]
+transform = Transform3D(1, 0, 0, 0, 0.07974523, -0.99681526, 0, 0.99681526, 0.07974523, -0.5, -0.12, 10.5)
+material_override = SubResource("ShaderMaterial_nnr0n")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_yt3cq")
+
+[node name="BlobShadow" type="MeshInstance3D" parent="." unique_id=99515668]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.085, 0)
+material_override = SubResource("ShaderMaterial_mtjpo")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_lob4x")
+
+[node name="Collider" type="StaticBody3D" parent="." unique_id=857736056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="Collider" unique_id=1638729688]
+shape = SubResource("BoxShape3D_hi6ae")
