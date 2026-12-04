@@ -1,10 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://cwillowbay01"]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/village_builder.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 
-[node name="WillowBay" type="Node3D"]
+[node name="Village" type="Node3D"]
 script = ExtResource("1_world")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
-position = Vector3(0, 0.1, 12)
+position = Vector3(-79, 0.07, 2)
