@@ -1,0 +1,361 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_nhqmf"]
+[ext_resource type="Texture2D" path="res://textures/cardboard.png" id="2_0aq0v"]
+[ext_resource type="Texture2D" path="res://textures/plaster.png" id="3_3kaat"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mfqu1"]
+render_priority = 0
+shader = ExtResource("1_nhqmf")
+shader_parameter/albedo_tex = ExtResource("2_0aq0v")
+shader_parameter/tint = Color(0.7607843, 0.65882355, 0.49411765, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_psp3f"]
+size = Vector3(0.16, 0.006, 0.12)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bhnwo"]
+render_priority = 0
+shader = ExtResource("1_nhqmf")
+shader_parameter/albedo_tex = ExtResource("3_3kaat")
+shader_parameter/tint = Color(0.8627451, 0.84705883, 0.8039216, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="SphereMesh" id="SphereMesh_tmakc"]
+radius = 0.011
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_ikcrq"]
+radius = 0.013
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_ugbi2"]
+radius = 0.015
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_a3ifv"]
+radius = 0.011
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_kwt4r"]
+radius = 0.013
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_wcoer"]
+radius = 0.015
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_0q4vt"]
+radius = 0.011
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_u8v34"]
+radius = 0.013
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_q2atl"]
+radius = 0.015
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_tb007"]
+radius = 0.011
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_g81b4"]
+radius = 0.013
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_1u8un"]
+radius = 0.015
+height = 0.02
+radial_segments = 12
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qc8fq"]
+render_priority = 0
+shader = ExtResource("1_nhqmf")
+shader_parameter/albedo_tex = ExtResource("3_3kaat")
+shader_parameter/tint = Color(0.16470589, 0.16470589, 0.15686275, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="SphereMesh" id="SphereMesh_ya6rn"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_yk7t4"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_ovbl8"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_ss28w"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_52ae7"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_orvc0"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_xievq"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_onaqo"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_sggs2"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_dkudn"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_xqdog"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_7b1j5"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_yvcck"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_u6nka"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 8
+rings = 6
+
+[node name="Prop_FungusRhizopus" type="Node3D" unique_id=285106116]
+
+[node name="Cardboard" type="MeshInstance3D" parent="." unique_id=1169383949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
+material_override = SubResource("ShaderMaterial_mfqu1")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_psp3f")
+
+[node name="Colony" type="Node3D" parent="." unique_id=1064642438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+
+[node name="Tuft" type="MeshInstance3D" parent="Colony" unique_id=1738340699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.008, -0.03)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_tmakc")
+
+[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="Colony" unique_id=1443462815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0.01, -0.01)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ikcrq")
+
+[node name="@MeshInstance3D@19" type="MeshInstance3D" parent="Colony" unique_id=85644978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0.009, -0.028)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ugbi2")
+
+[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="Colony" unique_id=1802756497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.034, 0.008, -0.006)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_a3ifv")
+
+[node name="@MeshInstance3D@21" type="MeshInstance3D" parent="Colony" unique_id=1941685059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048, 0.007, -0.032)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_kwt4r")
+
+[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="Colony" unique_id=2139372728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.036, 0.009, 0.012)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_wcoer")
+
+[node name="@MeshInstance3D@23" type="MeshInstance3D" parent="Colony" unique_id=944471280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.008, 0.011, 0.02)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_0q4vt")
+
+[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="Colony" unique_id=213107439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 0.009, 0.014)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_u8v34")
+
+[node name="@MeshInstance3D@25" type="MeshInstance3D" parent="Colony" unique_id=1660056596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.042, 0.008, 0.028)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_q2atl")
+
+[node name="@MeshInstance3D@26" type="MeshInstance3D" parent="Colony" unique_id=503713279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.052, 0.007, 0.032)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_tb007")
+
+[node name="@MeshInstance3D@27" type="MeshInstance3D" parent="Colony" unique_id=723344100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.04)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_g81b4")
+
+[node name="@MeshInstance3D@28" type="MeshInstance3D" parent="Colony" unique_id=1013171060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.008, -0.018)
+material_override = SubResource("ShaderMaterial_bhnwo")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_1u8un")
+
+[node name="Pinhead" type="MeshInstance3D" parent="Colony" unique_id=245177859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.016, 0)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ya6rn")
+
+[node name="@MeshInstance3D@29" type="MeshInstance3D" parent="Colony" unique_id=1909007501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0139976395, 0.018, 0.010278244)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_yk7t4")
+
+[node name="@MeshInstance3D@30" type="MeshInstance3D" parent="Colony" unique_id=231516445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0023941814, 0.02, -0.022317963)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ovbl8")
+
+[node name="@MeshInstance3D@31" type="MeshInstance3D" parent="Colony" unique_id=1045631367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022596994, 0.016, 0.02343844)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ss28w")
+
+[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="Colony" unique_id=677479585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045327354, 0.018, -0.0062702284)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_52ae7")
+
+[node name="@MeshInstance3D@33" type="MeshInstance3D" parent="Colony" unique_id=121326696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008411606, 0.02, -0.004326284)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_orvc0")
+
+[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="Colony" unique_id=522448260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0048263567, 0.016, 0.014701429)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_xievq")
+
+[node name="@MeshInstance3D@35" type="MeshInstance3D" parent="Colony" unique_id=938035878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.013072646, 0.018, -0.01980878)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_onaqo")
+
+[node name="@MeshInstance3D@36" type="MeshInstance3D" parent="Colony" unique_id=719589292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03485166, 0.02, 0.009939392)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_sggs2")
+
+[node name="@MeshInstance3D@37" type="MeshInstance3D" parent="Colony" unique_id=2026123150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.042366143, 0.016, 0.01433563)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_dkudn")
+
+[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="Colony" unique_id=2049628196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0041510216, 0.018, -0.0072781984)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_xqdog")
+
+[node name="@MeshInstance3D@39" type="MeshInstance3D" parent="Colony" unique_id=1474535228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0058781584, 0.02, 0.014454281)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_7b1j5")
+
+[node name="@MeshInstance3D@40" type="MeshInstance3D" parent="Colony" unique_id=1680380682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02438657, 0.016, -0.011006767)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_yvcck")
+
+[node name="@MeshInstance3D@41" type="MeshInstance3D" parent="Colony" unique_id=2058482569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036034692, 0.018, -0.006717193)
+material_override = SubResource("ShaderMaterial_qc8fq")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_u6nka")

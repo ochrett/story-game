@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_cd5ng"]
+[ext_resource type="Texture2D" path="res://textures/book_cover.png" id="2_abppe"]
+[ext_resource type="Texture2D" path="res://textures/notebook_page.png" id="3_he51u"]
+[ext_resource type="Texture2D" path="res://textures/metal_brushed.png" id="4_vlurx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kpypu"]
+render_priority = 0
+shader = ExtResource("1_cd5ng")
+shader_parameter/albedo_tex = ExtResource("2_abppe")
+shader_parameter/tint = Color(0.9490196, 0.9137255, 0.8392157, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_fsbo0"]
+size = Vector3(0.145, 0.004, 0.21)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lhqu2"]
+render_priority = 0
+shader = ExtResource("1_cd5ng")
+shader_parameter/albedo_tex = ExtResource("2_abppe")
+shader_parameter/tint = Color(0.89411765, 0.85490197, 0.76862746, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_jhj0n"]
+size = Vector3(0.145, 0.004, 0.21)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_l06uh"]
+render_priority = 0
+shader = ExtResource("1_cd5ng")
+shader_parameter/albedo_tex = ExtResource("2_abppe")
+shader_parameter/tint = Color(0.8509804, 0.80784315, 0.7137255, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_qxgg2"]
+size = Vector3(0.008, 0.016, 0.21)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qdaut"]
+render_priority = 0
+shader = ExtResource("1_cd5ng")
+shader_parameter/albedo_tex = ExtResource("3_he51u")
+shader_parameter/tint = Color(0.9843137, 0.96862745, 0.91764706, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_sqxk5"]
+size = Vector3(0.136, 0.009, 0.2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0lal4"]
+render_priority = 0
+shader = ExtResource("1_cd5ng")
+shader_parameter/albedo_tex = ExtResource("3_he51u")
+shader_parameter/tint = Color(0.92941177, 0.9019608, 0.83137256, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_5js0i"]
+size = Vector3(0.132, 0.002, 0.196)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_veges"]
+render_priority = 0
+shader = ExtResource("1_cd5ng")
+shader_parameter/albedo_tex = ExtResource("4_vlurx")
+shader_parameter/tint = Color(0.6039216, 0.627451, 0.6431373, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_01ks2"]
+size = Vector3(0.014, 0.003, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_24loi"]
+size = Vector3(0.014, 0.003, 0.002)
+
+[node name="Prop_Booklet" type="Node3D" unique_id=1822678815]
+
+[node name="Cover" type="Node3D" parent="." unique_id=855304932]
+
+[node name="Front" type="MeshInstance3D" parent="Cover" unique_id=548078407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0)
+material_override = SubResource("ShaderMaterial_kpypu")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fsbo0")
+
+[node name="Back" type="MeshInstance3D" parent="Cover" unique_id=633284542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0)
+material_override = SubResource("ShaderMaterial_lhqu2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_jhj0n")
+
+[node name="Spine" type="MeshInstance3D" parent="Cover" unique_id=2052897488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.072, 0.007, 0)
+material_override = SubResource("ShaderMaterial_l06uh")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qxgg2")
+
+[node name="Pages" type="Node3D" parent="." unique_id=1969142743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0)
+
+[node name="Block" type="MeshInstance3D" parent="Pages" unique_id=134567001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.002, 0, 0)
+material_override = SubResource("ShaderMaterial_qdaut")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sqxk5")
+
+[node name="Edge" type="MeshInstance3D" parent="Pages" unique_id=1385180648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.003, 0, 0)
+material_override = SubResource("ShaderMaterial_0lal4")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5js0i")
+
+[node name="Staple" type="MeshInstance3D" parent="." unique_id=196674372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.074, 0.008, -0.07)
+material_override = SubResource("ShaderMaterial_veges")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_01ks2")
+
+[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="." unique_id=1044940975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.074, 0.008, 0.07)
+material_override = SubResource("ShaderMaterial_veges")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_24loi")

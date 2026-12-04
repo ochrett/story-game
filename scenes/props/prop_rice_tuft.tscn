@@ -1,0 +1,337 @@
+[gd_scene format=4]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_bf8sj"]
+[ext_resource type="Texture2D" path="res://textures/grass.png" id="2_ysc02"]
+[ext_resource type="Texture2D" path="res://textures/dirt.png" id="3_212a5"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_autph"]
+render_priority = 0
+shader = ExtResource("1_bf8sj")
+shader_parameter/albedo_tex = ExtResource("2_ysc02")
+shader_parameter/tint = Color(0.56078434, 0.7019608, 0.41568628, 1)
+shader_parameter/uv_scale = Vector2(1, 2)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ca73m"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.48
+radial_segments = 5
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g1wsp"]
+render_priority = 0
+shader = ExtResource("1_bf8sj")
+shader_parameter/albedo_tex = ExtResource("2_ysc02")
+shader_parameter/tint = Color(0.8509804, 0.7882353, 0.5411765, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qa8b5"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x6lyb"]
+render_priority = 0
+shader = ExtResource("1_bf8sj")
+shader_parameter/albedo_tex = ExtResource("2_ysc02")
+shader_parameter/tint = Color(0.63529414, 0.7529412, 0.47843137, 1)
+shader_parameter/uv_scale = Vector2(1, 2)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cbxhn"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.525
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vxb41"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p4f3o"]
+render_priority = 0
+shader = ExtResource("1_bf8sj")
+shader_parameter/albedo_tex = ExtResource("2_ysc02")
+shader_parameter/tint = Color(0.4862745, 0.6431373, 0.36078432, 1)
+shader_parameter/uv_scale = Vector2(1, 2)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bjsx1"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.57
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_oql04"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8qrui"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.615
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rnst8"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mcw37"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.48
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ihuof"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xg8bf"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.525
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trdxg"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fne48"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.57
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mt5in"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_b3na7"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.615
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_njr6f"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ysnyg"]
+top_radius = 0.004
+bottom_radius = 0.011
+height = 0.48
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ms6cq"]
+top_radius = 0.003
+bottom_radius = 0.006
+height = 0.15
+radial_segments = 5
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oqqjv"]
+render_priority = 0
+shader = ExtResource("1_bf8sj")
+shader_parameter/albedo_tex = ExtResource("3_212a5")
+shader_parameter/tint = Color(0.5568628, 0.5411765, 0.38431373, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_mulrc"]
+_surfaces = [{
+"aabb": AABB(-0.09, -0.02, -0.088864595, 0.18, 0.04, 0.17772919),
+"attribute_data": PackedByteArray("AAAAAAAAAAAlSZI9AAAAAAAAAAAAAAA+JUmSPQAAAD4lSRI+AAAAACVJEj4AAAA+t21bPgAAAAC3bVs+AAAAPiVJkj4AAAAAJUmSPgAAAD5u27Y+AAAAAG7btj4AAAA+t23bPgAAAAC3bds+AAAAPgAAAD8AAAAAAAAAPwAAAD4lSRI/AAAAACVJEj8AAAA+SZIkPwAAAABJkiQ/AAAAPm7bNj8AAAAAbts2PwAAAD6SJEk/AAAAAJIkST8AAAA+t21bPwAAAAC3bVs/AAAAPtu2bT8AAAAA27ZtPwAAAD4AAIA/AAAAAAAAgD8AAAA+AAAAAAAAgD4lSZI9AACAPiVJEj4AAIA+t21bPgAAgD4lSZI+AACAPm7btj4AAIA+t23bPgAAgD4AAAA/AACAPiVJEj8AAIA+SZIkPwAAgD5u2zY/AACAPpIkST8AAIA+t21bPwAAgD7btm0/AACAPgAAgD8AAIA+AAAAAAAAwD4lSZI9AADAPiVJEj4AAMA+t21bPgAAwD4lSZI+AADAPm7btj4AAMA+t23bPgAAwD4AAAA/AADAPiVJEj8AAMA+SZIkPwAAwD5u2zY/AADAPpIkST8AAMA+t21bPwAAwD7btm0/AADAPgAAgD8AAMA+AAAAAAAAAD8lSZI9AAAAPyVJEj4AAAA/t21bPgAAAD8lSZI+AAAAP27btj4AAAA/t23bPgAAAD8AAAA/AAAAPyVJEj8AAAA/SZIkPwAAAD9u2zY/AAAAP5IkST8AAAA/t21bPwAAAD/btm0/AAAAPwAAgD8AAAA/AAAAAAAAID8lSZI9AAAgPyVJEj4AACA/t21bPgAAID8lSZI+AAAgP27btj4AACA/t23bPgAAID8AAAA/AAAgPyVJEj8AACA/SZIkPwAAID9u2zY/AAAgP5IkST8AACA/t21bPwAAID/btm0/AAAgPwAAgD8AACA/AAAAAAAAQD8lSZI9AABAPyVJEj4AAEA/t21bPgAAQD8lSZI+AABAP27btj4AAEA/t23bPgAAQD8AAAA/AABAPyVJEj8AAEA/SZIkPwAAQD9u2zY/AABAP5IkST8AAEA/t21bPwAAQD/btm0/AABAPwAAgD8AAEA/AAAAAAAAYD8lSZI9AABgPyVJEj4AAGA/t21bPgAAYD8lSZI+AABgP27btj4AAGA/t23bPgAAYD8AAAA/AABgPyVJEj8AAGA/SZIkPwAAYD9u2zY/AABgP5IkST8AAGA/t21bPwAAYD/btm0/AABgPwAAgD8AAGA/AAAAAAAAgD8lSZI9AACAPyVJEj4AAIA/t21bPgAAgD8lSZI+AACAP27btj4AAIA/t23bPgAAgD8AAAA/AACAPyVJEj8AAIA/SZIkPwAAgD9u2zY/AACAP5IkST8AAIA/t21bPwAAgD/btm0/AACAPwAAgD8AAIA/"),
+"format": 34359742487,
+"index_count": 672,
+"index_data": PackedByteArray("AAABAAIAAQADAAIAAQAEAAMABAAFAAMABAAGAAUABgAHAAUABgAIAAcACAAJAAcACAAKAAkACgALAAkACgAMAAsADAANAAsADAAOAA0ADgAPAA0ADgAQAA8AEAARAA8AEAASABEAEgATABEAEgAUABMAFAAVABMAFAAWABUAFgAXABUAFgAYABcAGAAZABcAGAAaABkAGgAbABkAGgAcABsAHAAdABsAAgADAB4AAwAfAB4AAwAFAB8ABQAgAB8ABQAHACAABwAhACAABwAJACEACQAiACEACQALACIACwAjACIACwANACMADQAkACMADQAPACQADwAlACQADwARACUAEQAmACUAEQATACYAEwAnACYAEwAVACcAFQAoACcAFQAXACgAFwApACgAFwAZACkAGQAqACkAGQAbACoAGwArACoAGwAdACsAHQAsACsAHgAfAC0AHwAuAC0AHwAgAC4AIAAvAC4AIAAhAC8AIQAwAC8AIQAiADAAIgAxADAAIgAjADEAIwAyADEAIwAkADIAJAAzADIAJAAlADMAJQA0ADMAJQAmADQAJgA1ADQAJgAnADUAJwA2ADUAJwAoADYAKAA3ADYAKAApADcAKQA4ADcAKQAqADgAKgA5ADgAKgArADkAKwA6ADkAKwAsADoALAA7ADoALQAuADwALgA9ADwALgAvAD0ALwA+AD0ALwAwAD4AMAA/AD4AMAAxAD8AMQBAAD8AMQAyAEAAMgBBAEAAMgAzAEEAMwBCAEEAMwA0AEIANABDAEIANAA1AEMANQBEAEMANQA2AEQANgBFAEQANgA3AEUANwBGAEUANwA4AEYAOABHAEYAOAA5AEcAOQBIAEcAOQA6AEgAOgBJAEgAOgA7AEkAOwBKAEkAPAA9AEsAPQBMAEsAPQA+AEwAPgBNAEwAPgA/AE0APwBOAE0APwBAAE4AQABPAE4AQABBAE8AQQBQAE8AQQBCAFAAQgBRAFAAQgBDAFEAQwBSAFEAQwBEAFIARABTAFIARABFAFMARQBUAFMARQBGAFQARgBVAFQARgBHAFUARwBWAFUARwBIAFYASABXAFYASABJAFcASQBYAFcASQBKAFgASgBZAFgASwBMAFoATABbAFoATABNAFsATQBcAFsATQBOAFwATgBdAFwATgBPAF0ATwBeAF0ATwBQAF4AUABfAF4AUABRAF8AUQBgAF8AUQBSAGAAUgBhAGAAUgBTAGEAUwBiAGEAUwBUAGIAVABjAGIAVABVAGMAVQBkAGMAVQBWAGQAVgBlAGQAVgBXAGUAVwBmAGUAVwBYAGYAWABnAGYAWABZAGcAWQBoAGcAWgBbAGkAWwBqAGkAWwBcAGoAXABrAGoAXABdAGsAXQBsAGsAXQBeAGwAXgBtAGwAXgBfAG0AXwBuAG0AXwBgAG4AYABvAG4AYABhAG8AYQBwAG8AYQBiAHAAYgBxAHAAYgBjAHEAYwByAHEAYwBkAHIAZABzAHIAZABlAHMAZQB0AHMAZQBmAHQAZgB1AHQAZgBnAHUAZwB2AHUAZwBoAHYAaAB3AHYAaQBqAHgAagB5AHgAagBrAHkAawB6AHkAawBsAHoAbAB7AHoAbABtAHsAbQB8AHsAbQBuAHwAbgB9AHwAbgBvAH0AbwB+AH0AbwBwAH4AcAB/AH4AcABxAH8AcQCAAH8AcQByAIAAcgCBAIAAcgBzAIEAcwCCAIEAcwB0AIIAdACDAIIAdAB1AIMAdQCEAIMAdQB2AIQAdgCFAIQAdgB3AIUAdwCGAIUA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 135,
+"vertex_data": PackedByteArray("EZVBMArXo7wAAAAAQr83MArXo7xVBv8vwQtkPRV7nbwAAAAAtHVYPRV7nbypNhY98NoYMArXo7z4KiswdBE0PRV7nbwapEk9PqK2LwrXo7zfIz8w8SXXPBV7nbxCK2E9PqK2rwrXo7zfIz8w8SXXvBV7nbxCK2E98NoYsArXo7z4KiswdBE0vRV7nbwapEk9Qr83sArXo7xVBv8vtHVYvRV7nbypNhY9EZVBsArXo7wLww8jwQtkvRV7nbwfWykwQr83sArXo7xVBv+vtHVYvRV7nbypNha98NoYsArXo7z4KiuwdBE0vRV7nbwapEm9PqK2rwrXo7zfIz+w8SXXvBV7nbxCK2G9PqK2LwrXo7zfIz+w8SXXPBV7nbxCK2G98NoYMArXo7z4KiuwdBE0PRV7nbwapEm9Qr83MArXo7xVBv+vtHVYPRV7nbypNha9EZVBMArXo7xdT0ujwQtkPRV7nbxngW+wef6aPcDFibwAAAAAjx6TPcDFibxNMEw9VcV0PcDFibwyDIk9WzoSPcDFibznCZk9WzoSvcDFibznCZk9VcV0vcDFibwyDIk9jx6TvcDFibxNMEw9ef6avcDFibydNWYwjx6TvcDFibxNMEy9VcV0vcDFibwyDIm9WzoSvcDFibznCZm9WzoSPcDFibznCZm9VcV0PcDFibwyDIm9jx6TPcDFibxNMEy9ef6aPcDFibxcyKKweSqxPR21SrwAAAAALyqoPR21SrzZZWk9g+SLPR21Srz8ppw9ViUnPR21SrxM7q49ViUnvR21SrxM7q49g+SLvR21Srz8ppw9LyqovR21SrzZZWk9eSqxvR21SrwIkoMwLyqovR21SrzZZWm9g+SLvR21Srz8ppy9ViUnvR21SrxM7q69ViUnPR21SrxM7q69g+SLPR21Srz8ppy9LyqoPR21SrzZZWm9eSqxPR21SryVEbqw7FG4PQAAAAAAAAAAlvSuPQAAAACY0nI9p4qRPQAAAABg+qI9NOUtPQAAAACk/rU9NOUtvQAAAACk/rU9p4qRvQAAAABg+qI9lvSuvQAAAACY0nI97FG4vQAAAAAj4ogwlvSuvQAAAACY0nK9p4qRvQAAAABg+qK9NOUtvQAAAACk/rW9NOUtPQAAAACk/rW9p4qRPQAAAABg+qK9lvSuPQAAAACY0nK97FG4PQAAAAARlcGweSqxPR21SjwAAAAALyqoPR21SjzZZWk9g+SLPR21Sjz8ppw9ViUnPR21SjxM7q49ViUnvR21SjxM7q49g+SLvR21Sjz8ppw9LyqovR21SjzZZWk9eSqxvR21SjwIkoMwLyqovR21SjzZZWm9g+SLvR21Sjz8ppy9ViUnvR21SjxM7q69ViUnPR21SjxM7q69g+SLPR21Sjz8ppy9LyqoPR21SjzZZWm9eSqxPR21SjyVEbqwef6aPcDFiTwAAAAAjx6TPcDFiTxNMEw9VcV0PcDFiTwyDIk9WzoSPcDFiTznCZk9WzoSvcDFiTznCZk9VcV0vcDFiTwyDIk9jx6TvcDFiTxNMEw9ef6avcDFiTydNWYwjx6TvcDFiTxNMEy9VcV0vcDFiTwyDIm9WzoSvcDFiTznCZm9WzoSPcDFiTznCZm9VcV0PcDFiTwyDIm9jx6TPcDFiTxNMEy9ef6aPcDFiTxcyKKwwQtkPRV7nTwAAAAAtHVYPRV7nTypNhY9dBE0PRV7nTwapEk98SXXPBV7nTxCK2E98SXXvBV7nTxCK2E9dBE0vRV7nTwapEk9tHVYvRV7nTypNhY9wQtkvRV7nTwfWykwtHVYvRV7nTypNha9dBE0vRV7nTwapEm98SXXvBV7nTxCK2G98SXXPBV7nTxCK2G9dBE0PRV7nTwapEm9tHVYPRV7nTypNha9wQtkPRV7nTxngW+wEZVBMArXozwAAAAAQr83MArXozxVBv8v8NoYMArXozz4KiswPqK2LwrXozzfIz8wPqK2rwrXozzfIz8w8NoYsArXozz4KiswQr83sArXozxVBv8vEZVBsArXozwLww8jQr83sArXozxVBv+v8NoYsArXozz4KiuwPqK2rwrXozzfIz+wPqK2LwrXozzfIz+w8NoYMArXozz4KiuwQr83MArXozxVBv+vEZVBMArXozxdT0ujwYHkAdV2/7+VgfcBLmHzv/qFcQbVdv+/Gof2CDVeuL/9gBcCPzXvv1+EcQmBNsy/VID0AfEO8b9ugdMItxHgv9R/3gEMAI24KH+ICFkAG7dAfxACHABgpYB8WwmBALmklX4LAiMAZo+FeTcJUADwkD1+zgELAACA+3cuCCwAAIAHfpUB5/9ojwl3Ggdw/+SQ6H3+AN7/X6WNdmAEmP++pAt+VQDj/4a4K3dvAcD/I7fdgSoAGvH4v4iI1gA47tK/EIK/AMLK8L9aiX4DdMm+vwqCaQHOnu2/Nol5BuKh1r/kgcIBKYn/v7GK7gkpif+/IpbXF9V2/7+eliQdll4+v5yNUx7yNoe/WYSKHCASu7/rfPwb6wDotkN0Jx5RAY2kw2qiHaQA+5CiZbcaagAMgNtinxZ9/rOQq2GcDQ//haR1Y1oEeP/utvybEwPR7Ym/J567CxvJVr+hnTsV96Gtv/qfsB0pif+/ZbesO9V2/782ty9IFmBPvn2hp0oTOey+44plR48Tq7/Pdz5GDgLItq5iIkoXA6GkjkuDSSMBwpHDPPtDtgBigM83Njef/PSPWDV+Idn9daOaOOMKWP83tj3GMAiQ7fe+IspRHUPJc76DyXA0haNtv2PQokopif+/SO22ddV2/7+q3Ut/L179vxK2SYAzNv6/XJF5gG4R/r+iboV/AQBIt+xJtX8AAOWkVCKzgAMA55AAAP9//////7QAql37/+eQSgDryf7/5aR6AKLu/f9It4T/XBGQ7v6/tP8TNsvJ/r9K/1Siz6H9v7b1tpIpif+/ocqbr9V2/79wtHu2eVxtv1Cd3LW7NnO+L4jAuW4S974bdZm4pgA3toFeV7UlAnWjyEjPt18D9I8DPMO8SP9igHs2jsvb/sKR3DWt4uf8oaTBOc738P3ItmTHG/Vv7Ku/psqA3uvG7L4vyMjI6J9Pvqu7mMgpif+/r50E4NV2/787lVziB16tv7uL1+HjNla/E4MC5C0Sib+le3TjhgDutmJyq+HvAIWkYGna4oEBs5BIZaLllP8MgF1iw+pa//uQ12FD9K3+jaQCZOv8E//otomcpPve7bu/U55i8gzJh78jnV/paKE+v9eX3Okpif+/7YlM9dV2/79bh2n1I17Fv+qDSfWhNqi/5oA89t0Rw79Lftn1VwAXt+Z6K/WNALKkyne/9bsA3ZDMd/r3zP8BgGp1o/iL/+2QSXUU/FL/rqQ9dhj/iP8QtyWKSv4v7tO/04rl+mTJuL8+isr3uqGhv2aGA/ooifm/wYEa/tV2/788geD99Er/v3+A9P1cH/+//382/gAA/79/f/T9AACtz8J+4P0AAHnlPX4r/gcAmv4rfjz+9/9LgeF9wf7//4Sa9X1/////ULDHgf//////vwmCf/+i4P+/HYLB/gq1/7/TgTz+x4ICwMKBPP7/f/+/")
+}]
+
+[node name="Prop_RiceTuft" type="Node3D" unique_id=84355217]
+
+[node name="Blade_1" type="Node3D" parent="." unique_id=1483340399]
+transform = Transform3D(1, 0, 0, 0, 0.99026805, -0.1391731, 0, 0.1391731, 0.99026805, 0.03, 0, 0)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_1" unique_id=1111262533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+material_override = SubResource("ShaderMaterial_autph")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ca73m")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_1" unique_id=1393135128]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.53, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_qa8b5")
+
+[node name="Blade_2" type="Node3D" parent="." unique_id=1029196737]
+transform = Transform3D(0.9843713, -0.17610559, 0, 0.1728402, 0.9661188, 0.1916787, -0.03375569, -0.18868302, 0.9814577, -0.022101536, 0, 0.020286007)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_2" unique_id=749125780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2625, 0)
+material_override = SubResource("ShaderMaterial_x6lyb")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_cbxhn")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_2" unique_id=942761652]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.575, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_vxb41")
+
+[node name="Blade_3" type="Node3D" parent="." unique_id=1877426326]
+transform = Transform3D(0.92770976, 0.37330237, 0, -0.37310117, 0.9272098, -0.032826234, -0.012254111, 0.030453218, 0.99946105, 0.0025651944, 0, -0.02989013)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_3" unique_id=1285867033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.285, 0)
+material_override = SubResource("ShaderMaterial_p4f3o")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_bjsx1")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_3" unique_id=1390524610]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.62, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_oql04")
+
+[node name="Blade_4" type="Node3D" parent="." unique_id=2113901302]
+transform = Transform3D(0.9938943, -0.110336505, 0, 0.10993558, 0.99028283, -0.08517063, 0.009397429, 0.0846506, 0.9963664, 0.018321887, 0, 0.023755178)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_4" unique_id=1518194238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3075, 0)
+material_override = SubResource("ShaderMaterial_autph")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_8qrui")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_4" unique_id=1697487517]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.665, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rnst8")
+
+[node name="Blade_5" type="Node3D" parent="." unique_id=2141146623]
+transform = Transform3D(0.99900526, 0.04459233, 0, -0.04311675, 0.96594775, 0.25511938, 0.011376367, -0.25486562, 0.9669096, -0.029561318, 0, -0.0051115993)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_5" unique_id=1520197940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+material_override = SubResource("ShaderMaterial_x6lyb")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mcw37")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_5" unique_id=1869194721]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.53, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ihuof")
+
+[node name="Blade_6" type="Node3D" parent="." unique_id=1257520604]
+transform = Transform3D(0.9785188, 0.20615773, 0, -0.19549794, 0.92792255, -0.31739622, -0.06543368, 0.31057817, 0.94829303, 0.025234817, 0, -0.016223565)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_6" unique_id=1687252504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2625, 0)
+material_override = SubResource("ShaderMaterial_p4f3o")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_xg8bf")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_6" unique_id=779818399]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.575, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_trdxg")
+
+[node name="Blade_7" type="Node3D" parent="." unique_id=1051765923]
+transform = Transform3D(0.9908951, -0.13463639, 0, 0.13455172, 0.9902719, 0.035460275, -0.004774243, -0.03513741, 0.9993711, -0.007620563, 0, 0.029015979)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_7" unique_id=952885821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.285, 0)
+material_override = SubResource("ShaderMaterial_autph")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_fne48")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_7" unique_id=2045637263]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.62, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mt5in")
+
+[node name="Blade_8" type="Node3D" parent="." unique_id=727630294]
+transform = Transform3D(0.97332, 0.22945197, 0, -0.22774011, 0.96605843, 0.12192484, 0.027975895, -0.11867189, 0.99253935, -0.014006407, 0, -0.026529618)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_8" unique_id=1841949168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3075, 0)
+material_override = SubResource("ShaderMaterial_x6lyb")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_b3na7")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_8" unique_id=141972186]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.665, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_njr6f")
+
+[node name="Blade_9" type="Node3D" parent="." unique_id=1802055402]
+transform = Transform3D(0.9916995, -0.12857726, 0, 0.12025889, 0.92754096, -0.35384393, 0.045496285, 0.35090685, 0.93530446, 0.028258104, 0, 0.010073707)
+
+[node name="Stem" type="MeshInstance3D" parent="Blade_9" unique_id=397309805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+material_override = SubResource("ShaderMaterial_p4f3o")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ysnyg")
+
+[node name="Ear" type="MeshInstance3D" parent="Blade_9" unique_id=356245100]
+transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0, 0.53, 0)
+material_override = SubResource("ShaderMaterial_g1wsp")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ms6cq")
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=739009395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+material_override = SubResource("ShaderMaterial_oqqjv")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_mulrc")

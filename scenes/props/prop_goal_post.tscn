@@ -1,0 +1,182 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/world.gdshader" id="1_ppccq"]
+[ext_resource type="Texture2D" path="res://textures/plaster.png" id="2_cccja"]
+[ext_resource type="Shader" path="res://shaders/shadow.gdshader" id="3_g6irm"]
+[ext_resource type="Texture2D" path="res://textures/blob_shadow.png" id="4_78oc0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5app7"]
+render_priority = 0
+shader = ExtResource("1_ppccq")
+shader_parameter/albedo_tex = ExtResource("2_cccja")
+shader_parameter/tint = Color(0.9372549, 0.90588236, 0.8235294, 1)
+shader_parameter/uv_scale = Vector2(1, 4)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_8n6lo"]
+size = Vector3(0.08, 1.8, 0.08)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qp4yv"]
+render_priority = 0
+shader = ExtResource("1_ppccq")
+shader_parameter/albedo_tex = ExtResource("2_cccja")
+shader_parameter/tint = Color(0.84705883, 0.8235294, 0.76862746, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_dk8fj"]
+size = Vector3(0.1, 0.06, 0.1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r5d48"]
+render_priority = 0
+shader = ExtResource("1_ppccq")
+shader_parameter/albedo_tex = ExtResource("2_cccja")
+shader_parameter/tint = Color(0.7529412, 0.3137255, 0.24313726, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_y56yw"]
+size = Vector3(0.03, 0.66, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hox5o"]
+size = Vector3(0.08, 1.8, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i7ljx"]
+size = Vector3(0.1, 0.06, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t7gsa"]
+size = Vector3(0.03, 0.66, 0.03)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5iuga"]
+render_priority = 0
+shader = ExtResource("1_ppccq")
+shader_parameter/albedo_tex = ExtResource("2_cccja")
+shader_parameter/tint = Color(0.9372549, 0.90588236, 0.8235294, 1)
+shader_parameter/uv_scale = Vector2(4, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_1gy27"]
+size = Vector3(2.46, 0.08, 0.08)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nk5tk"]
+render_priority = 0
+shader = ExtResource("1_ppccq")
+shader_parameter/albedo_tex = ExtResource("2_cccja")
+shader_parameter/tint = Color(0.98, 0.97, 0.94, 1)
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/use_curve = true
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/roughness_value = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_pse52"]
+size = Vector3(1.9, 0.006, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_543jm"]
+size = Vector3(1.9, 0.006, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ixtmk"]
+size = Vector3(1.9, 0.006, 0.004)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mtjpo"]
+render_priority = 10
+shader = ExtResource("3_g6irm")
+shader_parameter/albedo_tex = ExtResource("4_78oc0")
+shader_parameter/tint = Color(1, 1, 1, 0.52)
+shader_parameter/use_curve = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_c1idi"]
+size = Vector2(1.296, 1.296)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obr1h"]
+size = Vector3(0.2, 1.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b3ck7"]
+size = Vector3(0.2, 1.8, 0.2)
+
+[node name="Prop_GoalPost" type="Node3D" unique_id=1324955567]
+
+[node name="PostL" type="MeshInstance3D" parent="." unique_id=839852009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.9, 0)
+material_override = SubResource("ShaderMaterial_5app7")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8n6lo")
+
+[node name="Foot" type="MeshInstance3D" parent="." unique_id=1073276256]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.03, 0)
+material_override = SubResource("ShaderMaterial_qp4yv")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dk8fj")
+
+[node name="Brace" type="MeshInstance3D" parent="." unique_id=725043488]
+transform = Transform3D(0.99026805, 0.1391731, 0, -0.1391731, 0.99026805, 0, 0, 0, 1, -1.21, 1.47, 0)
+material_override = SubResource("ShaderMaterial_r5d48")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_y56yw")
+
+[node name="PostR" type="MeshInstance3D" parent="." unique_id=1924562861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.9, 0)
+material_override = SubResource("ShaderMaterial_5app7")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hox5o")
+
+[node name="@MeshInstance3D@45" type="MeshInstance3D" parent="." unique_id=1036191292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.03, 0)
+material_override = SubResource("ShaderMaterial_qp4yv")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_i7ljx")
+
+[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="." unique_id=1938295558]
+transform = Transform3D(0.99026805, -0.1391731, 0, 0.1391731, 0.99026805, 0, 0, 0, 1, 1.21, 1.47, 0)
+material_override = SubResource("ShaderMaterial_r5d48")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_t7gsa")
+
+[node name="Bar" type="MeshInstance3D" parent="." unique_id=443673775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+material_override = SubResource("ShaderMaterial_5iuga")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1gy27")
+
+[node name="NetLine" type="MeshInstance3D" parent="." unique_id=190813838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.01)
+material_override = SubResource("ShaderMaterial_nk5tk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pse52")
+
+[node name="@MeshInstance3D@47" type="MeshInstance3D" parent="." unique_id=1572831600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.01)
+material_override = SubResource("ShaderMaterial_nk5tk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_543jm")
+
+[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="." unique_id=1177704283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.01)
+material_override = SubResource("ShaderMaterial_nk5tk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ixtmk")
+
+[node name="BlobShadow" type="MeshInstance3D" parent="." unique_id=1055768680]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.085, 0)
+material_override = SubResource("ShaderMaterial_mtjpo")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_c1idi")
+
+[node name="ColliderL" type="StaticBody3D" parent="." unique_id=608521290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.9, 0)
+
+[node name="@CollisionShape3D@49" type="CollisionShape3D" parent="ColliderL" unique_id=164675140]
+shape = SubResource("BoxShape3D_obr1h")
+
+[node name="ColliderR" type="StaticBody3D" parent="." unique_id=1380125564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.9, 0)
+
+[node name="@CollisionShape3D@50" type="CollisionShape3D" parent="ColliderR" unique_id=1870839280]
+shape = SubResource("BoxShape3D_b3ck7")

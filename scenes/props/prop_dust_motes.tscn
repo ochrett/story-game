@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://textures/blob_shadow.png" id="1_2fv0n"]
+
+[sub_resource type="Gradient" id="Gradient_sdtmk"]
+offsets = PackedFloat32Array(0, 1, 0.25, 0.75)
+colors = PackedColorArray(1, 0.96, 0.86, 0, 1, 0.96, 0.86, 0, 1, 0.96, 0.86, 0.55, 1, 0.96, 0.86, 0.55)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_bt3wf"]
+gradient = SubResource("Gradient_sdtmk")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_vveou"]
+emission_shape = 3
+emission_box_extents = Vector3(0.9, 1.2, 0.9)
+direction = Vector3(0, 1, 0)
+spread = 60.0
+initial_velocity_min = 0.01
+initial_velocity_max = 0.03
+gravity = Vector3(0, -0.004, 0)
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_bt3wf")
+turbulence_enabled = true
+turbulence_noise_strength = 0.12
+turbulence_noise_scale = 2.4
+turbulence_influence_min = 0.04
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m00up"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.9529412, 0.84705883, 1)
+albedo_texture = ExtResource("1_2fv0n")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_y6208"]
+material = SubResource("StandardMaterial3D_m00up")
+size = Vector2(0.0012, 0.0012)
+
+[node name="Prop_DustMotes" type="Node3D" unique_id=1756240156]
+
+[node name="Motes" type="GPUParticles3D" parent="." unique_id=1754166499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+amount = 60
+lifetime = 9.0
+preprocess = 5.0
+visibility_aabb = AABB(-1.6, -1.6, -1.6, 3.2, 3.2, 3.2)
+process_material = SubResource("ParticleProcessMaterial_vveou")
+draw_pass_1 = SubResource("QuadMesh_y6208")
