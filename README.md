@@ -27,6 +27,22 @@ Settings, one autosave slot, a pause menu, a cream HUD with chapter pill, object
 tracker, backpack, minimap and interaction prompt, and Chapter 1 in eight playable beats
 from the opening narration to the top-score reveal and the moral card.
 
+A Chapter 1 playtest pass then tightened the hand-off back to play: menus use the system
+pointer (no offset glove sprite), the camera sits at a 1.35 m follow height so the whole
+player stays in frame, cutscenes clear their look-at tilt and cannot leave Tab overview
+active, and the old floating quest sphere is a flat ground ring that hides indoors and in
+cutscenes. The Chapter 1 errands now update the pack objective item by item, stage the
+school approach as gate -> classroom door -> seat, point at the bed, the box and the school
+gate they name, and the HDD physics card is a four-scene animated explanation instead of a
+written report or quiz.
+
+A Chapter 2 playtest pass then closed four hand-off problems. Chapter 2 now opens directly
+in Classroom X-4, so no unmarked walk from Indah's house is needed. The four classmates at
+Sinta's desk stand in the room's open aisles instead of inside the desk grid or the corner
+wardrobe. The long corridor shot sits on the centre line and waits for the pan to finish
+before the scene continues. The chapter title card also fully hides after its fade; its
+still-visible empty card had been swallowing the first click on the church quiz options.
+
 Phase 3 added Chapter 2, "Words That Spread", in ten playable beats: the mocking
 comment in Classroom X-4, a corridor of whispers that follow Indah as she walks, a
 Class X-4 group chat that pushes the peer count from 12 to 28 while she reads it, a
@@ -123,7 +139,7 @@ $G = 'C:\Users\Matthew\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stab
 & $G --headless --path . -- --ch1-test                        # CH1TEST PASS, then CH2
 & $G --headless --path . -- --ch2-test                        # CH2TEST PASS
 & $G --headless --path . -- --ch3-test                        # CH3TEST PASS, credits, unlock
-& $G --headless --path . -- --qa-check                        # QA PASS, 24 checks
+& $G --headless --path . -- --qa-check                        # QA PASS, 30 checks
 & $G --headless --path . -- --full-chain                      # FULLTEST PASS, 1 -> 2 -> 3 -> credits
 & $G --headless --path . -- --menu-flow                       # MENUTEST PASS
 & $G --headless --path . -- --continue-test                   # MENUTEST RESTORED true
@@ -169,6 +185,8 @@ the street. A failing map refuses to boot instead of shipping a broken one.
 | Manual recovery | `screenshots/qa/informatics.png` |
 | Ending credits | `screenshots/qa/credits.png` |
 | Village at the opening | `screenshots/qa/world.png` |
+| HDD cutaway | `screenshots/qa/hdd.png` |
+| Classroom with the player in frame | `screenshots/qa/classroom.png` |
 
 ## Documentation
 
@@ -178,3 +196,5 @@ the street. A failing map refuses to boot instead of shipping a broken one.
 - [docs/ASSET_MANIFEST.md](docs/ASSET_MANIFEST.md) — the asset contract.
 - [CREDITS.md](CREDITS.md) — asset provenance.
 - [`[ReadTheseFirst]/PLAN.md`]([ReadTheseFirst]/PLAN.md) — the phase plan and live checklist.
+- [REPORT_TASK_5.md]([ReadTheseFirst]/REPORT_TASK_5.md) — Chapter 1 playtest fix evidence.
+- [REPORT_TASK_6.md]([ReadTheseFirst]/REPORT_TASK_6.md) — Chapter 2 playtest fix evidence.

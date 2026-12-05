@@ -10,7 +10,6 @@ var _prompt: PanelContainer
 var _prompt_label: Label
 var _bubble_timer := 0.0
 var _prompt_alpha := 0.0
-var _cursor: TextureRect
 var dialogue_open := false
 var _flush_timer := -1.0
 var _tool_label: Label
@@ -85,16 +84,6 @@ func _build() -> void:
 	_prompt_label.add_theme_color_override("font_color", Color("#5B4636"))
 	_prompt.add_child(_prompt_label)
 
-	_cursor = TextureRect.new()
-	_cursor.name = "Cursor"
-	_cursor.texture = Style.texture("cursor_glove.png")
-	_cursor.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_cursor.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-	_cursor.size = Vector2(64, 64)
-	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cursor.visible = false
-	root.add_child(_cursor)
-
 	var chip := PanelContainer.new()
 	_tool_chip = chip
 	chip.name = "ToolChip"
@@ -157,6 +146,3 @@ func _process(delta: float) -> void:
 	var want := 1.0 if _bubble_timer > 0.0 else 0.0
 	_bubble.modulate.a = move_toward(_bubble.modulate.a, want, delta * 4.0)
 	_prompt.modulate.a = move_toward(_prompt.modulate.a, _prompt_alpha, delta * 6.0)
-	_cursor.visible = Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
-	if _cursor.visible:
-		_cursor.position = _cursor.get_global_mouse_position() - Vector2(6, 4)

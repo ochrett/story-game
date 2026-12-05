@@ -197,6 +197,10 @@ func _process(delta: float) -> void:
 
 func _update_compass() -> void:
 	if not QuestManager.has_waypoint:
+		_objective_arrow.text = ""
+		return
+	if SceneFlow.current_room != "":
+		_objective_arrow.text = "Indoor task"
 		return
 	var body := player
 	if body == null or not is_instance_valid(body):

@@ -208,6 +208,7 @@ The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (
 | `Spot_Laptop` | (3.9, 0.75, -2.4) | Indah laptop |
 | `Spot_HDD` | (4.2, 0.75, -2.4) | loose hard disk |
 | `Spot_Bag` | (-4.8, 0.58, 1.8) | school bag |
+| `Spot_Bed` | (2.75, 0.55, -2.25) | Indah bed / sleep objective |
 
 **`classroom_x4`** (room-local)
 
@@ -225,7 +226,7 @@ The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (
 | `Spot_ShoeRack` | (-5.6, 0, 2.6) | shoe rack |
 | `Spot_Router` | (5.88, 2.3, -2.6) | classroom router |
 | `Spot_NPC_BuRatna_Class` | (0, 0, -2.4) | NPC placement (Branch A character scene) |
-| `Spot_NPC_Sinta_Class` | (3.9, 0, -2.4) | NPC placement (Branch A character scene) |
+| `Spot_NPC_Sinta_Class` | (4.7, 0, -0.55) | NPC placement (east aisle, clear of desks) |
 
 **`school_corridor`** (room-local)
 

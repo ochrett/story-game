@@ -115,6 +115,9 @@ func _build_card() -> void:
 	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.modulate.a = 0.0
+	# A transparent Control still owns a hit rectangle. Hide the whole card at
+	# rest so its centre column cannot swallow clicks in a teaching window.
+	_card.visible = false
 	_overlay.add_child(_card)
 	var shade := ColorRect.new()
 	shade.color = Color(0.10, 0.08, 0.06, 0.94)
@@ -264,6 +267,7 @@ func show_title_card(card_title: String, card_sub: String = "", hold: float = 2.
 	_card_sub.text = card_sub
 	if DialogueManager.auto_advance:
 		hold = 0.02
+	_card.visible = true
 	var tween := create_tween()
 	tween.tween_property(_card, "modulate:a", 1.0, 0.45)
 	await tween.finished
@@ -271,6 +275,7 @@ func show_title_card(card_title: String, card_sub: String = "", hold: float = 2.
 	var out := create_tween()
 	out.tween_property(_card, "modulate:a", 0.0, 0.45)
 	await out.finished
+	_card.visible = false
 
 ## Doors -----------------------------------------------------------------
 

@@ -7,6 +7,9 @@ extends Node
 var player: CharacterBody3D
 var rig: Node3D
 var _active := false
+## Every begin/end/frame starts a new shot generation. A glide that is still
+## coroutine-running when its shot is over must not touch the camera again.
+var _shot_generation := 0
 
 func setup(new_player: CharacterBody3D) -> void:
 	player = new_player
@@ -21,19 +24,25 @@ func player_node() -> CharacterBody3D:
 	return player
 
 func begin() -> void:
+	_shot_generation += 1
 	_active = true
 	var p := player_node()
 	if p:
 		p.call("set_controls", false)
 		p.velocity = Vector3.ZERO
+	if rig and rig.has_method("cutscene_begin"):
+		rig.call("cutscene_begin")
 	DialogueManager.clear_bubbles()
 
 func end() -> void:
+	_shot_generation += 1
 	_active = false
 	var p := player_node()
 	if p:
 		p.call("set_controls", true)
-	if rig and rig.has_method("reset"):
+	if rig and rig.has_method("cutscene_end"):
+		rig.call("cutscene_end")
+	elif rig and rig.has_method("reset"):
 		rig.set("debug_freeze", false)
 		rig.call("reset")
 
@@ -42,6 +51,7 @@ func is_active() -> bool:
 
 ## Instant frame, used for title-style shots.
 func frame(cam_pos: Vector3, look_at_point: Vector3, cam_fov: float = 40.0) -> void:
+	_shot_generation += 1
 	if rig and rig.has_method("debug_frame"):
 		rig.call("debug_frame", cam_pos, look_at_point, cam_fov)
 
@@ -55,6 +65,7 @@ func glide(cam_pos: Vector3, look_at_point: Vector3, duration: float = 2.4, cam_
 	if camera == null:
 		await get_tree().create_timer(duration).timeout
 		return
+	var token := _shot_generation
 	rig.set("debug_freeze", true)
 	var from_pos := camera.global_position
 	if from_pos.distance_to(cam_pos) < 0.05:
@@ -63,12 +74,16 @@ func glide(cam_pos: Vector3, look_at_point: Vector3, duration: float = 2.4, cam_
 	var from_fov := camera.fov
 	var steps := maxi(2, int(duration * 40.0))
 	for i in range(1, steps + 1):
+		if token != _shot_generation:
+			return
 		var t := float(i) / float(steps)
 		var eased := smoothstep(0.0, 1.0, t)
 		camera.global_position = from_pos.lerp(cam_pos, eased)
 		camera.look_at(from_target.lerp(look_at_point, eased), Vector3.UP)
 		camera.fov = lerpf(from_fov, cam_fov, eased)
 		await get_tree().process_frame
+	if token != _shot_generation:
+		return
 	camera.global_position = cam_pos
 	camera.look_at(look_at_point, Vector3.UP)
 	camera.fov = cam_fov

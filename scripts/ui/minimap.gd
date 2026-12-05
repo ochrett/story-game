@@ -36,14 +36,15 @@ func _draw() -> void:
 		var inner := Rect2(a + Vector2(2.0, 2.0), b - a - Vector2(4.0, 4.0))
 		if inner.size.x > 4.0 and inner.size.y > 4.0:
 			draw_rect(inner, Color("#E2D3B2"), true)
-	if QuestManager.has_waypoint:
+	var indoor := SceneFlow.current_room != ""
+	if QuestManager.has_waypoint and not indoor:
 		var goal := _map_point(QuestManager.waypoint)
 		draw_circle(goal, 4.0, Color("#8FD8AE"))
 		draw_arc(goal, 7.0, 0.0, TAU, 20, Color("#6CAF8B"), 1.5, true)
 	var body := player
 	if body == null or not is_instance_valid(body):
 		body = get_tree().get_first_node_in_group("player") as CharacterBody3D
-	if body != null and body.is_inside_tree():
+	if body != null and body.is_inside_tree() and not indoor:
 		var spot := body.global_position
 		var forward := -body.global_transform.basis.z
 		var dir := Vector2(forward.x, forward.z)
@@ -58,6 +59,8 @@ func _draw() -> void:
 		var label := _zone_label(spot)
 		if label != "":
 			draw_string(ThemeDB.fallback_font, Vector2(8.0, size.y - 9.0), label, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16.0, 13, Color("#5B4636"))
+	if indoor:
+		draw_string(ThemeDB.fallback_font, Vector2(8.0, size.y - 9.0), "Indoor", HORIZONTAL_ALIGNMENT_LEFT, size.x - 16.0, 13, Color("#5B4636"))
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#E7D9BE"), false, 2.0)
 
 func _zone_label(spot: Vector3) -> String:

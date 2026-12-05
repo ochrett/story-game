@@ -6,7 +6,7 @@ extends Node3D
 @export var distance := 6.1
 @export var pitch_deg := -12.0
 @export var fov := 40.0
-@export var follow_height := 1.78
+@export var follow_height := 1.35
 @export var follow_speed := 7.0
 @export var look_ahead := 0.22
 @export var overview := false
@@ -34,7 +34,29 @@ func reset() -> void:
 	_smooth_target = p.global_position + Vector3.UP * follow_height
 	global_position = _smooth_target
 	_initialized = true
+	_overview_blend = 1.0 if overview else 0.0
 	_apply_camera(0.0, true)
+
+## Called before a scripted shot. Overview must not survive the shot, otherwise
+## the rig returns from the cutscene at a 25 m overhead angle.
+func cutscene_begin() -> void:
+	debug_freeze = true
+	overview = false
+	_overview_blend = 0.0
+
+## Hand the camera back exactly as the third-person rig defines it. The old
+## path only reset the pivot, so the look_at roll/pitch left on the Camera3D
+## by frame()/glide() persisted after every cutscene.
+func cutscene_end() -> void:
+	debug_freeze = false
+	overview = false
+	_overview_blend = 0.0
+	if camera:
+		camera.position = Vector3(0.0, 0.0, distance)
+		camera.rotation = Vector3.ZERO
+		camera.fov = fov
+		camera.current = true
+	reset()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if debug_freeze:
@@ -79,6 +101,7 @@ func _apply_camera(_delta: float, snap: bool) -> void:
 		if not hit.is_empty():
 			actual = maxf(1.1, from.distance_to(hit.position) - 0.35)
 	camera.position = Vector3(0.0, 0.0, actual)
+	camera.rotation = Vector3.ZERO
 	camera.fov = lerp(fov, 35.0, blend)
 
 func debug_frame(cam_pos: Vector3, look_target: Vector3, cam_fov: float = 40.0) -> void:

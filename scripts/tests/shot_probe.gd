@@ -12,6 +12,8 @@ const SHOTS := {
 	"fungi": "res://scenes/minigames/ch3_fungi_microscope_and_assembly.tscn",
 	"informatics": "res://scenes/minigames/ch3_informatics_recovery.tscn",
 	"credits": "res://scenes/ui/ending_credits.tscn",
+	"hdd": "",
+	"classroom": "",
 	"world": "",
 }
 
@@ -33,7 +35,19 @@ func _ready() -> void:
 		await get_tree().process_frame
 	var path := String(SHOTS[name])
 	var overlay: Node = null
-	if path != "":
+	if name == "hdd":
+		overlay = Ch1HddPhysicsDemo.new()
+		SceneFlow.add_child(overlay)
+	elif name == "classroom":
+		var world := get_tree().current_scene
+		if world == null or not world.has_method("enter_room"):
+			print("QASHOT NO ROOT")
+			get_tree().quit(2)
+			return
+		world.call("enter_room", "classroom_x4")
+		world.call("place_player_at_spot", "Spot_SeatIndah", "classroom_x4")
+		SceneFlow.current_room = "classroom_x4"
+	elif path != "":
 		var packed := load(path) as PackedScene
 		if packed == null:
 			print("QASHOT LOAD FAIL %s" % path)

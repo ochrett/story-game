@@ -142,14 +142,14 @@ static func backdrop(color: Color = BACKDROP) -> ColorRect:
 	r.mouse_filter = Control.MOUSE_FILTER_STOP
 	return r
 
-## The glove cursor appears whenever a menu owns the pointer and hides again
-## during free roam, per the STYLE.md UI rules.
+## Menus show the operating system pointer; free roam hides it. The old glove
+## texture is intentionally not used, because its hotspot never matched the
+## real pointer and made buttons hard to hit.
 static func set_cursor(on: bool) -> void:
+	Input.set_custom_mouse_cursor(null)
 	if on:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-		Input.set_custom_mouse_cursor(Style.texture("cursor_glove.png"), Input.CURSOR_ARROW, Vector2(6, 4))
 	else:
-		Input.set_custom_mouse_cursor(null)
 		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 
 static func slider_row(text: String, value: float, on_change: Callable) -> HBoxContainer:

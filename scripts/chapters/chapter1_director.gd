@@ -78,6 +78,7 @@ func _beat_1_3() -> void:
 	CutsceneDirector.end()
 	_quest("Enter Wing A and reach Classroom X-4.", "Use the classroom door", CLASSROOM_DOOR, "Classroom X-4")
 	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
+	_spawn_classroom_flavour()
 	_quest("Study the wall map at the front of the classroom.", "Geography: Desa and Kota", _spot("Spot_WallMap"), "Wall map")
 	await _interact("Study the wall map", _spot("Spot_WallMap") + Vector3(0.0, -1.2, 0.9), "classroom_x4")
 	await _minigame(Ch1GeographyMap.new())
@@ -85,31 +86,33 @@ func _beat_1_3() -> void:
 	await _reach(_spot("Spot_SeatIndah"), 1.6)
 	CutsceneDirector.begin()
 	var seat: Dictionary = VillageLayout.CAMS["CamShot_ClassroomBack"]
-	CutsceneDirector.glide(seat["pos"], seat["look"], 1.2, float(seat["fov"]))
+	await CutsceneDirector.glide(seat["pos"], seat["look"], 1.2, float(seat["fov"]))
 	await _say("bu_ratna_announce")
 	DialogueManager.bubble(_prop_node("Prop_Blackboard"), "Semester exam: digital, next week.", 2.4)
 	await _say("indah_worried")
 	CutsceneDirector.end()
+	_quest("Leave class and head home to tell Ibu Sri and Pak Darto.", "Leave through the classroom door", _door("Door_ClassroomX4_to_Village"), "Classroom door")
+	await _goto_village("Spawn_ClassroomX4_2")
 	_quest("Leave class and head home to tell Ibu Sri and Pak Darto.", "Go home through the village", HOME_DOOR, "Indah house")
 
 func _beat_1_4() -> void:
-	_spawn_classroom_flavour()
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeInterior"]
-	CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
+	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
 	await _say("indah_asks_home")
 	await _say("pak_darto_promise")
 	await _say("ibu_sri_promise")
 	CutsceneDirector.end()
 	_quest("Rest for the evening. Your parents have a surprise.", "Look at the box on the table", _spot("Spot_BoxUnmarked"), "Box")
+	await _interact("Look at the box", _spot("Spot_BoxUnmarked") + Vector3(0.0, -0.55, 0.55), "indah_home")
 
 func _beat_1_5() -> void:
 	await SceneFlow.show_title_card("A few days later...", "", 1.9)
 	CutsceneDirector.begin()
 	var box := _prop_node("Prop_BoxUnmarked")
 	var at := _spot("Spot_BoxUnmarked") if box == null else box.global_position
-	CutsceneDirector.glide(at + Vector3(0.4, 1.35, 1.7), at, 1.4, 36.0)
+	await CutsceneDirector.glide(at + Vector3(0.4, 1.35, 1.7), at, 1.4, 36.0)
 	await _say("box_arrives")
 	AudioManager.play_sfx("sfx_pop.wav", -4.0)
 	await _say("box_question")
@@ -129,29 +132,28 @@ func _beat_1_6() -> void:
 	await _say("laptop_slow")
 	await _minigame(Ch1LaptopInspector.new())
 	CutsceneDirector.begin()
-	_frame_prop(_prop_node("Prop_HDD"), 0.95, 0.5)
+	await _frame_prop(_prop_node("Prop_HDD"), 0.95, 0.5)
 	await CutsceneDirector.hold(0.6)
 	await _minigame(Ch1HddPhysicsDemo.new())
 	var battery := _spawn_prop("res://scenes/props/prop_battery_swollen.tscn", Vector3(3.35, 0.78, -2.05), "Prop_BatteryModule")
-	_frame_prop(battery, 0.8, 0.42)
+	await _frame_prop(battery, 0.8, 0.42)
 	await CutsceneDirector.hold(0.5)
 	await _minigame(Ch1BatteryChemDemo.new())
 	GameState.set_flag("ch1_cell_understood", true)
 	CutsceneDirector.end()
 	await _say("after_study")
-	_quest("Sleep well. The digital exam is tomorrow morning.", "End the day", _spot("Spot_Laptop"), "Bedroom")
+	_quest("Sleep well. The digital exam is tomorrow morning.", "Go to bed", _spot("Spot_Bed"), "Bedroom")
+	await _interact("Sleep", _spot("Spot_Bed") + Vector3(0.0, -0.5, 0.7), "indah_home")
 
 func _beat_1_7() -> void:
 	await SceneFlow.show_title_card("Exam Day", "", 1.9)
 	await SceneFlow.teleport_room("indah_home", "Spawn_IndahHome_1")
 	_quest("Pack your notebook, pencil case and laptop into your school bag.", "Pack everything on the desk", _spot("Spot_Notebook"), "Desk")
 	await _pack_items()
-	_quest("Walk to Classroom X-4 with your bag.", "Reach your seat", _spot("Spot_SeatIndah"), "Classroom X-4")
-	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
-	await _reach(_spot("Spot_SeatIndah"), 1.6)
+	await _walk_to_classroom("Walk to Classroom X-4 with your bag.")
 	CutsceneDirector.begin()
 	var seat: Dictionary = VillageLayout.CAMS["CamShot_ClassroomBack"]
-	CutsceneDirector.glide(seat["pos"], seat["look"], 1.2, float(seat["fov"]))
+	await CutsceneDirector.glide(seat["pos"], seat["look"], 1.2, float(seat["fov"]))
 	await _say("exam_compare")
 	await _say("bu_ratna_begin")
 	var correct: int = await _minigame(Ch1Exam.new())
@@ -159,20 +161,20 @@ func _beat_1_7() -> void:
 	AudioManager.play_sfx("sfx_bell_school.wav", -3.0)
 	await _say("exam_survived")
 	CutsceneDirector.end()
-	_quest("Pack the laptop away and walk out of the school gate.", "Leave through the gate", CLASSROOM_DOOR, "School gate")
+	_quest("Pack the laptop into your bag.", "Pack the laptop", _spot("Spot_Bag"), "Your bag")
 	await _interact("Pack the laptop into your bag", _spot("Spot_Bag") + Vector3(0.0, -0.5, 0.0), "classroom_x4")
+	_quest("Leave Classroom X-4 and walk out of the school gate.", "Use the classroom door", _door("Door_ClassroomX4_to_Village"), "Classroom door")
 	await _goto_village("Spawn_ClassroomX4_2")
+	_quest("Walk out of the school gate.", "Leave through the gate", GATE, "School gate")
 	await _reach(GATE, 7.0)
 
 func _beat_1_8() -> void:
 	await SceneFlow.show_title_card("Next Day", "", 1.9)
 	await SceneFlow.teleport_room("indah_home", "Spawn_IndahHome_1")
-	_quest("Return to Classroom X-4 for the exam results.", "Sit at desk R5-C6 again", _spot("Spot_SeatIndah"), "Classroom X-4")
-	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
-	await _reach(_spot("Spot_SeatIndah"), 1.6)
+	await _walk_to_classroom("Return to Classroom X-4 for the exam results.", "Sit at desk R5-C6 again")
 	CutsceneDirector.begin()
 	var seat: Dictionary = VillageLayout.CAMS["CamShot_ClassroomBack"]
-	CutsceneDirector.glide(seat["pos"], seat["look"], 1.4, float(seat["fov"]))
+	await CutsceneDirector.glide(seat["pos"], seat["look"], 1.4, float(seat["fov"]))
 	AudioManager.play_music("music_hope.wav")
 	await _say("results_reveal")
 	DialogueManager.bubble(_prop_node("Prop_Blackboard"), "Highest score: Indah Pradipta", 2.6)
@@ -202,6 +204,23 @@ func _spot(spot_name: String) -> Vector3:
 			return entry["pos"]
 	return Vector3.ZERO
 
+func _door(door_name: String) -> Vector3:
+	for entry in VillageLayout.DOORS:
+		if String(entry["name"]) == door_name:
+			return entry["pos"]
+	return Vector3.ZERO
+
+## The school approach is three objectives, not one. The old code pointed at
+## the interior seat while the player was still at home, so the compass led to
+## a coordinate that only exists inside the classroom.
+func _walk_to_classroom(title: String, final_step: String = "Reach your seat") -> void:
+	_quest(title, "Leave home and walk back to school", GATE, "SMAN 1 Suka Maju")
+	await _reach(GATE, 7.0)
+	_quest(title, "Enter Classroom X-4", CLASSROOM_DOOR, "Classroom X-4")
+	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
+	_quest(title, final_step, _spot("Spot_SeatIndah"), "Your seat")
+	await _reach(_spot("Spot_SeatIndah"), 1.6)
+
 func _holder() -> Node3D:
 	if SceneFlow.current_room != "" and SceneFlow.room_root != null and is_instance_valid(SceneFlow.room_root):
 		return SceneFlow.room_root
@@ -216,10 +235,10 @@ func _prop_node(prop_name: String) -> Node3D:
 	return holder.find_child(prop_name, true, false) as Node3D
 
 func _frame_prop(prop: Node3D, distance: float, height: float) -> void:
-	var at := Vector3(0.0, 0.8, -2.4) if prop == null else prop.global_position
 	if prop == null:
 		return
-	CutsceneDirector.glide(at + Vector3(distance, height, distance), at + Vector3(0.0, 0.1, 0.0), 1.3, 34.0)
+	var at := prop.global_position
+	await CutsceneDirector.glide(at + Vector3(distance, height, distance), at + Vector3(0.0, 0.1, 0.0), 1.3, 34.0)
 
 func _spawn_prop(scene_path: String, at: Vector3, node_name: String) -> Node3D:
 	var holder := _holder()
@@ -327,8 +346,8 @@ func _spawn_flavour() -> void:
 	_npc("Pak Umar", Vector3(22.0, 0.0, 2.4), [["Pak Umar", "Good morning, Indah! Almost assembly time - Class X-4 is waiting inside Wing A.", "face_adult_kind.png"]], "face_adult_kind.png")
 
 func _spawn_classroom_flavour() -> void:
-	_npc("Dimas", Vector3(2.4, 0.0, 1.2), [["Dimas", "Wait, you do not have a laptop yet? Better ask your parents quick.", "face_teen_smug.png"]], "face_teen_smug.png")
-	_npc("Ayu", Vector3(1.0, 0.0, 2.6), [["Ayu", "Hey Indah, let me know if you need notes!", "face_happy.png"]], "face_happy.png")
+	_npc("Dimas", Vector3(0.0, 0.0, -0.55), [["Dimas", "Wait, you do not have a laptop yet? Better ask your parents quick.", "face_teen_smug.png"]], "face_teen_smug.png")
+	_npc("Ayu", Vector3(4.7, 0.0, 3.5), [["Ayu", "Hey Indah, let me know if you need notes!", "face_happy.png"]], "face_happy.png")
 	_npc("Bu Ratna", _spot("Spot_NPC_BuRatna_Class"), [["Bu Ratna", "Remember, prepare your devices early so there are no surprises.", "face_adult_kind.png"]], "face_adult_kind.png")
 
 func _pack_items() -> void:
@@ -341,6 +360,7 @@ func _pack_items() -> void:
 	var index := 0
 	for entry in want:
 		var at: Vector3 = _spot("Spot_Notebook") if index < 2 else (_spot("Spot_Laptop") if index == 2 else _spot("Spot_Bag"))
+		_quest("Pack your notebook, pencil case and laptop into your school bag.", String(entry[3]), at, String(entry[1]))
 		await _interact(String(entry[3]), at + Vector3(0.0, -0.6, 0.25), "indah_home")
 		GameState.add_item(String(entry[0]), String(entry[1]), String(entry[2]))
 		AudioManager.play_sfx("sfx_ui_confirm.wav", -6.0)

@@ -57,8 +57,11 @@ func _cleanup() -> void:
 # --- beats ---------------------------------------------------------------
 
 func _beat_2_1() -> void:
+	# Open inside X-4. Previously this waited for the player to walk through a
+	# door with no quest or marker telling them to do it.
+	SceneFlow.teleport_room("classroom_x4", "Spawn_ClassroomX4_1")
+	await get_tree().process_frame
 	await SceneFlow.show_title_card("CHAPTER 2", "Words That Spread", 2.0)
-	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
 	AudioManager.play_music("music_worry.wav")
 	AudioManager.play_ambience("amb_classroom.wav")
 	CutsceneDirector.begin()
@@ -68,9 +71,11 @@ func _beat_2_1() -> void:
 	if indah:
 		indah.global_position = _spot("Spot_SeatIndah") + Vector3(0.0, 0.07, 0.0)
 	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.4, float(shot["fov"]))
-	_visible("dimas", "Dimas", Vector3(2.2, 0.0, 1.3), 180.0, "face_teen_smug.png", [])
-	_visible("rizki", "Rizki", Vector3(0.7, 0.0, 2.1), 165.0, "face_teen_smug.png", [])
-	_visible("student_c", "Classmate", Vector3(5.0, 0.0, 1.9), 200.0, "face_teen_smug.png", [])
+	# Side aisles and centre gaps are clear of desk/cupboard colliders; the
+	# old spots put three students inside furniture.
+	_visible("dimas", "Dimas", Vector3(-4.65, 0.0, 0.65), 180.0, "face_teen_smug.png", [])
+	_visible("rizki", "Rizki", Vector3(0.0, 0.0, 2.15), 200.0, "face_teen_smug.png", [])
+	_visible("student_c", "Classmate", Vector3(4.7, 0.0, 3.45), 180.0, "face_teen_smug.png", [])
 	await _say("rizki_taunt")
 	await _say("dimas_taunt")
 	AudioManager.play_sfx("sfx_laptop_open.wav", -8.0)
@@ -86,8 +91,8 @@ func _beat_2_2() -> void:
 	await _whisper_walk(CORRIDOR_EAST, 2.2)
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_CorridorLength"]
-	CutsceneDirector.glide(shot["pos"], shot["look"], 1.2, float(shot["fov"]))
-	_visible("ayu", "Ayu", CORRIDOR_EAST + Vector3(-0.8, 0.0, 1.1), 250.0, "face_happy.png", [])
+	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.2, float(shot["fov"]))
+	_visible("ayu", "Ayu", CORRIDOR_EAST + Vector3(-1.0, 0.0, 0.0), 90.0, "face_happy.png", [])
 	await _say("ayu_support")
 	CutsceneDirector.end()
 	var posts: Array = []

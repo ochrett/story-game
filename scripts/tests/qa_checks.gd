@@ -26,6 +26,9 @@ func _ready() -> void:
 	_check_unlock()
 	_check_dialogue()
 	_check_credits()
+	_check_camera_rig()
+	await _check_title_card()
+	_check_quest_beacon()
 	_restore_save()
 	print("QA CHECKS %d" % _count)
 	if _failures == 0:
@@ -149,6 +152,67 @@ func _check_credits() -> void:
 	_check("CREDITS moral quote", moral_ok, "matches beat 3.9")
 	if card != null:
 		card.free()
+
+func _check_camera_rig() -> void:
+	var packed := load("res://scenes/player.tscn") as PackedScene
+	if packed == null:
+		_check("CAMERA rig scene", false, "player.tscn missing")
+		return
+	var actor := packed.instantiate() as Node3D
+	add_child(actor)
+	var rig := actor.get_node_or_null("CameraPivot")
+	var cam: Camera3D = rig.get_node_or_null("Camera3D") as Camera3D if rig != null else null
+	if rig == null or cam == null:
+		_check("CAMERA rig nodes", false, "CameraPivot/Camera3D missing")
+		remove_child(actor)
+		actor.free()
+		return
+	cam.position = Vector3(1.0, 2.0, 3.0)
+	cam.rotation = Vector3(0.4, 0.3, 0.2)
+	rig.call("reset")
+	var distance_ok := absf(cam.position.z - float(rig.get("distance"))) < 0.01
+	var fov_ok := absf(cam.fov - float(rig.get("fov"))) < 0.01
+	var reset_ok := cam.rotation.is_zero_approx() and distance_ok and fov_ok
+	_check("CAMERA reset clears cutscene tilt", reset_ok, "rot=%s z=%.2f" % [str(cam.rotation), cam.position.z])
+	var feet_ok := float(rig.get("follow_height")) <= 1.5
+	_check("CAMERA keeps feet in frame", feet_ok, "follow_height=%.2f" % float(rig.get("follow_height")))
+	rig.set("overview", true)
+	rig.set("_overview_blend", 1.0)
+	rig.call("cutscene_begin")
+	rig.call("cutscene_end")
+	var overview_ok := not bool(rig.get("overview")) and cam.rotation.is_zero_approx()
+	_check("CAMERA overview exits on cutscene", overview_ok, "overview=%s" % str(bool(rig.get("overview"))))
+	remove_child(actor)
+	actor.free()
+
+func _check_title_card() -> void:
+	var card := SceneFlow.get("_card") as Control
+	_check("TITLE hidden before card", card != null and not card.visible)
+	if card == null:
+		return
+	await SceneFlow.show_title_card("QA TITLE", "overlay input guard", 0.01)
+	_check("TITLE hidden after card", not card.visible)
+
+func _check_quest_beacon() -> void:
+	var holder := Node3D.new()
+	add_child(holder)
+	QuestManager.attach_to(holder)
+	var old_room := SceneFlow.current_room
+	SceneFlow.current_room = "classroom_x4"
+	QuestManager.set_objective("QA", "QA", Vector3(3.9, 0.0, 2.9), "Desk")
+	QuestManager._process(0.016)
+	var beacon := QuestManager.get("_beacon") as Node3D
+	var beacon_ok := beacon != null and not beacon.visible
+	var ring_ok := false
+	if beacon != null:
+		var marker := beacon.get_node_or_null("Marker") as MeshInstance3D
+		ring_ok = marker != null and marker.mesh is TorusMesh
+	_check("QUEST beacon hidden indoors", beacon_ok and ring_ok, "ring=%s" % str(ring_ok))
+	SceneFlow.current_room = ""
+	QuestManager.clear_objective()
+	remove_child(holder)
+	holder.free()
+	SceneFlow.current_room = old_room
 
 func _restore_save() -> void:
 	var dir := DirAccess.open("user://")

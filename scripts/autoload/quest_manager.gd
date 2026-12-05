@@ -1,7 +1,7 @@
 extends Node
 
 ## One active objective at a time: the tracker in the HUD reads it, and a
-## soft beacon floats over the waypoint so the village stays readable.
+## small ground ring marks the waypoint so the village stays readable.
 
 signal objective_changed()
 
@@ -38,35 +38,58 @@ func attach_to(root: Node3D) -> void:
 	_sync_beacon()
 
 func _sync_beacon() -> void:
-	if not has_waypoint or _root == null or not is_instance_valid(_root):
-		if _beacon and is_instance_valid(_beacon):
-			_beacon.visible = false
+	if _root == null or not is_instance_valid(_root):
 		return
 	if _beacon == null or not is_instance_valid(_beacon):
 		_beacon = Node3D.new()
 		_beacon.name = "QuestBeacon"
 		_beacon_mesh = MeshInstance3D.new()
 		_beacon_mesh.name = "Marker"
-		_beacon_mesh.mesh = Style.sphere(0.24, 0.42, 14, 8)
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.34
+		ring.outer_radius = 0.50
+		ring.rings = 28
+		ring.ring_segments = 8
+		_beacon_mesh.mesh = ring
 		var mat: StandardMaterial3D = Style.flat_lit(Color("#CFEFD8"))
 		mat.emission_enabled = true
 		mat.emission = Color("#8FD8AE")
-		mat.emission_energy_multiplier = 0.55
+		mat.emission_energy_multiplier = 0.45
 		_beacon_mesh.material_override = mat
+		_beacon_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_beacon.add_child(_beacon_mesh)
-		Style.blob_shadow(_beacon, Vector3(0.0, 0.04, 0.0), 7.0, 0.09)
 		_root.add_child(_beacon)
-	_beacon.visible = true
-	_beacon.global_position = waypoint + Vector3(0.0, 1.35, 0.0)
+	_beacon.global_position = waypoint + Vector3(0.0, 0.06, 0.0)
+	_beacon.visible = _beacon_allowed()
+
+## The old floating sphere read as a stray event trigger and sat in front of
+## doors and the study desk. A flat ground ring is readable without covering
+## the player, and it is suppressed indoors, in cutscenes and up close.
+func _beacon_allowed() -> bool:
+	if not has_waypoint or _root == null or not is_instance_valid(_root):
+		return false
+	if SceneFlow.current_room != "":
+		return false
+	if CutsceneDirector.is_active():
+		return false
+	var body := get_tree().get_first_node_in_group("player") as Node3D
+	if body != null:
+		var flat := Vector2(body.global_position.x - waypoint.x, body.global_position.z - waypoint.z)
+		if flat.length() < 5.0:
+			return false
+	return true
 
 func _process(delta: float) -> void:
-	if _beacon == null or not is_instance_valid(_beacon) or not _beacon.visible:
+	if _beacon == null or not is_instance_valid(_beacon):
+		return
+	_beacon.visible = _beacon_allowed()
+	if not _beacon.visible:
 		return
 	_time += delta
-	_beacon.position.y = waypoint.y + 1.35 + sin(_time * 1.9) * 0.16
-	_beacon.rotation.y += delta * 0.9
+	_beacon.global_position = waypoint + Vector3(0.0, 0.06, 0.0)
+	_beacon.rotation.y += delta * 0.8
 	if _beacon_mesh:
-		_beacon_mesh.scale = Vector3.ONE * (1.0 + sin(_time * 2.6) * 0.06)
+		_beacon_mesh.scale = Vector3.ONE * (1.0 + sin(_time * 2.6) * 0.08)
 
 func distance_from(origin: Vector3) -> float:
 	if not has_waypoint:
