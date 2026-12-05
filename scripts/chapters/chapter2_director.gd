@@ -1,0 +1,427 @@
+extends Node
+
+## Chapter 2 - Words That Spread. Same director shape as Chapter 1: each
+## beat waits for the player, a door or a teaching window, then advances the
+## quest. The church rest beat is the one the master prompt adds to the
+## phase document, so the dusk timing lives here rather than on a bench.
+signal finished(chapter: int)
+
+const BEATS := ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7", "2.8", "2.9", "2.10"]
+const GATE := Vector3(30.0, 0.0, 4.0)
+const HOME_DOOR := Vector3(-79.0, 0.0, -8.45)
+const CLASSROOM_DOOR := Vector3(11.5, 0.0, -17.95)
+const CHURCH_DOOR := Vector3(14.0, 0.0, 34.012)
+const SCIENCE_DOOR := Vector3(38.0, 0.0, -30.95)
+const BK_DOOR := Vector3(24.5, 0.0, -30.95)
+const STAFF_DOOR := Vector3(12.5, 0.0, -30.95)
+const CORRIDOR_EAST := Vector3(16.0, 0.0, 0.0)
+
+var beat := "2.1"
+var root: Node3D
+var player: CharacterBody3D
+var _extras: Array = []
+var _chat: ChatOverlay
+
+func begin(from_beat: String) -> void:
+	beat = from_beat if from_beat != "" else BEATS[0]
+	root = SceneFlow.root
+	player = SceneFlow.player
+	GameState.chapter = 2
+	await get_tree().create_timer(0.25).timeout
+	var start := BEATS.find(beat)
+	if start < 0:
+		start = 0
+	for index in range(start, BEATS.size()):
+		beat = BEATS[index]
+		print("CH2 BEAT " + beat)
+		GameState.set_beat(2, beat)
+		SaveManager.save_game()
+		await call("_beat_" + beat.replace(".", "_"))
+	_cleanup()
+	GameState.set_flag("chapter_2_complete", true)
+	SaveManager.save_game()
+	print("CH2 DONE")
+	finished.emit(2)
+
+func _cleanup() -> void:
+	QuestManager.clear_objective()
+	DialogueManager.clear_bubbles()
+	if _chat != null and is_instance_valid(_chat):
+		_chat.close(0)
+	_chat = null
+	for node in _extras:
+		if is_instance_valid(node):
+			node.queue_free()
+	_extras.clear()
+
+# --- beats ---------------------------------------------------------------
+
+func _beat_2_1() -> void:
+	await SceneFlow.show_title_card("CHAPTER 2", "Words That Spread", 2.0)
+	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
+	AudioManager.play_music("music_worry.wav")
+	AudioManager.play_ambience("amb_classroom.wav")
+	CutsceneDirector.begin()
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_ClassroomBack"]
+	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
+	var indah := CutsceneDirector.player_node()
+	if indah:
+		indah.global_position = _spot("Spot_SeatIndah") + Vector3(0.0, 0.07, 0.0)
+	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.4, float(shot["fov"]))
+	_visible("dimas", "Dimas", Vector3(2.2, 0.0, 1.3), 180.0, "face_teen_smug.png", [])
+	_visible("rizki", "Rizki", Vector3(0.7, 0.0, 2.1), 165.0, "face_teen_smug.png", [])
+	_visible("student_c", "Classmate", Vector3(5.0, 0.0, 1.9), 200.0, "face_teen_smug.png", [])
+	await _say("rizki_taunt")
+	await _say("dimas_taunt")
+	AudioManager.play_sfx("sfx_laptop_open.wav", -8.0)
+	await _say("indah_closes")
+	CutsceneDirector.end()
+	GameState.set_flag("ch2_conflict", true)
+	_quest("Step out into the school corridor and the yard.", "Leave Classroom X-4", CLASSROOM_DOOR, "School corridor")
+
+func _beat_2_2() -> void:
+	await _goto_room("school_corridor", "Spawn_Corridor_1")
+	AudioManager.play_ambience("amb_corridor.wav")
+	_quest("Walk the corridor and cross the yard.", "Reach the east end of the corridor", CORRIDOR_EAST, "Corridor east")
+	await _whisper_walk(CORRIDOR_EAST, 2.2)
+	CutsceneDirector.begin()
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_CorridorLength"]
+	CutsceneDirector.glide(shot["pos"], shot["look"], 1.2, float(shot["fov"]))
+	_visible("ayu", "Ayu", CORRIDOR_EAST + Vector3(-0.8, 0.0, 1.1), 250.0, "face_happy.png", [])
+	await _say("ayu_support")
+	CutsceneDirector.end()
+	var posts: Array = []
+	for i in 5:
+		var entry := Chapter2Dialogue.line("chat_post_%d" % (i + 1))
+		posts.append([String(entry[0]), String(entry[1]), "icon_phone.png"])
+	var overlay := _open_chat()
+	await overlay.run_feed("Class X-4 Study Group", posts, "13 members online", 12, 28)
+	await _say("chat_pressure_note")
+	await _close_chat()
+	GameState.set_flag("ch2_chat_seen", true)
+	_quest("Find some quiet air away from the class.", "Walk out to the school yard", Vector3(14.0, 0.0, -18.0), "School yard")
+	await _reach(Vector3(14.0, 0.0, -18.0), 4.0)
+
+func _beat_2_3() -> void:
+	AudioManager.play_music("music_worry.wav")
+	await _say("body_reacts")
+	await _minigame(Ch2BiologyCoordinationViz.new())
+	await _say("indah_needs_air")
+	GameState.set_flag("ch2_biology_understood", true)
+	_quest("Walk to the church at the north end of Jalan Melati.", "Sit on the last pew and rest", CHURCH_DOOR, "Church")
+	await _reach(CHURCH_DOOR, 3.0)
+
+func _beat_2_4() -> void:
+	await _goto_room("church", "Spawn_Church_1")
+	_quest("Sit on the last pew and let the quiet settle.", "Rest at the church pew", _spot("Spot_ChurchPew"), "Church pew")
+	await _reach(_spot("Spot_ChurchPew"), 2.2)
+	CutsceneDirector.begin()
+	AudioManager.play_music("music_hope.wav")
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_Church"]
+	CutsceneDirector.glide(shot["pos"], shot["look"], 1.5, float(shot["fov"]))
+	await _say("church_rest")
+	await _say("indah_prayer")
+	CutsceneDirector.end()
+	await SceneFlow.show_title_card("2 Hours Later...", "The afternoon has gone quiet", 2.0)
+	SceneFlow.set_sky("dusk", 2.4)
+	await get_tree().create_timer(2.5).timeout
+	var overlay := _open_chat()
+	var message := Chapter2Dialogue.line("pak_hendra_message")
+	await overlay.run_feed("Science Project - X-4", [[String(message[0]), String(message[1]), "icon_notebook.png"]], "Homework reminder", 1, 1)
+	await _close_chat()
+	await _say("indah_dusk_hurry")
+	GameState.set_flag("ch2_dusk", true)
+	_quest("Open the digital map on your tablet before leaving.", "Study the village map", _spot("Spot_ChurchPew"), "Tablet map")
+
+func _beat_2_5() -> void:
+	await _say("route_triangle")
+	var result: int = await _minigame(Ch2TrigMapPuzzle.new())
+	print("CH2 ROUTE RESULT %d" % result)
+	GameState.set_flag("ch2_route_solved", result > 0)
+	_quest("Take the calculated route home before dark.", "Walk home through Desa Suka Maju", HOME_DOOR, "Indah house")
+	await _reach(HOME_DOOR, 3.0)
+
+func _beat_2_6() -> void:
+	await _goto_room("indah_home", "Spawn_IndahHome_1")
+	AudioManager.play_ambience("amb_village_day.wav")
+	_quest("Open the science notebook on your desk.", "Run the Pascal's Law simulation", _spot("Spot_Notebook"), "Notebook")
+	await _interact("Open the science notebook", _spot("Spot_Notebook") + Vector3(0.0, -0.5, 0.4), "indah_home")
+	await _say("indah_notebook")
+	await _minigame(Ch2PascalFluidLab.new())
+	await _say("indah_sleep")
+	GameState.set_flag("ch2_pascal_understood", true)
+
+func _beat_2_7() -> void:
+	await SceneFlow.show_title_card("A few days later...", "School, first period", 1.9)
+	_quest("Go to the science lab and check your worksheet.", "Walk to the science lab", SCIENCE_DOOR, "Science lab")
+	await _reach(SCIENCE_DOOR, 4.0)
+	await _goto_room("science_lab", "Spawn_ScienceLab_1")
+	_quest("Compare the worksheet with the real apparatus.", "Read the gauge at the fluid apparatus", _spot("Spot_FluidDemo"), "Fluid apparatus")
+	await _reach(_spot("Spot_FluidDemo"), 2.4)
+	CutsceneDirector.begin()
+	AudioManager.play_ambience("amb_classroom.wav")
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_ScienceLab"]
+	CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
+	await _say("lab_check")
+	CutsceneDirector.end()
+	var lab := Ch2PascalFluidLab.new()
+	var rig := _prop_node("Prop_FluidDemo")
+	if rig:
+		lab.attach_rig(rig)
+	var result: int = await _minigame(lab)
+	print("CH2 LAB CHECK %d" % result)
+	AudioManager.play_sfx("sfx_plunger.wav", -6.0)
+	await _say("pak_hendra_lab")
+	_quest("Read the new direct message on your tablet.", "Walk into the school corridor", Vector3(5.98, 0.0, -16.4), "Corridor")
+	await _goto_village("Spawn_ScienceLab_2")
+	await _reach(Vector3(5.98, 0.0, -16.4), 2.5)
+	await _goto_room("school_corridor", "Spawn_Corridor_1")
+	AudioManager.play_music("music_worry.wav")
+	var overlay := _open_chat()
+	var harsh := Chapter2Dialogue.line("harsh_message")
+	await overlay.run_feed("Direct Message", [["Unknown", String(harsh[1]), "icon_phone.png"]], "Unknown sender", 1, 1)
+	await _say("indah_freeze")
+	var captured: bool = await overlay.await_evidence(String(Chapter2Dialogue.line("evidence_prompt")[1]))
+	await _say("evidence_saved")
+	GameState.set_flag("ch2_evidence_saved", captured)
+	print("CH2 EVIDENCE CAPTURED %s" % str(captured))
+	await _close_chat()
+	await _say("indah_determined")
+	_quest("Walk to the counselling room and report the messages.", "Enter the BK room", BK_DOOR, "Counselling room")
+	await _reach(BK_DOOR, 3.0)
+
+func _beat_2_8() -> void:
+	await _goto_room("bk_room", "Spawn_BKRoom_1")
+	_quest("Sit with Bu Sari and report what happened.", "Take a seat in the counselling room", _spot("Spot_BKChairs"), "BK room")
+	await _reach(_spot("Spot_BKChairs"), 2.2)
+	AudioManager.play_music("music_hope.wav")
+	CutsceneDirector.begin()
+	_visible("bu_sari", "Bu Sari", _spot("Spot_BKChairs") + Vector3(0.9, 0.0, -0.7), 200.0, "face_adult_kind.png", [])
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_BKRoom"]
+	CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
+	await _say("bu_sari_report")
+	await _say("bu_sari_answer")
+	CutsceneDirector.end()
+	GameState.set_flag("ch2_reported", true)
+	_quest("Return after class tomorrow for the mediation session.", "Meet Bu Ratna and Bu Sari in the staff room", STAFF_DOOR, "Staff room")
+
+func _beat_2_9() -> void:
+	await SceneFlow.show_title_card("Next Day...", "", 1.9)
+	_quest("Go to the staff room for the mediation session.", "Walk to the staff room", STAFF_DOOR, "Staff room")
+	await _reach(STAFF_DOOR, 3.0)
+	await _goto_room("staff_room", "Spawn_StaffRoom_1")
+	_quest("Join the mediation session at the table.", "Sit at the mediation table", _spot("Spot_MediationTable"), "Mediation table")
+	await _reach(_spot("Spot_MediationTable") + Vector3(0.0, 0.0, 1.4), 2.2)
+	CutsceneDirector.begin()
+	AudioManager.play_music("music_hope.wav")
+	var table := _spot("Spot_MediationTable")
+	_visible("bu_ratna", "Bu Ratna", table + Vector3(-1.7, 0.0, 0.2), 0.0, "face_adult_kind.png", [])
+	_visible("bu_sari", "Bu Sari", table + Vector3(1.7, 0.0, 0.2), 0.0, "face_adult_kind.png", [])
+	var dimas := _visible("dimas", "Dimas", table + Vector3(-0.7, 0.0, -1.5), 0.0, "face_teen_smug.png", [])
+	var rizki := _visible("rizki", "Rizki", table + Vector3(0.9, 0.0, -1.5), 0.0, "face_teen_smug.png", [])
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_StaffRoom"]
+	CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
+	await _say("mediation_open")
+	await _say("mediation_orientation")
+	await _say("mediation_complication")
+	await _minigame(Ch2NarrativeCard.new())
+	await _say("dimas_walk_in")
+	await _say("dimas_denial")
+	await _say("bu_sari_gentle")
+	await _say("indah_effect")
+	_set_face(dimas, "face_teen_sorry.png")
+	_set_face(rizki, "face_teen_sorry.png")
+	await _say("dimas_sorry")
+	await _say("rizki_sorry")
+	await _say("bu_sari_close")
+	await _say("indah_resolution")
+	CutsceneDirector.end()
+	GameState.set_flag("ch2_mediation_done", true)
+
+func _beat_2_10() -> void:
+	await _say("chapter2_finale")
+	await SceneFlow.show_title_card("FIN - CHAPTER 2", "Words That Spread", 2.5)
+	AudioManager.play_music("music_ending.wav")
+	var card := MoralCard.new()
+	card.heading = "Moral Value"
+	card.quote = String(Chapter2Dialogue.line("moral")[1])
+	await _minigame(card)
+	QuestManager.clear_objective()
+
+# --- helpers -------------------------------------------------------------
+
+func _say(key: String) -> void:
+	var entry := Chapter2Dialogue.line(key)
+	if String(entry[1]) == "":
+		return
+	await DialogueManager.say(String(entry[0]), String(entry[1]), String(entry[2]))
+
+func _quest(title: String, step: String, at: Vector3, label: String) -> void:
+	QuestManager.set_objective(title, step, at, label)
+
+func _spot(spot_name: String) -> Vector3:
+	for entry in VillageLayout.SPOTS:
+		if String(entry["name"]) == spot_name:
+			return entry["pos"]
+	return Vector3.ZERO
+
+func _holder() -> Node3D:
+	if SceneFlow.current_room != "" and SceneFlow.room_root != null and is_instance_valid(SceneFlow.room_root):
+		return SceneFlow.room_root
+	if root == null:
+		return null
+	return root.get_node_or_null("World") as Node3D
+
+func _prop_node(prop_name: String) -> Node3D:
+	var holder := _holder()
+	if holder == null:
+		return null
+	return holder.find_child(prop_name, true, false) as Node3D
+
+func _reach(target: Vector3, radius: float) -> void:
+	if player == null or not is_instance_valid(player):
+		player = SceneFlow.player
+	if GameState.test_mode:
+		if player:
+			player.global_position = target + Vector3(0.0, 0.07, 0.0)
+		await get_tree().process_frame
+		return
+	var waited := 0.0
+	while player != null and player.global_position.distance_to(target) > radius:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if waited > 300.0:
+			break
+
+func _interact(prompt: String, at: Vector3, room_id: String) -> void:
+	var holder := _holder()
+	if holder == null:
+		return
+	if room_id != "" and SceneFlow.current_room != room_id:
+		return
+	var used := [false]
+	var marker := InteractableProp.new()
+	marker.position = at
+	marker.prompt = prompt
+	marker.on_use = func(_node: Node) -> void: used[0] = true
+	holder.add_child(marker)
+	if GameState.test_mode:
+		marker.interact(player)
+	else:
+		while not used[0]:
+			await get_tree().process_frame
+	if is_instance_valid(marker):
+		marker.queue_free()
+
+func _minigame(node: Node) -> int:
+	if node == null:
+		return 0
+	var result := [0]
+	var done := [false]
+	node.connect("finished", func(value: int) -> void:
+		result[0] = value
+		done[0] = true
+	)
+	SceneFlow.add_child(node)
+	if player:
+		player.set_controls(false)
+	while not done[0]:
+		await get_tree().process_frame
+	if player:
+		player.set_controls(true)
+	return int(result[0])
+
+func _open_chat() -> ChatOverlay:
+	var packed := load("res://scenes/ui/chat_overlay.tscn") as PackedScene
+	var overlay: ChatOverlay = null
+	if packed:
+		overlay = packed.instantiate() as ChatOverlay
+	if overlay == null:
+		overlay = ChatOverlay.new()
+	SceneFlow.add_child(overlay)
+	_chat = overlay
+	return overlay
+
+func _close_chat() -> void:
+	if _chat != null and is_instance_valid(_chat):
+		_chat.close(0)
+	_chat = null
+	await get_tree().process_frame
+
+func _goto_room(room_id: String, spawn: String) -> void:
+	if SceneFlow.current_room == room_id:
+		return
+	if GameState.test_mode:
+		if room_id == "":
+			await SceneFlow.teleport_village(spawn)
+		else:
+			await SceneFlow.teleport_room(room_id, spawn)
+		return
+	var waited := 0.0
+	while SceneFlow.current_room != room_id:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if waited > 300.0:
+			break
+
+func _goto_village(spawn: String) -> void:
+	await _goto_room("", spawn)
+
+func _visible(character_id: String, display: String, at: Vector3, yaw: float, face: String, lines: Array) -> Node3D:
+	var holder := _holder()
+	if holder == null:
+		return null
+	var visual := VillageKit.place_character(holder, character_id, at, Vector3(0.0, yaw, 0.0), "NPC_%s_%d" % [display.to_pascal_case(), _extras.size()])
+	if visual == null:
+		return null
+	_set_face(visual, face)
+	var actor := NPCActor.new()
+	actor.position = at
+	holder.add_child(actor)
+	actor.setup(character_id, display, visual, face)
+	actor.lines = lines
+	_extras.append(visual)
+	_extras.append(actor)
+	return visual
+
+func _set_face(node: Node3D, texture_name: String) -> void:
+	if node == null or not is_instance_valid(node) or texture_name == "":
+		return
+	var sprite := node.find_child("Face", true, false) as Sprite3D
+	if sprite == null:
+		return
+	var path := "res://textures/" + texture_name
+	if ResourceLoader.exists(path):
+		sprite.texture = load(path) as Texture2D
+
+func _whisper_walk(target: Vector3, radius: float) -> void:
+	var spots := [Vector3(-8.0, 0.0, -0.7), Vector3(-2.0, 0.0, 0.7), Vector3(4.0, 0.0, -0.6), Vector3(9.0, 0.0, 0.7), Vector3(13.5, 0.0, -0.5)]
+	var entries: Array = []
+	for i in spots.size():
+		var line := String(Chapter2Dialogue.line("whisper_%d" % (i + 1))[1])
+		var visual := _visible("student_c", "Classmate", spots[i], 180.0, "face_student_neutral.png", [])
+		if visual:
+			entries.append({"visual": visual, "line": line, "fired": false})
+	if GameState.test_mode:
+		for entry in entries:
+			entry["fired"] = true
+			DialogueManager.spawn_world_bubble(entry["visual"], String(entry["line"]), 1.0)
+		await get_tree().create_timer(0.25).timeout
+		await _reach(target, radius)
+		return
+	var waited := 0.0
+	while player != null and player.global_position.distance_to(target) > radius:
+		for entry in entries:
+			if bool(entry["fired"]):
+				continue
+			var visual: Node3D = entry["visual"]
+			if visual == null or not is_instance_valid(visual):
+				continue
+			if player.global_position.distance_to(visual.global_position) <= 4.5:
+				entry["fired"] = true
+				DialogueManager.spawn_world_bubble(visual, String(entry["line"]), 3.0)
+				AudioManager.play_sfx("sfx_ui_blip.wav", -16.0)
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if waited > 300.0:
+			break

@@ -25,6 +25,11 @@ var _glass_mat: Material
 func _ready() -> void:
 	set_meta("interior_root", true)
 	set_meta("room_id", room_id)
+	set_meta("curve_strength", 0.0)
+	# Loaded as the running scene an interior owns the world curve; nested inside
+	# main.tscn the exterior builder decides instead.
+	if get_parent() == get_tree().root:
+		RenderingServer.global_shader_parameter_set("curve_strength", 0.0)
 	_rng.seed = hash(room_id)
 	_make_materials()
 	_build_shell()
@@ -37,6 +42,7 @@ func _ready() -> void:
 		"lab": _build_science_lab()
 		"warehouse": _build_warehouse()
 		"shed": _build_ewaste_shed()
+		"church": _build_church()
 	_build_fans_if_needed()
 	_add_door_frames()
 	_add_anchors()
@@ -65,6 +71,9 @@ func _make_materials() -> void:
 		floor_tint = Color("#BDB5A4")
 	elif kind == "bk":
 		floor_tint = Color("#CBB693")
+	elif kind == "church":
+		floor_tex = "wood_floor.png"
+		floor_tint = Color("#C9AE8A")
 	_floor_mat = K.interior_mat(floor_tex, floor_tint, Vector2(4.0, 3.0))
 	_trim_mat = K.interior_mat("door_wood.png", Color("#A98258"), Vector2(1.0, 2.0))
 	_ceiling_mat = K.interior_mat("plaster.png", Color("#EFE6D4"), Vector2(3.0, 3.0))
@@ -182,6 +191,9 @@ func _add_windows() -> void:
 		"shed":
 			for x in [-3.0, 3.0]:
 				_window(windows, Vector3(x, 2.7, -depth * 0.5 + 0.015), Vector2(1.7, 0.8), 0.0)
+		"church":
+			for x in [-3.4, 3.4]:
+				_window(windows, Vector3(x, 2.25, -depth * 0.5 + 0.015), Vector2(1.05, 2.2), 0.0)
 
 func _window(parent: Node3D, pos: Vector3, size: Vector2, yaw: float) -> void:
 	var root := Node3D.new()
@@ -741,3 +753,74 @@ func _build_ewaste_shed() -> void:
 	if _anchor_exists("Spot_SortingTub"):
 		_place_at("prop_sorting_tub.tscn", "Spot_SortingTub", 0.0, "Prop_SortingTub")
 	_place_prop("prop_ewaste_pile.tscn", Vector3(-2.4, 0.0, -2.4), 20.0, "Prop_EWastePile")
+
+# ---------------------------------------------------------------------------
+# Church — the quiet place Indah retreats to
+# ---------------------------------------------------------------------------
+
+func _build_church() -> void:
+	var pew_wood := K.interior_mat("wood_desk.png", Color("#C9A87E"), Vector2(1.0, 1.0))
+	var pew_dark := K.interior_mat("wood_desk.png", Color("#A5825C"), Vector2(1.0, 1.0))
+	var candle_wax := K.interior_mat("plaster.png", Color("#F4E8CE"), Vector2(1.0, 1.0))
+	var brass := K.flat(Color("#C2A15C"))
+	var flame := K.interior_mat("plaster.png", Color("#FFE9B8"), Vector2(1.0, 1.0))
+	# central aisle runner
+	K.subdivided_plane(self, Vector2(2.0, 9.4), Vector2i(1, 4), "fabric_navy.png", Color("#AAB4C4"), Vector3(0.0, 0.012, 0.6), "ChurchAisle")
+	# raised chancel and altar
+	K.add_box(self, "ChancelStep", Vector3(6.6, 0.20, 2.4), Vector3(0.0, 0.10, -depth * 0.5 + 1.35), pew_dark, Vector3.ZERO, 0.0)
+	K.add_box(self, "ChancelTop", Vector3(5.2, 0.10, 1.6), Vector3(0.0, 0.25, -depth * 0.5 + 1.15), K.interior_mat("wood_floor.png", Color("#CBAE86"), Vector2(2.0, 1.0)), Vector3.ZERO, 0.0)
+	K.add_box(self, "AltarTable", Vector3(2.2, 0.72, 0.72), Vector3(0.0, 0.66, -depth * 0.5 + 1.35), pew_wood, Vector3.ZERO, 0.0)
+	K.add_box(self, "AltarCloth", Vector3(2.32, 0.06, 0.80), Vector3(0.0, 1.04, -depth * 0.5 + 1.35), K.interior_mat("plaster.png", Color("#F5EEDC"), Vector2(1.0, 1.0)), Vector3.ZERO, 0.0)
+	# a soft wooden cross above the altar
+	K.add_box(self, "CrossPost", Vector3(0.16, 1.50, 0.10), Vector3(0.0, 2.25, -depth * 0.5 + 0.14), pew_wood, Vector3.ZERO, 0.0)
+	K.add_box(self, "CrossArm", Vector3(0.86, 0.16, 0.10), Vector3(0.0, 2.62, -depth * 0.5 + 0.14), pew_wood, Vector3.ZERO, 0.0)
+	# two brass candlesticks on the altar
+	for side in [-1.0, 1.0]:
+		var cx: float = side * 0.78
+		K.add_cylinder(self, "CandleStand", 0.07, 0.10, Vector3(cx, 1.09, -depth * 0.5 + 1.35), brass, Vector3.ZERO, 0.10)
+		K.add_cylinder(self, "Candle", 0.035, 0.28, Vector3(cx, 1.28, -depth * 0.5 + 1.35), candle_wax, Vector3.ZERO, 0.035)
+		Style.add_mesh(self, Style.sphere(0.038, 0.10, 10, 6), flame, Vector3(cx, 1.46, -depth * 0.5 + 1.35), Vector3.ZERO, Vector3.ONE, "Flame")
+		var glow := OmniLight3D.new()
+		glow.name = "CandleGlow"
+		glow.position = Vector3(cx, 1.48, -depth * 0.5 + 1.45)
+		glow.light_color = Color("#FFD79A")
+		glow.light_energy = 0.55
+		glow.omni_range = 2.1
+		glow.shadow_enabled = false
+		add_child(glow)
+	# lectern
+	K.add_box(self, "LecternPost", Vector3(0.10, 0.86, 0.10), Vector3(1.85, 0.68, -depth * 0.5 + 2.35), pew_dark, Vector3.ZERO, 0.0)
+	K.add_box(self, "LecternTop", Vector3(0.56, 0.05, 0.40), Vector3(1.85, 1.13, -depth * 0.5 + 2.35), pew_wood, Vector3(-16, 0, 0), 0.0)
+	K.add_box(self, "LecternBook", Vector3(0.40, 0.03, 0.30), Vector3(1.85, 1.17, -depth * 0.5 + 2.35), K.interior_mat("book_cover.png", Color("#EADFC6"), Vector2(1.0, 1.0)), Vector3(-16, 0, 0), 0.0)
+	# pew banks: three rows on each side of the aisle
+	for sign_side in [-1.0, 1.0]:
+		for row in range(3):
+			var px: float = sign_side * 2.55
+			var pz := 0.4 + float(row) * 1.9
+			K.add_box(self, "PewSeat", Vector3(2.9, 0.08, 0.42), Vector3(px, 0.46, pz), pew_wood, Vector3.ZERO, 0.0)
+			K.add_box(self, "PewBack", Vector3(2.9, 0.52, 0.07), Vector3(px, 0.74, pz + 0.24), pew_wood, Vector3(-6, 0, 0), 0.0)
+			K.add_box(self, "PewKneeler", Vector3(2.9, 0.05, 0.20), Vector3(px, 0.14, pz - 0.30), pew_dark, Vector3.ZERO, 0.0)
+			for leg_side in [-1.0, 1.0]:
+				K.add_box(self, "PewLeg", Vector3(0.09, 0.44, 0.40), Vector3(px + leg_side * 1.32, 0.22, pz), pew_dark, Vector3.ZERO, 0.0)
+	# warm stained-glass panels over the two north windows
+	for i in range(2):
+		var gx := -3.4 + float(i) * 6.8
+		var cols := [Color("#E4B76A"), Color("#8FB9C4"), Color("#C99BA0"), Color("#A9C08B")]
+		for pane in range(4):
+			var py := 1.45 + float(pane) * 0.52
+			K.add_box(self, "StainedGlass", Vector3(0.46, 0.46, 0.02), Vector3(gx + (0.24 if pane % 2 == 0 else -0.24), py + 0.24, -depth * 0.5 + 0.055), K.interior_mat("plaster.png", cols[pane], Vector2(1.0, 1.0)), Vector3.ZERO, 0.0)
+	# ceiling beams
+	var beam := K.interior_mat("wood_floor.png", Color("#B08B62"), Vector2(3.0, 1.0))
+	for i in range(6):
+		var bz := -4.6 + float(i) * 1.9
+		K.add_box(self, "CeilingBeam", Vector3(width - 0.3, 0.13, 0.14), Vector3(0.0, height - 0.22, bz), beam, Vector3.ZERO, 0.0)
+	# wall sconces down both side walls: plate, arm, cup, candle, flame
+	for side in [-1.0, 1.0]:
+		for i in range(2):
+			var sz := -2.6 + float(i) * 3.4
+			var sx: float = side * (width * 0.5 - 0.035)
+			K.add_box(self, "SconcePlate", Vector3(0.05, 0.34, 0.16), Vector3(sx, 2.30, sz), brass, Vector3.ZERO, 0.0)
+			K.add_box(self, "SconceArm", Vector3(0.20, 0.05, 0.05), Vector3(side * (width * 0.5 - 0.14), 2.30, sz), brass, Vector3.ZERO, 0.0)
+			K.add_cylinder(self, "SconceCup", 0.075, 0.055, Vector3(side * (width * 0.5 - 0.25), 2.33, sz), brass, Vector3.ZERO, 0.05)
+			K.add_cylinder(self, "SconceCandle", 0.032, 0.17, Vector3(side * (width * 0.5 - 0.25), 2.43, sz), candle_wax, Vector3.ZERO, 0.032)
+			Style.add_mesh(self, Style.sphere(0.036, 0.095, 10, 6), flame, Vector3(side * (width * 0.5 - 0.25), 2.54, sz), Vector3.ZERO, Vector3.ONE, "SconceFlame")
