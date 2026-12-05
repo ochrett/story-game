@@ -1,73 +1,180 @@
-# Willow Bay
+# RUANG 10
 
-A small third-person island story game in Godot 4.7, restyled after the soft, plush
-diorama look of *Animal Crossing: City Folk* and *Wild World*. Every model, texture,
-and sound in this repository is generated inside the project; no Nintendo assets are
-included.
+A linear, third-person narrative game in Godot 4.7 (Forward+, Jolt Physics, native
+1440x810). Indah Pradipta is an eleventh-grade student at SMAN 1 Suka Maju in Desa
+Suka Maju. The game walks her through three chapters about the technology gap at home,
+rumours that travel faster than the truth, and the electronic waste the village throws
+away — with the school subjects she is studying (informatics, mathematics, physics,
+chemistry, biology, English) turned into playable scenes instead of lectures.
 
-![Willow Bay cottage](screenshots/01-cottage.png)
+The look is a soft plush diorama: rounded low-poly forms, hand-painted textures, blob
+shadows and a cream interface. Every model, texture and sound in this repository is
+generated inside the project. No third-party game assets are used.
 
-## Play
+![Village overview](screenshots/map_village_overview.png)
 
-Open the project in **Godot 4.7** and run `scenes/main.tscn`, or launch it from a shell:
+## Current state
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1 | World map, props, interiors, characters, staging views | complete and verified |
+| 2 | Boot flow, core systems, Chapter 1 | complete and verified |
+| 3 | Chapter 2 | complete and verified |
+| 4 | Chapter 3, polish, final QA | complete and verified |
+
+Phase 2 turned the map into a game: a boot card, a main menu with Continue, New Game and
+Settings, one autosave slot, a pause menu, a cream HUD with chapter pill, objective
+tracker, backpack, minimap and interaction prompt, and Chapter 1 in eight playable beats
+from the opening narration to the top-score reveal and the moral card.
+
+Phase 3 added Chapter 2, "Words That Spread", in ten playable beats: the mocking
+comment in Classroom X-4, a corridor of whispers that follow Indah as she walks, a
+Class X-4 group chat that pushes the peer count from 12 to 28 while she reads it, a
+stress-response panel on the nervous and endocrine systems, the church pew where the sky
+turns to dusk, a trigonometry route puzzle solved from the real map coordinates, Pascal's
+law on a hydraulic lift (in the notebook, then again on the science lab apparatus), a
+harassment message that she captures as screenshot evidence, the counselling room, and a
+staff-room mediation that ends with Dimas and Rizki wearing the sorry face.
+
+Phase 4 added Chapter 3, "What We Throw Away", in nine beats that carry the story to
+Monday morning: four parameterised GLBB cycling runs with live s-t, v-t and a-t graphs and a
+braking window inside the last 50 m, the swollen battery and the television forest-fire alert,
+a ten-minute porch timer, a three-camera chemistry desk game (periodic table, valence
+electrons, ionic and covalent bonds, Lewis structures), the Post Office quadratic ticket
+(code 5243) on the 10 m2 sorting tub, a twenty-item GLB/GLBB conveyor sort into the hazard
+and safe bins, Aspergillus niger bioleaching on the wall clock plus a workbench rebuild, the
+sixteen-challenge informatics recovery with the IPO log written on the notebook, the Monday
+workshop, the school zoom-out, the moral quote and the credits card. Finishing the game
+unlocks free chapter replay in Chapter Select, and the unlock survives New Game.
+
+The world is a single seamless village with ten exterior buildings, nine cutaway
+interiors, 21 staging views and a layout validator that refuses to load a broken map.
+The playable character is Indah. She carries no tools: the only things in her backpack are
+the notebook, the pencil case, the second-hand laptop and the bag the story gives her, and the
+HUD chip shows exactly those.
+
+## Run it
 
 ```powershell
-godot --path .
+godot --path .                       # windowed, starts at the boot card and the main menu
+godot --path . -- --dev              # same, plus the developer chapter and beat jump
+godot --headless --path . --quit     # load everything, print the layout verdict
 ```
 
 ### Controls
 
 | Input | Action |
 | --- | --- |
-| **W A S D** | Move relative to the fixed camera |
+| **W A S D** | Move relative to the camera |
 | **Shift** | Sprint |
 | **Space** | Jump |
-| **E** | Talk, read, pick up, advance dialogue |
-| **Q / 1–5** | Cycle or choose the held tool (axe, rod, net, golden axe, umbrella) |
-| **F** | Use the held tool |
-| **Tab** | Pull back to the island overview and back |
-| **Right mouse drag** | Orbit the third-person camera |
+| **E** | Talk, read, pick up, advance dialogue, confirm a choice |
+| **Esc** | Pause: resume, settings, back to the main menu, quit |
+| **Tab** | Pull the camera back to the map overview and back |
+| **Right mouse drag** | Orbit the camera around Indah |
 
-## What is in the build
+The keyboard map is the same one the chapters are written against; Chapter 1-3
+prompts use `E` for every interaction so nothing has to be relearned mid-story.
 
-- A walkable island: cottage garden, winding dirt trail, stone plaza, market stall,
-  ATM, bench, lamps, a raised northern terrace, a golden axe in a stump below the east
-  cliff, and a sand shore with a sloping waterline, palms, parasol, shells, starfish and
-  footprints.
-- A two-head-tall wizard with a star hat, compact sunglasses, Hawaiian shirt and
-  overalls; two animal villagers (Poppy the pig and Barnaby the boar) with dialogue
-  and simple requests.
-- Held tools with swing/use animation; fishing casts a bobber from the south shore.
-- A fixed low-FOV camera with soft follow, collision, and an overview mode.
-- Day, dusk, night and rain moods, rain streaks, water ripples and an umbrella.
-- A cream, rounded dialogue/prompt UI and glove cursor, all at native 1440×810.
+## Folder map
+
+| Path | What lives there |
+| --- | --- |
+| `scenes/boot/` | the intro card and the main menu; `project.godot` starts here |
+| `scenes/ui/` | HUD, pause card, settings card, chat/evidence overlay |
+| `scenes/main.tscn` | the village itself; reachable directly for map work |
+| `scenes/player.tscn` | Indah, the camera rig and the movement capsule |
+| `scenes/world/interiors/` | one scene per room, each reachable on its own |
+| `scenes/props/` | 64 prop scenes, all procedural |
+| `scenes/characters/` | 18 character scenes, face cards swappable at runtime |
+| `scenes/debug/prop_gallery.tscn` | prop contact sheet used by the validator |
+| `scenes/debug/audio_loop_check.tscn` | proves every looping cue loads as `LOOP_FORWARD` |
+| `scenes/legacy/` | the retired island prototype, kept as art reference only |
+| `scripts/village_layout.gd` | every world coordinate, door pair and anchor in one file |
+| `scripts/village_builder.gd` | assembles the map, stages views, runs the validator |
+| `scripts/village_kit.gd` | building, roof, door and prop plumbing |
+| `scripts/style.gd` | palette, materials, mesh helpers, blob shadows |
+| `scripts/interior_room.gd` | the shared cutaway-room builder |
+| `scripts/player.gd`, `camera_rig.gd` | movement and the 6.1 m fixed-boom camera |
+| `scripts/autoload/` | `GameState`, `AudioManager`, `SaveManager`, `DialogueManager`, `QuestManager`, `SceneFlow`, `CutsceneDirector` |
+| `scripts/ui/` | `CreamUI` palette, HUD, minimap, pause and settings cards |
+| `scripts/chapters/` | one director per chapter plus the runner that launches it |
+| `scripts/dialogue/` | every spoken line of every chapter in one table |
+| `scripts/minigames/` | the teaching puzzles each beat opens |
+| `scripts/systems/` | interactable props, doors and character actors |
+| `scripts/tests/` | the automated playthroughs used to verify each chapter |
+| `shaders/` | world curve, water, foliage and overlay shaders |
+| `textures/`, `audio/` | generated assets, all original |
+| `tools/generate_assets.py` | regenerates the texture and audio sets |
+| `tools/render_staging_views.ps1` | re-renders every staging screenshot |
+| `docs/MAP_MANIFEST.md` | zones, doors, spawns, anchors, views, performance |
+| `docs/ASSET_MANIFEST.md` | every texture, prop, character and cue with its contract |
+
+## Verify the build
+
+```powershell
+$G = 'C:\Users\Matthew\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
+
+& $G --headless --path . --import        # refresh the global class cache
+& $G --headless --path . --quit          # must print LAYOUT OK, zero errors
+& $G --headless --path . --quit-after 120 -- --layout-check
+& $G --headless --path . scenes/debug/prop_gallery.tscn -- --validate
+& $G --headless --path . scenes/debug/audio_loop_check.tscn   # AUDIO LOOP OK
+& $G --headless --path . -- --ch1-test                        # CH1TEST PASS, then CH2
+& $G --headless --path . -- --ch2-test                        # CH2TEST PASS
+& $G --headless --path . -- --ch3-test                        # CH3TEST PASS, credits, unlock
+& $G --headless --path . -- --qa-check                        # QA PASS, 24 checks
+& $G --headless --path . -- --full-chain                      # FULLTEST PASS, 1 -> 2 -> 3 -> credits
+& $G --headless --path . -- --menu-flow                       # MENUTEST PASS
+& $G --headless --path . -- --continue-test                   # MENUTEST RESTORED true
+& .\tools\render_staging_views.ps1        # 21 screenshots into screenshots/
+```
+
+The `--ch1-test` run is a full playthrough: the boot scene starts, New Game is pressed on the
+real menu, all eight Chapter 1 beats play with the mini-games driving themselves, the
+chapter card saves the game and returns to the menu, and only then the harness checks five
+story flags, four backpack items, beat 1.8 and the live scene, and the same run keeps going
+into Chapter 2, which proves the chapter hand-off. `--ch2-test` starts Chapter 2 directly and
+verifies its ten story flags. `--menu-flow` covers the menu, the pause card and the settings
+card, and `--continue-test` proves Continue restores the chapter, beat and flag count that
+the save slot holds. `--ch3-test` plays Chapter 3 to the credits and checks twelve story flags,
+the completion unlock and the returned-to-menu signal; `--qa-check` runs the teaching solvers,
+the save/load round-trip, the chapter-select unlock, the credits card and all three chapter
+director scripts without opening a window. `--full-chain` is the end-to-end run: New Game,
+then Chapter 1, 2 and 3 back to back with the automatic hand-off left on, the credits card,
+and the return to the main menu. The `--qa-shot` probes render one mini-game or the credits card at
+1440x810 and print the frame cost so the 350 draw-call budget can be checked by eye.
+
+The layout validator is the important one. It checks that zones never overlap, that
+every building sits inside exactly one zone, that every door resolves to a scene and a
+spawn, that every prop belongs to a zone or to its room, and that every building faces
+the street. A failing map refuses to boot instead of shipping a broken one.
 
 ## Screenshots
 
 | View | File |
 | --- | --- |
-| Cottage conversation | `screenshots/01-cottage.png` |
-| Island overview | `screenshots/02-overview.png` |
-| Golden axe by the striped cliff | `screenshots/03-cliff.png` |
-| South shore | `screenshots/04-shore.png` |
-| Rainy shore | `screenshots/05-rain.png` |
-| Plaza and ATM | `screenshots/06-plaza.png` |
-
-Regenerate them with the verification views:
-
-```powershell
-godot --path . --resolution 1440x810 --audio-driver Dummy `
-  --write-movie screenshots/shot.png --quit-after 7 -- --view=talk
-```
-
-Views: `default`, `house`, `talk`, `overview`, `shore`, `rain`, `plaza`, `fence`,
-`cliff`, `close`. Add `--rain`, `--dusk` or `--night` to the command line for other
-moods.
+| Village overview | `screenshots/map_village_overview.png` |
+| Jalan Melati | `screenshots/map_road.png` |
+| School gate | `screenshots/map_school_gate.png` |
+| Classroom X-4 | `screenshots/map_classroom.png` |
+| Church exterior | `screenshots/map_church.png` |
+| Church interior | `screenshots/map_church_int.png` |
+| Plan view | `screenshots/map_topdown.png` |
+| Kinematics ride (Chapter 3) | `screenshots/qa/glbb.png` |
+| Chemistry desk | `screenshots/qa/chem.png` |
+| Entrance ticket | `screenshots/qa/quad.png` |
+| Belt sorting | `screenshots/qa/conveyor.png` |
+| Damp boards and dead machines | `screenshots/qa/fungi.png` |
+| Manual recovery | `screenshots/qa/informatics.png` |
+| Ending credits | `screenshots/qa/credits.png` |
+| Village at the opening | `screenshots/qa/world.png` |
 
 ## Documentation
 
-- [STYLE.md](STYLE.md) — the visual rules every new prop, character, texture and UI
-  element must follow.
-- [STYLE_NOTES.md](STYLE_NOTES.md) — the reference audit, palette rationale, tuning
-  parameters and remaining differences.
-- [CREDITS.md](CREDITS.md) — asset provenance and the reference set.
+- [STYLE.md](STYLE.md) — the visual rules every prop, texture and UI element follows.
+- [STYLE_NOTES.md](STYLE_NOTES.md) — palette rationale, tuning values, reference audit.
+- [docs/MAP_MANIFEST.md](docs/MAP_MANIFEST.md) — the map contract and its verification log.
+- [docs/ASSET_MANIFEST.md](docs/ASSET_MANIFEST.md) — the asset contract.
+- [CREDITS.md](CREDITS.md) — asset provenance.
+- [`[ReadTheseFirst]/PLAN.md`]([ReadTheseFirst]/PLAN.md) — the phase plan and live checklist.

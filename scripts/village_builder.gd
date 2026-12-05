@@ -7,6 +7,14 @@ extends Node3D
 const L = preload("res://scripts/village_layout.gd")
 const K = preload("res://scripts/village_kit.gd")
 
+## Sky presets for the story beats. The builder owns the sky, so a chapter asks
+## SceneFlow.set_sky() and the blend happens here over a few seconds.
+const SKY_PRESETS := {
+	"day": {"top": "#174CC2", "horizon": "#A8D8F4", "ground": "#BFE3F2", "sun": "#FFF2CF", "sun_e": 0.98, "amb": "#E6EEDD", "amb_e": 0.75, "fog": "#D9EFFB"},
+	"dusk": {"top": "#4A4C9A", "horizon": "#F8B279", "ground": "#E8A874", "sun": "#FFC48A", "sun_e": 0.80, "amb": "#C9A38C", "amb_e": 0.62, "fog": "#E9B48C"},
+	"night": {"top": "#101A44", "horizon": "#2C3D77", "ground": "#22305C", "sun": "#9FB4E8", "sun_e": 0.45, "amb": "#5D6A96", "amb_e": 0.45, "fog": "#3A4870"},
+}
+
 var _world: Node3D
 var _interiors: Node3D
 var _hud: CanvasLayer
@@ -23,6 +31,10 @@ var _view := "default"
 var _interior_room := ""
 var _cloud_drift := 0.0
 var _rng := RandomNumberGenerator.new()
+var _sky_from: Dictionary = {}
+var _sky_to: Dictionary = {}
+var _sky_blend := 1.0
+var _sky_seconds := 1.0
 
 func _ready() -> void:
 	_rng.seed = 20260817
@@ -52,10 +64,20 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--layout-check"):
 		get_tree().quit(0)
 		return
+	add_to_group("gameplay_root")
 	_apply_view(_read_view())
 	var shot_path := _read_cli_value("--shot=")
 	if shot_path != "":
 		_capture_shot.call_deferred(shot_path)
+	# Phase 2: the boot flow asks for gameplay, so hand the staged scene to
+	# SceneFlow instead of staying inside the Phase 1 screenshot contract.
+	if SceneFlow.wants_gameplay:
+		_set_hud_visible(false)
+		SceneFlow.register_root(self)
+
+func _set_hud_visible(value: bool) -> void:
+	if _hud != null and is_instance_valid(_hud):
+		_hud.visible = value
 
 func _read_cli_value(prefix: String) -> String:
 	for arg in OS.get_cmdline_user_args():
@@ -78,6 +100,40 @@ func _capture_shot(path: String) -> void:
 	print("SCREENSHOT %s err=%d" % [path, err])
 	get_tree().quit(0 if err == OK else 1)
 
+## Sky blend, called by SceneFlow.set_sky() when a chapter changes the time of day.
+func set_sky(mode: String, seconds: float = 2.0) -> void:
+	if not SKY_PRESETS.has(mode):
+		return
+	_sky_from = _current_sky()
+	_sky_to = SKY_PRESETS[mode]
+	_sky_seconds = maxf(0.05, seconds)
+	_sky_blend = 0.0
+	print("SKY " + mode)
+
+func _current_sky() -> Dictionary:
+	return {
+		"top": _sky_material.sky_top_color.to_html(),
+		"horizon": _sky_material.sky_horizon_color.to_html(),
+		"ground": _sky_material.ground_horizon_color.to_html(),
+		"sun": _sun.light_color.to_html(),
+		"sun_e": _sun.light_energy,
+		"amb": _env.ambient_light_color.to_html(),
+		"amb_e": _env.ambient_light_energy,
+		"fog": _env.fog_light_color.to_html(),
+	}
+
+func _apply_sky(target: Dictionary, k: float) -> void:
+	var from := _sky_from if not _sky_from.is_empty() else target
+	_sky_material.sky_top_color = Color(String(from["top"])).lerp(Color(String(target["top"])), k)
+	_sky_material.sky_horizon_color = Color(String(from["horizon"])).lerp(Color(String(target["horizon"])), k)
+	_sky_material.ground_horizon_color = Color(String(from["ground"])).lerp(Color(String(target["ground"])), k)
+	_sky_material.ground_bottom_color = _sky_material.ground_horizon_color.darkened(0.12)
+	_sun.light_color = Color(String(from["sun"])).lerp(Color(String(target["sun"])), k)
+	_sun.light_energy = lerpf(float(from["sun_e"]), float(target["sun_e"]), k)
+	_env.ambient_light_color = Color(String(from["amb"])).lerp(Color(String(target["amb"])), k)
+	_env.ambient_light_energy = lerpf(float(from["amb_e"]), float(target["amb_e"]), k)
+	_env.fog_light_color = Color(String(from["fog"])).lerp(Color(String(target["fog"])), k)
+
 func _process(delta: float) -> void:
 	# G4: every exterior material bends around the active camera. Interiors and
 	# plan views opt out so their geometry stays square.
@@ -86,6 +142,9 @@ func _process(delta: float) -> void:
 		RenderingServer.global_shader_parameter_set("curve_camera_position", active_cam.global_position)
 	var flat_view := _view == "topdown" or _view == "village_overview" or _interior_room != ""
 	RenderingServer.global_shader_parameter_set("curve_strength", 0.0 if flat_view else 0.0007)
+	if _sky_blend < 1.0:
+		_sky_blend = minf(1.0, _sky_blend + delta / maxf(0.05, _sky_seconds))
+		_apply_sky(_sky_to, smoothstep(0.0, 1.0, _sky_blend))
 	if _clouds and _clouds.visible:
 		_cloud_drift += delta
 		_clouds.position.x = fposmod(_cloud_drift * 0.55, 150.0) - 75.0
@@ -679,6 +738,14 @@ func _build_village_green() -> void:
 	K.place_prop(_world, "prop_bench.tscn", Vector3(-36.0, 0, 24.0), Vector3(0, 250, 0), "Prop_Bench_GreenB")
 	K.place_prop(_world, "prop_compost_bin.tscn", Vector3(-70.0, 0, 31.0), Vector3(0, 30, 0), "Prop_CompostBin")
 	K.sign_label(_world, "Desa Suka Maju", Vector3(-72.0, 1.25, 14.1), 0.0, Vector2(2.8, 0.55), Color("#F5EBD8"), "VillageGreenSign")
+	# gravel approach to the church porch, plus a small apron
+	# The church fronts south, so its path leaves the street and curves around the
+	# west gable to reach the porch instead of cutting through the nave.
+	K.ribbon(_world, PackedVector3Array([Vector3(6.0, 0, 13.6), Vector3(6.0, 0, 28.0), Vector3(7.4, 0, 34.6), Vector3(10.6, 0, 37.0)]), 2.1, "gravel.png", Color("#E3D6B9"), "ChurchPath", Vector2(1.0, 1.0), 0.034)
+	K.subdivided_plane(_world, Vector2(6.4, 3.2), Vector2i(3, 1), "gravel.png", Color("#DFD2B6"), Vector3(14.0, 0.03, 36.6), "ChurchApron")
+	K.place_prop(_world, "prop_papaya_tree.tscn", Vector3(24.6, 0, 31.0), Vector3(0, 60, 0), "Prop_ChurchPapaya")
+	K.place_prop(_world, "prop_potted_plant.tscn", Vector3(10.2, 0, 35.0), Vector3.ZERO, "Prop_ChurchPotA")
+	K.place_prop(_world, "prop_potted_plant.tscn", Vector3(17.8, 0, 35.0), Vector3.ZERO, "Prop_ChurchPotB")
 
 func _build_banana_clump(pos: Vector3) -> void:
 	var trunk := K.world_material("bark.png", Color("#A79B6C"), Vector2(1, 2))
@@ -785,6 +852,7 @@ func _build_interiors() -> void:
 		inst.set_meta("interior_root", true)
 		inst.set_meta("room_id", String(id))
 		inst.visible = false
+		inst.position = PARKED_STAGE_OFFSET
 		_interiors.add_child(inst)
 		_rooms[String(id)] = inst
 
@@ -795,33 +863,14 @@ func _build_hud_and_audio() -> void:
 		if _hud:
 			_hud.name = "HUD"
 			add_child(_hud)
-			var overlay := Control.new()
-			overlay.name = "Overlay"
-			overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-			overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_hud.add_child(overlay)
-			var controls := Label.new()
-			controls.name = "Controls"
-			controls.text = "WASD  move     Space  jump     E  interact     M  overview"
-			controls.add_theme_font_size_override("font_size", 18)
-			controls.add_theme_color_override("font_color", Color("#5B4636"))
-			controls.add_theme_color_override("font_outline_color", Color(1, 0.99, 0.95, 0.85))
-			controls.add_theme_constant_override("outline_size", 4)
-			controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-			controls.position = Vector2(24, -48)
-			overlay.add_child(controls)
-			var chapter := Label.new()
-			chapter.name = "Chapter"
-			chapter.text = "Chapter 1"
-			chapter.add_theme_font_size_override("font_size", 24)
-			chapter.add_theme_color_override("font_color", Color("#5B4636"))
-			chapter.add_theme_color_override("font_outline_color", Color(1, 0.99, 0.95, 0.85))
-			chapter.add_theme_constant_override("outline_size", 4)
-			chapter.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-			chapter.position = Vector2(-190, -52)
-			overlay.add_child(chapter)
+			# Phase 1 ships no HUD on purpose: the staging views are UI-free and the
+			# real cream HUD arrives with the core systems in Task 2.
+			_hud.visible = false
 	# audio, all guarded by the shim
-	for spec in [["music_day.wav", -16.0], ["ambience_waves.wav", -13.0]]:
+	var cue_list := [["music_village.wav", -20.0], ["amb_village_day.wav", -16.0]]
+	if SceneFlow.wants_gameplay:
+		cue_list = []
+	for spec in cue_list:
 		var stream := K.audio(String(spec[0]))
 		if stream == null:
 			continue
@@ -886,13 +935,14 @@ func _apply_view(requested: String) -> void:
 		"lab": ["science_lab", "CamShot_ScienceLab"],
 		"warehouse": ["school_warehouse", "CamShot_Warehouse"],
 		"ewaste_shed": ["ewaste_shed", "CamShot_EWasteShed"],
+		"church_int": ["church", "CamShot_Church"],
 	}
 	if interior_views.has(_view):
 		var pair: Array = interior_views[_view]
 		_stage_interior(String(pair[0]), String(pair[1]))
 		return
 	_restore_exterior()
-	_hud.visible = _view == "default"
+	_set_hud_visible(_view == "default")
 	var player := get_node_or_null("Player") as CharacterBody3D
 	if player and player.has_node("CameraPivot"):
 		var rig := player.get_node("CameraPivot")
@@ -932,6 +982,8 @@ func _apply_view(requested: String) -> void:
 				rig.debug_frame(Vector3(80.0, 3.9, 10.5), Vector3(80.0, 1.4, -3.0), 42.0)
 			"recycling":
 				rig.debug_frame(Vector3(79.0, 6.6, 41.0), Vector3(79.0, 1.0, 20.0), 44.0)
+			"church":
+				rig.debug_frame(Vector3(14.0, 5.6, 48.0), Vector3(14.0, 2.0, 27.0), 42.0)
 			"school_gate":
 				rig.debug_frame(Vector3(30.0, 7.0, 27.0), Vector3(30.0, 2.0, 3.0), 46.0)
 			"school_yard":
@@ -955,8 +1007,13 @@ func _stage_interior(room_id: String, cam_key: String) -> void:
 	_world.visible = false
 	_interiors.visible = true
 	for id in _rooms:
-		(_rooms[id] as Node3D).visible = id == room_id
-	_hud.visible = false
+		var shown := _rooms[id] as Node3D
+		if shown == null or not is_instance_valid(shown):
+			continue
+		shown.visible = id == room_id
+		if id != room_id:
+			shown.position = PARKED_STAGE_OFFSET
+	_set_hud_visible(false)
 	var room := _rooms[room_id] as Node3D
 	room.position = Vector3.ZERO
 	var player := get_node_or_null("Player") as CharacterBody3D
@@ -968,21 +1025,7 @@ func _stage_interior(room_id: String, cam_key: String) -> void:
 				spawn_name = String(spot["name"])
 				player.global_position = spot["pos"] + Vector3(0.0, 0.07, 0.0)
 				break
-	_env.background_mode = Environment.BG_COLOR
-	_env.background_color = Color("#F4EBDD")
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_color = Color("#F4EBDD")
-	_env.ambient_light_energy = 0.95
-	_env.fog_enabled = false
-	_env.volumetric_fog_enabled = false
-	_env.glow_enabled = false
-	_env.adjustment_enabled = true
-	_env.adjustment_brightness = 1.0
-	_env.adjustment_contrast = 1.0
-	_env.adjustment_saturation = 1.0
-	_sun.visible = false
-	_fill.visible = false
-	_rain.visible = false
+	_set_interior_environment()
 	var shot: Dictionary = L.CAMS[cam_key]
 	if player and player.has_node("CameraPivot"):
 		var rig := player.get_node("CameraPivot")
@@ -1011,12 +1054,123 @@ func _first_spawn_for(room_id: String) -> String:
 			return String(spot["name"])
 	return ""
 
+func _set_interior_environment() -> void:
+	_env.background_mode = Environment.BG_COLOR
+	_env.background_color = Color("#F4EBDD")
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.ambient_light_color = Color("#F4EBDD")
+	_env.ambient_light_energy = 0.95
+	_env.fog_enabled = false
+	_env.volumetric_fog_enabled = false
+	_env.glow_enabled = false
+	_env.adjustment_enabled = true
+	_env.adjustment_brightness = 1.0
+	_env.adjustment_contrast = 1.0
+	_env.adjustment_saturation = 1.0
+	_sun.visible = false
+	_fill.visible = false
+	_rain.visible = false
+
+# ---------------------------------------------------------------------------
+# Gameplay staging (Phase 2)
+# ---------------------------------------------------------------------------
+
+## Parked height for anything that must not collide with the active stage.
+## Rooms and the exterior are moved instead of detached: a detached subtree is
+## orphaned when the gameplay scene unloads and leaks at exit.
+const PARKED_STAGE_OFFSET := Vector3(0.0, -600.0, 0.0)
+
+## Moves the exterior out of the way, so no street collider is left behind at
+## the origin, and keeps exactly one interior at ZERO.
+func enter_room(room_id: String) -> Node3D:
+	if not _rooms.has(room_id):
+		push_warning("Village: no interior named " + room_id)
+		return null
+	_world.visible = false
+	_world.position = PARKED_STAGE_OFFSET
+	for id in _rooms:
+		var other := _rooms[id] as Node3D
+		if other == null or not is_instance_valid(other):
+			continue
+		if id == room_id:
+			other.position = Vector3.ZERO
+			other.visible = true
+		else:
+			other.position = PARKED_STAGE_OFFSET
+			other.visible = false
+	_interiors.visible = true
+	_interior_room = room_id
+	_set_hud_visible(false)
+	_set_interior_environment()
+	RenderingServer.global_shader_parameter_set("curve_strength", 0.0)
+	return _rooms[room_id] as Node3D
+
+func exit_room() -> void:
+	for id in _rooms:
+		var room := _rooms[id] as Node3D
+		if room == null or not is_instance_valid(room):
+			continue
+		room.visible = false
+		room.position = PARKED_STAGE_OFFSET
+	_restore_exterior()
+
+func current_room() -> String:
+	return _interior_room
+
+func player_node() -> CharacterBody3D:
+	return get_node_or_null("Player") as CharacterBody3D
+
+## Teleports the player to a layout anchor. Interior roots sit at ZERO, so the
+## anchor coordinates work directly in both worlds.
+func place_player_at_spot(spot_name: String, room_id: String = "") -> bool:
+	for spot in L.SPOTS:
+		if String(spot["name"]) != spot_name:
+			continue
+		if room_id != "" and String(spot["room"]) != room_id:
+			continue
+		return place_player(spot["pos"], float(spot.get("yaw", 0.0)))
+	push_warning("Village: no spawn named " + spot_name)
+	return false
+
+func place_player(local_pos: Vector3, yaw_deg: float = 0.0) -> bool:
+	var player := player_node()
+	if player == null:
+		return false
+	player.global_position = local_pos + Vector3(0.0, 0.07, 0.0)
+	player.rotation = Vector3(0.0, deg_to_rad(yaw_deg), 0.0)
+	player.velocity = Vector3.ZERO
+	player.visible = true
+	if player.has_node("CameraPivot"):
+		var rig := player.get_node("CameraPivot")
+		rig.debug_freeze = false
+		rig.reset()
+	return true
+
+## Slow orbit behind the title card: the village keeps its diorama curve and
+## the player stays parked off screen.
+func show_menu_backdrop() -> void:
+	_view = "menu"
+	_interior_room = ""
+	var player := player_node()
+	if player == null:
+		return
+	player.visible = false
+	player.global_position = Vector3(-79.0, 0.07, 2.0)
+	if player.has_node("CameraPivot"):
+		var menu_rig := player.get_node("CameraPivot")
+		menu_rig.debug_frame(Vector3(-4.0, 62.0, 96.0), Vector3(2.0, 2.0, -2.0), 58.0)
+
 func _restore_exterior() -> void:
 	_world.visible = true
+	_world.position = Vector3.ZERO
 	_interiors.visible = false
 	_interior_room = ""
 	for id in _rooms:
-		(_rooms[id] as Node3D).visible = false
+		var parked := _rooms[id] as Node3D
+		if parked == null or not is_instance_valid(parked):
+			continue
+		parked.visible = false
+		parked.position = PARKED_STAGE_OFFSET
 	_env.background_mode = Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.ambient_light_color = Color("#E6EEDD")

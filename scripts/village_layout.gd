@@ -31,10 +31,10 @@ const BUILDINGS := [
 	{
 		"name": "Building_IndahHome", "pos": Vector3(-79.0, 0.0, -12.0), "size": Vector2(9.0, 7.0),
 		"height": 2.8, "roof_height": 1.05, "roof_type": "gable", "wall_tex": "plaster.png",
-		"wall_tint": Color("#F8F1E4"), "roof_tex": "roof_blue.png", "roof_tint": Color("#3F78D2"),
+		"wall_tint": Color("#F8F1E4"), "roof_tex": "roof_blue.png", "roof_tint": Color("#6089C2"),
 		"door": Vector2(1.4, 2.2), "door_x": 0.0, "porch": true, "porch_depth": 1.35,
 		"windows": [Vector2(-2.5, 1.55), Vector2(2.5, 1.55)], "shutters": true,
-		"sign": "RUMAH INDAH", "door_name": "Door_Village_to_IndahHome",
+		"sign": "INDAH'S HOUSE", "door_name": "Door_Village_to_IndahHome",
 		"target_scene": "res://scenes/world/interiors/indah_home.tscn", "target_spawn": "Spawn_IndahHome_1",
 	},
 	{
@@ -112,6 +112,15 @@ const BUILDINGS := [
 		"windows": [], "shutters": false, "open_front": true,
 		"sign": "E-WASTE RECYCLING", "door_name": "",
 	},
+	{
+		"name": "Building_Church", "pos": Vector3(14.0, 0.0, 28.0), "size": Vector2(9.0, 12.0),
+		"height": 4.4, "roof_height": 1.55, "roof_type": "gable", "wall_tex": "plaster.png",
+		"wall_tint": Color("#F8F2E3"), "roof_tex": "roof_terracotta.png", "roof_tint": Color("#A9846B"),
+		"door": Vector2(1.7, 2.2), "door_x": 0.0, "porch": true, "porch_depth": 1.3,
+		"windows": [Vector2(-2.7, 2.35), Vector2(2.7, 2.35)], "shutters": false,
+		"sign": "SUKA MAJU CHURCH", "steeple": true, "steeple_pos": Vector3(0.0, 0.0, 1.6), "door_name": "Door_Village_to_Church",
+		"target_scene": "res://scenes/world/interiors/church.tscn", "target_spawn": "Spawn_Church_1",
+	},
 ]
 
 ## Classroom X-4 desk grid. These are the only angles and distances session 2 is allowed to derive.
@@ -128,6 +137,7 @@ const ROOMS := {
 	"science_lab": {"scene": "res://scenes/world/interiors/science_lab.tscn", "size": Vector2(10.0, 8.0), "height": 3.0},
 	"school_warehouse": {"scene": "res://scenes/world/interiors/school_warehouse.tscn", "size": Vector2(10.0, 7.0), "height": 4.2},
 	"ewaste_shed": {"scene": "res://scenes/world/interiors/ewaste_shed.tscn", "size": Vector2(12.0, 9.0), "height": 3.6},
+	"church": {"scene": "res://scenes/world/interiors/church.tscn", "size": Vector2(10.0, 12.0), "height": 4.0},
 }
 
 ## Doors are metadata only. No node in this project changes scene.
@@ -148,6 +158,8 @@ const DOORS := [
 	{"name": "Door_Warehouse_to_Village", "room": "school_warehouse", "pos": Vector3(0.0, 0.0, -3.46), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_Warehouse_2"},
 	{"name": "Door_Village_to_EWasteShed", "room": "", "pos": Vector3(79.0, 0.0, 24.55), "yaw": 0.0, "width": 3.2, "height": 2.2, "to": "res://scenes/world/interiors/ewaste_shed.tscn", "spawn": "Spawn_EWasteShed_1"},
 	{"name": "Door_EWasteShed_to_Village", "room": "ewaste_shed", "pos": Vector3(0.0, 0.0, -4.46), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_EWasteShed_2"},
+	{"name": "Door_Village_to_Church", "room": "", "pos": Vector3(14.0, 0.0, 34.012), "yaw": 0.0, "width": 1.7, "height": 2.2, "to": "res://scenes/world/interiors/church.tscn", "spawn": "Spawn_Church_1"},
+	{"name": "Door_Church_to_Village", "room": "church", "pos": Vector3(-5.0, 0.0, 3.6), "yaw": 90.0, "width": 1.7, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_Church_2"},
 ]
 
 ## All interaction anchors. "room" means the position is local to that interior root.
@@ -173,6 +185,7 @@ const SPOTS := [
 	{"room": "", "name": "Spawn_ScienceLab_2", "pos": Vector3(38.0, 0.0, -30.2)},
 	{"room": "", "name": "Spawn_Warehouse_2", "pos": Vector3(56.0, 0.0, -37.8)},
 	{"room": "", "name": "Spawn_EWasteShed_2", "pos": Vector3(79.0, 0.0, 26.0)},
+	{"room": "", "name": "Spawn_Church_2", "pos": Vector3(14.0, 0.0, 35.4)},
 
 	{"room": "indah_home", "name": "Spawn_IndahHome_1", "pos": Vector3(0.0, 0.0, -3.1)},
 	{"room": "indah_home", "name": "Spot_LivingRoom", "pos": Vector3(0.0, 0.0, 0.4)},
@@ -219,6 +232,10 @@ const SPOTS := [
 	{"room": "school_warehouse", "name": "Spawn_Warehouse_1", "pos": Vector3(0.0, 0.0, -2.7)},
 	{"room": "school_warehouse", "name": "Spot_WarehouseShelves", "pos": Vector3(-3.5, 0.0, -2.5)},
 
+	{"room": "church", "name": "Spawn_Church_1", "pos": Vector3(-4.2, 0.0, 3.6)},
+	{"room": "church", "name": "Spot_ChurchPew", "pos": Vector3(0.0, 0.0, 1.4)},
+	{"room": "church", "name": "Spot_ChurchAltar", "pos": Vector3(0.0, 0.0, -4.4)},
+
 	{"room": "ewaste_shed", "name": "Spawn_EWasteShed_1", "pos": Vector3(0.0, 0.0, -3.6)},
 	{"room": "ewaste_shed", "name": "Spot_Conveyor", "pos": Vector3(0.0, 0.9, 1.2)},
 	{"room": "ewaste_shed", "name": "Spot_SortingBins", "pos": Vector3(4.2, 0.0, 2.2)},
@@ -257,6 +274,8 @@ const CAMS := {
 	"CamShot_ScienceLab": {"room": "science_lab", "pos": Vector3(0.0, 2.35, 6.8), "look": Vector3(1.0, 0.9, -1.0), "fov": 42.0},
 	"CamShot_Warehouse": {"room": "school_warehouse", "pos": Vector3(0.0, 2.7, 5.9), "look": Vector3(0.0, 1.2, -1.2), "fov": 44.0},
 	"CamShot_EWasteShed": {"room": "ewaste_shed", "pos": Vector3(0.0, 2.7, 7.7), "look": Vector3(0.0, 1.1, -1.0), "fov": 44.0},
+	"CamShot_Church": {"room": "church", "pos": Vector3(0.0, 2.85, 10.4), "look": Vector3(0.0, 1.35, -3.2), "fov": 44.0},
+	"CamShot_ChurchExterior": {"room": "", "pos": Vector3(14.0, 5.6, 48.0), "look": Vector3(14.0, 2.0, 27.0), "fov": 42.0},
 }
 
 ## Texture shims. New content arrives from Branch A in textures/; until then
@@ -417,9 +436,15 @@ static func _scan(n: Node, problems: Array[String], found: Array[String]) -> voi
 		if String(n.get_meta("target_spawn", "")) == "":
 			problems.append("door missing target_spawn: " + n.name)
 	if n.name.begins_with("Prop_"):
-		var street_ok := n.name.contains("UtilityPole") or n.name.contains("Footbridge") or n.name.contains("Bench") or n.name.contains("Sign") or n.name.contains("PostBox")
-		if not street_ok and zone_of(local_pos) == "":
-			problems.append("prop outside zones: %s at %s" % [n.name, str(local_pos)])
+		# Interior props live in their room's local space, so they are measured
+		# against the room box instead of the world zone table.
+		if interior:
+			if not room_contains(room_id, local_pos, 0.35):
+				problems.append("prop out of interior: %s/%s at %s" % [room_id, n.name, str(local_pos)])
+		else:
+			var street_ok := n.name.contains("UtilityPole") or n.name.contains("Footbridge") or n.name.contains("Bench") or n.name.contains("Sign") or n.name.contains("PostBox")
+			if not street_ok and zone_of(local_pos) == "":
+				problems.append("prop outside zones: %s at %s" % [n.name, str(local_pos)])
 	for child in n.get_children():
 		_scan(child, problems, found)
 

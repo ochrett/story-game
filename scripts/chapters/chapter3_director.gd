@@ -1,0 +1,558 @@
+extends Node
+
+## Chapter 3 - What We Throw Away. Same director shape as Chapters 1 and 2:
+## each beat waits for the player, a door or a teaching window, then advances
+## the quest. The four bicycle rides all reuse Ch3GlbbBikeSim with real map
+## distances, and the ending hands over to the credits overlay in SceneFlow.
+signal finished(chapter: int)
+
+const BEATS := ["3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8", "3.9"]
+const SCHOOL_RACK := Vector3(33.0, 0.0, 0.5)
+const SCHOOL_GATE := Vector3(30.0, 0.0, 6.5)
+const HOME_GATE := Vector3(-79.0, 0.0, 6.5)
+const HOME_DOOR := Vector3(-79.0, 0.0, -8.45)
+const POST_OFFICE_GATE := Vector3(80.0, 0.0, 6.5)
+const RECYCLING_END := Vector3(79.0, 0.0, 27.0)
+const SHED_DOOR := Vector3(79.0, 0.0, 24.55)
+const PORCH_SPOT := Vector3(-78.2, 0.85, -6.9)
+const PORCH_TIMER := 600.0
+
+var beat := "3.1"
+var root: Node3D
+var player: CharacterBody3D
+var _extras: Array = []
+
+func begin(from_beat: String) -> void:
+	beat = from_beat if from_beat != "" else BEATS[0]
+	root = SceneFlow.root
+	player = SceneFlow.player
+	GameState.chapter = 3
+	await get_tree().create_timer(0.25).timeout
+	var start := BEATS.find(beat)
+	if start < 0:
+		start = 0
+	for index in range(start, BEATS.size()):
+		beat = BEATS[index]
+		print("CH3 BEAT " + beat)
+		GameState.set_beat(3, beat)
+		SaveManager.save_game()
+		await call("_beat_" + beat.replace(".", "_"))
+	_cleanup()
+	GameState.set_flag("chapter_3_complete", true)
+	SaveManager.save_game()
+	print("CH3 DONE")
+	finished.emit(3)
+
+func _cleanup() -> void:
+	QuestManager.clear_objective()
+	DialogueManager.clear_bubbles()
+	for node in _extras:
+		if is_instance_valid(node):
+			node.queue_free()
+	_extras.clear()
+
+# --- beats ---------------------------------------------------------------
+
+func _beat_3_1() -> void:
+	await SceneFlow.show_title_card("CHAPTER 3", "What We Throw Away", 2.0)
+	await _goto_village("Spawn_ClassroomX4_2")
+	AudioManager.play_music("music_village.wav", 1.0)
+	AudioManager.play_ambience("amb_village_day.wav")
+	SceneFlow.set_sky("day", 1.2)
+	_quest("Go to the school bicycle rack and ride your bicycle home.", "Take the bicycle from the rack", SCHOOL_RACK, "Bicycle rack")
+	await _reach(SCHOOL_RACK, 2.6)
+	await _interact("Take the bicycle", SCHOOL_RACK + Vector3(0.0, 0.9, 0.0), "")
+	CutsceneDirector.begin()
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_SchoolExterior"]
+	CutsceneDirector.glide(shot["pos"], shot["look"], 1.2, float(shot["fov"]))
+	AudioManager.play_sfx("sfx_bike_bell.wav", -6.0)
+	await _say("bike_quest")
+	await _say("bike_mount")
+	CutsceneDirector.end()
+	await _ride("School gate to home", SCHOOL_GATE, HOME_GATE, 20.0)
+	await _say("bike_ok")
+	_quest("Walk inside and put your bag down.", "Enter your house", HOME_DOOR, "Front door")
+	await _reach(HOME_DOOR, 3.0)
+
+func _beat_3_2() -> void:
+	await _goto_room("indah_home", "Spawn_IndahHome_1")
+	AudioManager.play_music("music_worry.wav", 1.0)
+	AudioManager.play_ambience("amb_village_day.wav")
+	CutsceneDirector.begin()
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeInterior"]
+	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
+	_visible("pak_darto", "Pak Darto", Vector3(0.6, 0.0, -3.3), 200.0, "face_adult_kind.png", [])
+	var bag := _prop_node("Prop_Bag")
+	if bag:
+		bag.global_position = _spot("Spot_Bag")
+	await _say("home_enter")
+	var battery := _spawn_prop("res://scenes/props/prop_battery_swollen.tscn", Vector3(3.9, 0.78, -2.4), "Prop_BatterySwollen")
+	if battery:
+		CutsceneDirector.frame(Vector3(2.4, 1.5, -1.2), battery.global_position + Vector3(0.0, 0.08, 0.0), 34.0)
+	await _say("smell")
+	AudioManager.play_sfx("sfx_ui_blip.wav", -10.0)
+	await _say("battery_swollen")
+	await _say("tv_report")
+	await _say("tv_report_2")
+	await _say("indah_shock")
+	var crate := _spawn_prop("res://scenes/props/prop_crate.tscn", Vector3(-3.5, 0.0, -3.2), "Prop_SafetyBox")
+	if battery and crate:
+		battery.global_position = crate.global_position + Vector3(0.0, 0.42, 0.0)
+	await _say("safe_box")
+	CutsceneDirector.end()
+	GameState.set_flag("ch3_battery_found", true)
+	GameState.add_item("battery_swollen", "Swollen battery", "icon_battery.png")
+	print("CH3 BATTERY %s" % str(battery != null))
+	_quest("Step outside the front door for the newspaper delivery.", "Go to the front door", HOME_DOOR, "Front door")
+	await _reach(HOME_DOOR, 2.6)
+	await _goto_village("Spawn_IndahHome_2")
+
+func _beat_3_3() -> void:
+	await SceneFlow.teleport_village("Spawn_IndahHome_2")
+	_spawn_prop("res://scenes/props/prop_newspaper.tscn", Vector3(-77.9, 0.16, -6.9), "Prop_PorchNewspaper")
+	_spawn_prop("res://scenes/props/prop_booklet.tscn", Vector3(-78.5, 0.16, -6.9), "Prop_PorchBooklet")
+	_quest("Collect the delivered newspaper and Mini Science Guidebook from the porch.", "Pick up the delivery", PORCH_SPOT, "Porch")
+	var picked := await _porch_pickup()
+	if not picked:
+		await _say("timer_expired")
+		await _beat_3_2()
+		picked = await _porch_pickup()
+	print("CH3 PORCH PICKED %s" % str(picked))
+	GameState.add_item("newspaper", "Newspaper", "icon_newspaper.png")
+	GameState.add_item("booklet", "Mini Science Guidebook", "icon_booklet.png")
+	await _say("newspaper_grabbed")
+	await _say("booklet_grabbed")
+	await _goto_room("indah_home", "Spawn_IndahHome_1")
+	_spawn_prop("res://scenes/props/prop_newspaper.tscn", Vector3(0.85, 0.79, 2.24), "Prop_DeskNewspaper")
+	_spawn_prop("res://scenes/props/prop_booklet.tscn", Vector3(1.62, 0.79, 2.24), "Prop_DeskBooklet")
+	_quest("Analyze the fire compounds at your study desk.", "Open the newspaper and the guidebook", _spot("Spot_Notebook"), "Study desk")
+	await _reach(_spot("Spot_Notebook"), 2.3)
+	await _interact("Open the newspaper and guidebook", _spot("Spot_Notebook") + Vector3(0.0, -0.3, 0.35), "indah_home")
+	CutsceneDirector.begin()
+	await _say("desk_analyze")
+	CutsceneDirector.frame(Vector3(0.6, 1.9, 3.9), Vector3(1.2, 0.8, 2.35), 36.0)
+	var result: int = await _minigame(Ch3ChemistryBonding.new())
+	CutsceneDirector.end()
+	print("CH3 CHEM RESULT %d" % result)
+	GameState.set_flag("ch3_chem_report", result > 0)
+	GameState.add_item("chem_report", "Chemical report", "icon_booklet.png")
+	await _say("chem_report_done")
+	GameState.remove_item("newspaper")
+
+func _beat_3_4() -> void:
+	_quest("Ride east along Jalan Melati and submit the report at the Post Office.", "Ride to the Post Office", POST_OFFICE_GATE, "Post Office")
+	await _goto_village("Spawn_IndahHome_2")
+	await _ride("Home to Post Office", HOME_GATE, POST_OFFICE_GATE, 0.0)
+	await _say("ride_post_office")
+	await SceneFlow.teleport_village("Spot_PostBox")
+	_quest("Submit the chemical report to Pak Sigit at the counter.", "Talk to Pak Sigit", _spot("Spot_PostCounter"), "Post counter")
+	await _reach(_spot("Spot_PostCounter"), 2.4)
+	await _interact("Submit the report to Pak Sigit", _spot("Spot_PostCounter") + Vector3(0.0, 0.9, 0.3), "")
+	CutsceneDirector.begin()
+	_visible("pak_sigit", "Pak Sigit", _spot("Spot_NPC_PakSigit_Counter"), 0.0, "face_adult_kind.png", [])
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeRemote"]
+	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
+	await _say("pak_sigit_hello")
+	await _say("headline")
+	await _say("ticket_ad")
+	CutsceneDirector.end()
+	GameState.set_flag("ch3_report_submitted", true)
+	GameState.add_item("newspaper_ad", "Recycling centre newspaper", "icon_newspaper.png")
+	_quest("Solve the quadratic ticket to unlock the free laptop tour.", "Study the ticket code", _spot("Spot_SortingTub"), "Sorting tub")
+	await _reach(_spot("Spot_SortingTub"), 2.4)
+	var result: int = await _minigame(Ch3QuadraticPuzzle.new())
+	print("CH3 TICKET RESULT %d" % result)
+	GameState.set_flag("ch3_ticket_solved", result > 0)
+	GameState.add_item("ticket", "Entrance ticket 5243", "icon_laptop_old.png")
+	await _say("quad_correct")
+
+func _beat_3_5() -> void:
+	_quest("Ride home and pack the old laptop and the battery box for the recycling centre.", "Ride home to pack", HOME_GATE, "Home")
+	await SceneFlow.teleport_village("Spot_PostBox")
+	await _ride("Post Office to home", POST_OFFICE_GATE, HOME_GATE, 0.0)
+	await _say("ride_home_pack")
+	await _goto_room("indah_home", "Spawn_IndahHome_1")
+	_quest("Pack the old laptop and the boxed battery at your desk.", "Pack up at your desk", _spot("Spot_Laptop"), "Study desk")
+	await _reach(_spot("Spot_Laptop"), 2.3)
+	await _interact("Pack the old laptop and the battery box", _spot("Spot_Laptop") + Vector3(0.0, -0.35, 0.4), "indah_home")
+	await _say("pack_laptop")
+	GameState.add_item("laptop_old", "Old laptop", "icon_laptop_old.png")
+	await _say("ride_recycling")
+	_quest("Ride down the Jalan Daur Ulang spur to the recycling centre.", "Ride to the recycling yard", RECYCLING_END, "Recycling yard")
+	await _goto_village("Spawn_IndahHome_2")
+	await _ride("Home to recycling yard", HOME_GATE, RECYCLING_END, 0.0)
+	await SceneFlow.teleport_village("Spawn_EWasteShed_2")
+	await _say("pak_joko_hello")
+	_quest("Enter the e-waste shed and meet Pak Joko.", "Enter the e-waste shed", SHED_DOOR, "E-waste shed")
+	await _reach(SHED_DOOR, 3.4)
+	await _goto_room("ewaste_shed", "Spawn_EWasteShed_1")
+
+func _beat_3_6() -> void:
+	AudioManager.play_ambience("amb_shed.wav")
+	AudioManager.play_music("music_hope.wav", 1.0)
+	var joko := _visible("pak_joko", "Pak Joko", Vector3(-0.4, 0.0, -2.3), 0.0, "face_adult_kind.png", [])
+	CutsceneDirector.begin()
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_EWasteShed"]
+	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
+	await _say("pak_joko_hello")
+	await _say("hazard_gear")
+	GameState.set_flag("ch3_hazard_gear", true)
+	GameState.add_item("hazard_gloves", "Hazard gloves", "icon_glove.png")
+	CutsceneDirector.end()
+	_quest("Sort twenty items on the conveyor into the hazard and safe bins.", "Work the conveyor belt", _spot("Spot_Conveyor"), "Conveyor")
+	await _reach(_spot("Spot_Conveyor"), 2.5)
+	await _interact("Start the conveyor belt", _spot("Spot_Conveyor") + Vector3(0.0, 0.5, 0.6), "ewaste_shed")
+	await _say("conveyor_intro")
+	var hooks := _spawn_hooks()
+	AudioManager.play_ambience("sfx_conveyor_loop.wav", 0.5)
+	var sorter := Ch3ConveyorSorting.new()
+	var bins := _prop_node("Prop_SortingBins")
+	if bins:
+		sorter.attach_bins(bins)
+	var sort_result: int = await _minigame(sorter)
+	AudioManager.play_ambience("amb_shed.wav", 0.6)
+	print("CH3 CONVEYOR RESULT %d" % sort_result)
+	GameState.set_flag("ch3_conveyor_done", sort_result > 0)
+	if hooks:
+		hooks.queue_free()
+	await _say("conveyor_done")
+	_quest("Compare the mould slides at the microscope.", "Use the microscope", _spot("Spot_Microscope"), "Microscope")
+	await _reach(_spot("Spot_Microscope"), 2.3)
+	await _say("fungus_intro")
+	_spawn_prop("res://scenes/props/prop_slides.tscn", Vector3(3.4, 0.86, 0.16), "Prop_Slides")
+	_spawn_prop("res://scenes/props/prop_fungus_aspergillus.tscn", Vector3(2.6, 0.84, 0.1), "Prop_FungusAspergillus")
+	var clock := _spawn_prop("res://scenes/props/prop_wall_clock.tscn", Vector3(-1.6, 2.32, -3.4), "Prop_WallClock")
+	var case_node := _spawn_prop("res://scenes/props/prop_rebuilt_case.tscn", Vector3(-4.2, 0.94, 1.2), "Prop_RebuiltCase")
+	CutsceneDirector.begin()
+	CutsceneDirector.frame(Vector3(2.0, 1.8, 1.9), Vector3(3.4, 0.9, 0.0), 34.0)
+	var fungi := Ch3FungiAssembly.new()
+	if clock and case_node:
+		fungi.attach_rig(clock, case_node)
+	var fungi_result: int = await _minigame(fungi)
+	CutsceneDirector.end()
+	print("CH3 FUNGI RESULT %d" % fungi_result)
+	GameState.set_flag("ch3_fungi_done", fungi_result > 0)
+	GameState.add_item("copper_wire", "Recovered copper wire", "icon_copper_wire.png")
+	await _say("bioleach_note")
+	await _say("rebuild_done")
+	await _say("pak_joko_reward")
+	GameState.add_item("laptop_refurb", "Refurbished laptop", "icon_laptop_good.png")
+	GameState.remove_item("laptop_old")
+	GameState.remove_item("battery_swollen")
+	GameState.remove_item("ticket")
+	if joko and is_instance_valid(joko):
+		_set_face(joko, "face_adult_kind.png")
+	SceneFlow.set_sky("dusk", 2.4)
+	await _say("ride_home_dusk")
+	_quest("Ride home as the workshop closes for the night.", "Ride home at dusk", HOME_GATE, "Home")
+	await _goto_village("Spawn_EWasteShed_2")
+	await _ride("Recycling yard to home", RECYCLING_END, HOME_GATE, 0.0)
+	await _reach(HOME_DOOR, 3.0)
+
+func _beat_3_7() -> void:
+	await _goto_room("indah_home", "Spawn_IndahHome_1")
+	_spawn_prop("res://scenes/props/prop_laptop_refurb.tscn", Vector3(3.9, 0.79, -2.4), "Prop_LaptopRefurb")
+	_spawn_prop("res://scenes/props/prop_notebook_open.tscn", Vector3(1.75, 0.79, 2.3), "Prop_Notebook_Open")
+	_quest("Open the refurbished laptop on your desk.", "Press the power button", _spot("Spot_Laptop"), "Study desk")
+	await _reach(_spot("Spot_Laptop"), 2.3)
+	await _interact("Open the refurbished laptop", _spot("Spot_Laptop") + Vector3(0.0, -0.3, 0.4), "indah_home")
+	AudioManager.play_sfx("sfx_laptop_open.wav", -4.0)
+	AudioManager.play_music("music_hope.wav", 1.0)
+	CutsceneDirector.begin()
+	CutsceneDirector.frame(Vector3(2.6, 1.7, -0.9), Vector3(3.9, 0.85, -2.4), 34.0)
+	await _say("refurb_home")
+	await _say("bsod")
+	await _say("recovery_intro")
+	var notebook := _prop_node("Prop_Notebook_Open")
+	var recovery := Ch3InformaticsRecovery.new()
+	if notebook:
+		recovery.attach_notebook(notebook)
+	var result: int = await _minigame(recovery)
+	CutsceneDirector.end()
+	print("CH3 RECOVERY RESULT %d" % result)
+	GameState.set_flag("ch3_recovery_done", result > 0)
+	await _say("recovery_done")
+	await _say("password_note")
+	await _say("desktop")
+	GameState.add_item("notebook_log", "Recovery notebook log", "icon_notebook.png")
+	await _say("sleep")
+	SceneFlow.set_sky("night", 2.0)
+	await _wait(1.4)
+	SceneFlow.set_sky("day", 2.0)
+	await _wait(0.6)
+	await SceneFlow.show_title_card("Monday Morning", "Back to school", 1.8)
+
+func _beat_3_8() -> void:
+	AudioManager.play_music("music_school.wav", 1.0)
+	AudioManager.play_ambience("amb_classroom.wav")
+	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
+	_quest("Monday morning. Bring the refurbished laptop back to your classroom.", "Sit at your desk", _spot("Spot_SeatIndah"), "Classroom")
+	await _reach(_spot("Spot_SeatIndah"), 2.2)
+	CutsceneDirector.begin()
+	var class_shot: Dictionary = VillageLayout.CAMS["CamShot_ClassroomBack"]
+	CutsceneDirector.frame(class_shot["pos"], class_shot["look"], float(class_shot["fov"]))
+	await _say("monday")
+	await _say("help_dimas")
+	CutsceneDirector.end()
+	GameState.set_flag("ch3_help_dimas", true)
+	print("CH3 HELP DIMAS 1")
+	_quest("Take the class to the school warehouse for the workshop.", "Enter the school warehouse", Vector3(56.0, 0.0, -38.45), "Warehouse")
+	await _goto_village("Spawn_Warehouse_2")
+	await _goto_room("school_warehouse", "Spawn_Warehouse_1")
+	AudioManager.play_music("music_ending.wav", 1.2)
+	AudioManager.play_ambience("amb_warehouse.wav")
+	await _reach(_spot("Spot_WarehouseShelves"), 2.5)
+	CutsceneDirector.begin()
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_Warehouse"]
+	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
+	await _say("workshop")
+	var ayu := _visible("ayu", "Ayu", Vector3(1.4, 0.0, -1.4), 200.0, "face_happy.png", [])
+	var dimas := _visible("dimas", "Dimas", Vector3(2.2, 0.0, -0.9), 210.0, "face_teen_sorry.png", [])
+	var rizki := _visible("rizki", "Rizki", Vector3(-1.6, 0.0, -1.1), 160.0, "face_teen_neutral.png", [])
+	var sinta := _visible("sinta", "Sinta", Vector3(-2.3, 0.0, -0.6), 150.0, "face_happy.png", [])
+	await _say("ayu_join")
+	await _say("dimas_join")
+	await _say("rizki_join")
+	await _say("sinta_join")
+	if dimas:
+		_set_face(dimas, "face_teen_sorry.png")
+	CutsceneDirector.end()
+	GameState.set_flag("ch3_workshop", true)
+	_quest("Take the class to the R4 scrap pile and finish the morning workshop.", "Meet the class at the scrap yard", Vector3(56.0, 0.0, -32.0), "Scrap yard")
+	await _goto_village("Spawn_Warehouse_2")
+	await _reach(Vector3(56.0, 0.0, -32.0), 3.0)
+	CutsceneDirector.begin()
+	var wide: Dictionary = VillageLayout.CAMS["CamShot_SchoolExterior"]
+	CutsceneDirector.frame(wide["pos"], wide["look"], float(wide["fov"]))
+	await _say("final_line")
+	CutsceneDirector.glide(Vector3(30.0, 15.0, 22.0), Vector3(30.0, 1.5, -4.0), 4.0, 40.0)
+	await SceneFlow.fade_out(1.4)
+	CutsceneDirector.end()
+	GameState.set_flag("ch3_finale", true)
+
+func _beat_3_9() -> void:
+	await SceneFlow.fade_in(0.6)
+	await SceneFlow.show_title_card("FIN - CHAPTER 3", "What We Throw Away", 2.4)
+	await _say("moral")
+	AudioManager.play_music("music_ending.wav", 1.4)
+	var card := MoralCard.new()
+	card.heading = "Moral Value"
+	card.quote = String(Chapter3Dialogue.line("moral")[1])
+	await _minigame(card)
+	GameState.set_flag("game_completed", true)
+	SaveManager.mark_completed()
+	SaveManager.save_game()
+	print("CH3 COMPLETE game_completed=true unlock=%s" % str(SaveManager.has_completed_game()))
+	QuestManager.clear_objective()
+
+# --- helpers -------------------------------------------------------------
+
+func _ride(route_name: String, start: Vector3, end: Vector3, s0_max: float) -> int:
+	var sim := Ch3GlbbBikeSim.new()
+	sim.setup(route_name, start, end, s0_max)
+	var bike := _prop_node("Prop_Bicycle")
+	if bike:
+		sim.attach_bike(bike)
+	CutsceneDirector.begin()
+	var result: int = await _minigame(sim)
+	CutsceneDirector.end()
+	print("CH3 RIDE %s RESULT %d" % [route_name, result])
+	if bike:
+		bike.global_position = end
+	return result
+
+func _say(key: String) -> void:
+	var entry := Chapter3Dialogue.line(key)
+	if String(entry[1]) == "":
+		return
+	await DialogueManager.say(String(entry[0]), String(entry[1]), String(entry[2]))
+
+func _quest(title: String, step: String, at: Vector3, label: String) -> void:
+	QuestManager.set_objective(title, step, at, label)
+
+func _wait(seconds: float) -> void:
+	if GameState.test_mode:
+		await get_tree().process_frame
+		return
+	await get_tree().create_timer(seconds).timeout
+
+func _spot(spot_name: String) -> Vector3:
+	var fallback := Vector3.ZERO
+	for entry in VillageLayout.SPOTS:
+		if String(entry["name"]) != spot_name:
+			continue
+		if String(entry["room"]) == SceneFlow.current_room:
+			return entry["pos"]
+		if fallback == Vector3.ZERO:
+			fallback = entry["pos"]
+	return fallback
+
+func _holder() -> Node3D:
+	if SceneFlow.current_room != "" and SceneFlow.room_root != null and is_instance_valid(SceneFlow.room_root):
+		return SceneFlow.room_root
+	if root == null:
+		return null
+	return root.get_node_or_null("World") as Node3D
+
+func _prop_node(prop_name: String) -> Node3D:
+	var holder := _holder()
+	if holder == null:
+		return null
+	return holder.find_child(prop_name, true, false) as Node3D
+
+func _spawn_prop(scene_path: String, at: Vector3, node_name: String) -> Node3D:
+	var holder := _holder()
+	if holder == null:
+		return null
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		return null
+	var inst := packed.instantiate() as Node3D
+	inst.name = node_name
+	holder.add_child(inst)
+	inst.global_position = at
+	_extras.append(inst)
+	return inst
+
+func _spawn_hooks() -> Node3D:
+	var holder := _holder()
+	if holder == null:
+		return null
+	var belt := _prop_node("Prop_Conveyor")
+	var hooks := Ch3WorldHooks.new()
+	hooks.name = "Ch3WorldHooks"
+	holder.add_child(hooks)
+	if belt:
+		hooks.attach_conveyor(belt)
+	_extras.append(hooks)
+	return hooks
+
+func _reach(target: Vector3, radius: float) -> void:
+	if player == null or not is_instance_valid(player):
+		player = SceneFlow.player
+	if GameState.test_mode:
+		if player:
+			player.global_position = target + Vector3(0.0, 0.07, 0.0)
+		await get_tree().process_frame
+		return
+	var waited := 0.0
+	while player != null and player.global_position.distance_to(target) > radius:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if waited > 600.0:
+			break
+
+func _interact(prompt: String, at: Vector3, room_id: String) -> void:
+	var holder := _holder()
+	if holder == null:
+		return
+	if room_id != "" and SceneFlow.current_room != room_id:
+		return
+	var used := [false]
+	var marker := InteractableProp.new()
+	marker.position = at
+	marker.prompt = prompt
+	marker.on_use = func(_node: Node) -> void: used[0] = true
+	holder.add_child(marker)
+	if GameState.test_mode:
+		marker.interact(player)
+	else:
+		while not used[0]:
+			await get_tree().process_frame
+	if is_instance_valid(marker):
+		marker.queue_free()
+
+func _porch_pickup() -> bool:
+	var holder := _holder()
+	if holder == null:
+		return false
+	var used := [false]
+	var marker := InteractableProp.new()
+	marker.position = PORCH_SPOT
+	marker.prompt = "Pick up the newspaper and guidebook"
+	marker.on_use = func(_node: Node) -> void: used[0] = true
+	holder.add_child(marker)
+	if GameState.test_mode:
+		marker.interact(player)
+		marker.queue_free()
+		return true
+	var elapsed := 0.0
+	var warned := false
+	while not used[0]:
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+		if not warned and player != null and player.global_position.distance_to(PORCH_SPOT) > 26.0:
+			warned = true
+			await _say("wander_block")
+		if elapsed >= PORCH_TIMER:
+			if is_instance_valid(marker):
+				marker.queue_free()
+			return false
+	if is_instance_valid(marker):
+		marker.queue_free()
+	return true
+
+func _minigame(node: Node) -> int:
+	if node == null:
+		return 0
+	var result := [0]
+	var done := [false]
+	node.connect("finished", func(value: int) -> void:
+		result[0] = value
+		done[0] = true
+	)
+	SceneFlow.add_child(node)
+	if player:
+		player.set_controls(false)
+	while not done[0]:
+		await get_tree().process_frame
+	if player:
+		player.set_controls(true)
+	return int(result[0])
+
+func _goto_room(room_id: String, spawn: String) -> void:
+	if SceneFlow.current_room == room_id:
+		return
+	if GameState.test_mode:
+		if room_id == "":
+			await SceneFlow.teleport_village(spawn)
+		else:
+			await SceneFlow.teleport_room(room_id, spawn)
+		return
+	var waited := 0.0
+	while SceneFlow.current_room != room_id:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if waited > 600.0:
+			break
+
+func _goto_village(spawn: String) -> void:
+	await _goto_room("", spawn)
+
+func _visible(character_id: String, display: String, at: Vector3, yaw: float, face: String, lines: Array) -> Node3D:
+	var holder := _holder()
+	if holder == null:
+		return null
+	var visual := VillageKit.place_character(holder, character_id, at, Vector3(0.0, yaw, 0.0), "NPC_%s_%d" % [display.to_pascal_case(), _extras.size()])
+	if visual == null:
+		return null
+	_set_face(visual, face)
+	var actor := NPCActor.new()
+	actor.position = at
+	holder.add_child(actor)
+	actor.setup(character_id, display, visual, face)
+	actor.lines = lines
+	_extras.append(visual)
+	_extras.append(actor)
+	return visual
+
+func _set_face(node: Node3D, texture_name: String) -> void:
+	if node == null or not is_instance_valid(node) or texture_name == "":
+		return
+	var sprite := node.find_child("Face", true, false) as Sprite3D
+	if sprite == null:
+		return
+	var path := "res://textures/" + texture_name
+	if ResourceLoader.exists(path):
+		sprite.texture = load(path) as Texture2D
+

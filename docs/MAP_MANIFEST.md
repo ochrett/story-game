@@ -70,7 +70,7 @@ honorifics `Ibu / Bu / Pak`.
 | R4 | School compound | (4, -48, 60, 52) | Gate, guard post, Wing A, Wing B, corridor, toilet block, water tank, sports corner, school garden |
 | R5 | Post office | (70, -16, 20, 20) | Post office, paved yard, potted plants, post box |
 | R6 | Recycling yard | (64, 14, 30, 26) | E-waste shed, sorting yard, bins, tub, scrap heap, mouldy boards, tarp, crate |
-| R7 | Village green | (-96, 14, 154, 41) | Green, benches, compost bin, footbridge, utility poles, village sign, Jalan Melati |
+| R7 | Village green | (-96, 14, 154, 41) | Green, benches, compost bin, footbridge, utility poles, village sign, `Building_Church` and its gravel approach, Jalan Melati |
 | R8 | Backdrop hills and city | (-106, -70, 212, 140) | Curved backdrop terrain, hills, distant city, clouds. Never walkable. |
 
 The 6 m street band Z +6 ... +12 (`Jalan Melati`) is deliberately outside every claimable zone;
@@ -90,13 +90,14 @@ only route markers and street furniture sit there.
 | `science_lab` | `scenes/world/interiors/science_lab.tscn` | 10 x 8 x 3.0 | `Spawn_ScienceLab_1` (-4.2, 0, 2) | lab benches with sinks and gas taps, demo bench, fume hood with duct, eyewash, first-aid box, specimen jars, stools, safety poster |
 | `school_warehouse` | `scenes/world/interiors/school_warehouse.tscn` | 10 x 7 x 4.2 | `Spawn_*_1` (0, 0, 0) | warehouse shelving, rolled banner, dead-PC bench, roof trusses |
 | `ewaste_shed` | `scenes/world/interiors/ewaste_shed.tscn` | 12 x 9 x 3.6 | `Spawn_*_1` (0, 0, 0) | sorting conveyor, workbench, microscope table, sorting bins, component crates, damp pallet with rhizopus boards, sorting diagram, gloves and goggles, shed trusses |
+| `church` | `scenes/world/interiors/church.tscn` | 10 x 12 x 4.0 | `Spawn_Church_1` (-4.2, 0, 3.6) | six wooden pews in two banks, navy aisle runner, raised chancel, altar with cloth and two brass candles, wooden cross, lectern with book, four stained-glass panels, six ceiling beams, four wall sconces, west-wall exit door |
 
 Every room is its own scene and is reachable on its own; none is nested inside another. Interior
 windows, door casings and curtains are cut to the wall thickness so nothing clips the camera.
 
 ---
 
-## 6. Doors (16)
+## 6. Doors (18)
 
 Door markers carry `target_scene` and `target_spawn` metadata and join the `door` group. A door is
 metadata only: no node changes scene yet. Local positions are room-local for interior doors.
@@ -119,6 +120,8 @@ metadata only: no node changes scene yet. Local positions are room-local for int
 | `Door_Warehouse_to_Village` | `school_warehouse` | (0, 0, -3.46) | 0 | 1.4 x 2.2 | `main.tscn` | `Spawn_Warehouse_2` |
 | `Door_Village_to_EWasteShed` | exterior | (79, 0, 24.55) | 0 | 3.2 x 2.2 | `ewaste_shed.tscn` | `Spawn_EWasteShed_1` |
 | `Door_EWasteShed_to_Village` | `ewaste_shed` | (0, 0, -4.46) | 0 | 1.4 x 2.2 | `main.tscn` | `Spawn_EWasteShed_2` |
+| `Door_Village_to_Church` | exterior | (14, 0, 34.012) | 0 | 1.7 x 2.2 | `church.tscn` | `Spawn_Church_1` |
+| `Door_Church_to_Village` | `church` | (-5, 0, 3.6) | 90 | 1.7 x 2.2 | `main.tscn` | `Spawn_Church_2` |
 
 ---
 
@@ -136,6 +139,7 @@ metadata only: no node changes scene yet. Local positions are room-local for int
 | `Spawn_ScienceLab_2` | (38, 0, -30.2) | door from its interior back to the village |
 | `Spawn_Warehouse_2` | (56, 0, -37.8) | door from its interior back to the village |
 | `Spawn_EWasteShed_2` | (79, 0, 26) | door from its interior back to the village |
+| `Spawn_Church_2` | (14, 0, 35.4) | door from the church interior back to the village (on the gravel apron) |
 
 The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (`scenes/main.tscn`).
 
@@ -188,6 +192,7 @@ The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (
 | `Spawn_ScienceLab_1` | `science_lab` | (-4.2, 0, 2) |
 | `Spawn_Warehouse_1` | `school_warehouse` | (0, 0, -2.7) |
 | `Spawn_EWasteShed_1` | `ewaste_shed` | (0, 0, -3.6) |
+| `Spawn_Church_1` | `church` | (-4.2, 0, 3.6) |
 
 ### 7.5 Interior interaction anchors
 
@@ -393,16 +398,17 @@ the camera query collision mask (`0x00000001`) so the 6.1 m boom ignores layered
 | `concrete.png` | `plaza.png` | kerbs and thresholds |
 | `plaza.png / water.png / bark.png / cloud.png / leaf.png / terracotta.png / tile.png` | `themselves` | existing prototype set |
 
-Audio, guarded by `VillageKit.audio()` (silent when absent): `res://audio/music_day.wav`
-(looped ambience bed, -16 dB) and `res://audio/ambience_waves.wav` (looped, -13 dB).
+Audio, guarded by `VillageKit.audio()` (silent when absent): `res://audio/music_village.wav`
+(music bed, -20 dB) and `res://audio/amb_village_day.wav` (village ambience, -16 dB). The ocean
+bed the earlier island prototype used is gone with the island; the village is inland.
 
 ---
 
 ## 11. Staging views and screenshots
 
-Nineteen views, all handled by `VillageBuilder._apply_view()`. Interior views hide the world, show
-the room and place the player at the room spawn; `topdown` and `village_overview` also disable the
-ground curve.
+Twenty-one views, all handled by `VillageBuilder._apply_view()`. Interior views hide the world, show
+the room and place the player at the room spawn; `topdown`, `village_overview` and every interior
+view also disable the ground curve (`curve_strength = 0.0`).
 
 | View | Shot | Shows |
 | --- | --- | --- |
@@ -425,13 +431,15 @@ ground curve.
 | `ewaste_shed` | `screenshots/map_ewaste_shed.png` | E-waste shed sorting line |
 | `indah_closeup` | `screenshots/map_indah_closeup.png` | Indah face card at 1.2 m |
 | `topdown` | `screenshots/map_topdown.png` | Plan view of the whole map |
+| `church` | `screenshots/map_church.png` | `SUKA MAJU CHURCH` from the green, steeple and approach path |
+| `church_int` | `screenshots/map_church_int.png` | Church interior from the nave towards the altar |
 
 Exact command (one view per run, 1440 x 810, dummy audio):
 
 ```powershell
-$godot = 'C:\Users\Jia\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
-& $godot --path . --resolution 1440x810 --audio-driver Dummy --rendering-method gl_compatibility `
-  --quit-after 90 -- '--view=school_gate' '--shot=screenshots/map_school_gate.png'
+$godot = 'C:\Users\Matthew\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'
+& $godot --path . --resolution 1440x810 --audio-driver Dummy `
+  --quit-after 40 -- '--view=school_gate' '--shot=screenshots/map_school_gate.png'
 ```
 
 Mood variants add `--rain`, `--dusk` or `--night`. The `--shot=` capture writes the viewport
@@ -481,12 +489,20 @@ runs report 37-60 fps because each process pays shader compilation again.
 | Parse/load | `godot --path . --headless --quit` | exit 0, zero script errors, zero missing resources, prints `LAYOUT OK` |
 | Layout validator | `godot --path . --headless --quit-after 120 -- --layout-check` | `LAYOUT OK`, exit 0 |
 | Boot | `godot --path . --headless --quit` | village loads, Indah player on the home path, no tool chip, no interact prompt |
-| Screenshot set | 19 `--view=` runs | all 19 saved, `err=0` |
+| Screenshot set | 21 `--view=` runs (19 contract views + `church`, `church_int`) | all 21 saved, `err=0` |
 | Walk route | home - yard - road - school gate - yard - corridor - classroom X-4 - staff room - BK room - lab - warehouse - scrap yard | every doorway passable at 1.3 m clear, 0.10 m threshold, 0.34 m capsule; each interior reachable on its own |
 | Collision audit | visual + capsule probe | no falls through floors, no wall climbing, no floating props, no prop in the 6.1 m camera boom |
 | Curve audit | `village_overview` and `topdown` | no floating walls or roofs, no crease on long surfaces, skyline and hills level |
-| Shadow audit | all 19 shots | no real-time shadow; all characters and ground props carry a blob shadow, none buried |
+| Shadow audit | all 21 shots | no real-time shadow; all characters and ground props carry a blob shadow, none buried |
 | Style audit | `STYLE.md` | palette respected, no neon, no pure black, no pixel textures, textures 256-512 px with mipmaps, UI cream only, no conifers, no cloud facets, no ocean |
+| Chapter 1 | `godot --headless --path . -- --ch1-test` | `CH1TEST PASS`, exit 0, zero stderr: five flags, four items, beat 1.8, scene `MainMenu` |
+| Menu and pause | `godot --headless --path . -- --menu-flow` | `MENUTEST PASS`, exit 0, zero stderr: New Game, pause, settings round trip, minimap |
+| Save and continue | `godot --headless --path . -- --continue-test` | `MENUTEST RESTORED true`, chapter, beat and flag count all equal the save slot |
+| Developer jump | `godot --headless --path . -- --dev --menu-flow` | `MENUTEST DEV_BEATS 8`; zero beats without `--dev` |
+| Audio loops | `godot --headless --path . scenes/debug/audio_loop_check.tscn` | `AUDIO LOOP OK` for 13 cues, `loop_mode=1`, real `loop_end` |
+| Chapter 2 | `godot --headless --path . -- --ch2-test` | `CH2TEST PASS`, exit 0, zero errors: beats 2.1-2.10, ten flags, `SKY dusk`, `CH2 EVIDENCE CAPTURED true` |
+| Chapter hand-off | `godot --headless --path . -- --ch1-test` | `CH1TEST PASS`, then the same run reaches `CH2 BEAT 2.7` and reports `CH1TEST LAST_BEAT 2.7` |
+| Staging re-render | 21 `--view=` runs, same ids as `tools/render_staging_views.ps1` | 21/21 PNGs rewritten, every run exit 0, zero stderr |
 
 ---
 
@@ -528,8 +544,38 @@ runs report 37-60 fps because each process pays shader compilation again.
     while a freshly started process pays shader compilation and reports 37-60 fps. The GPU is a
     2014 laptop chip; on desktop hardware the cold numbers should be higher. No frame is below
     36 fps in any view.
+13. **Village church added by team request.** `01_WORLD_MAP_AND_ASSETS_UPDATED.md` has no church,
+    and `03_PHASE3_CHAPTER2_FULL.md` explicitly forbids inventing one. The master prompt overrides
+    both: Chapter 2 needs a quiet place for Indah to sit and pray, so `Building_Church` was added
+    in a free corner of `R7` (footprint x 9.5-18.5, z 22-34, yaw 0, front facing +Z) together with
+    `scenes/world/interiors/church.tscn`, the door pair and both spawns. Zone, door, spawn and
+    interior-prop validation cover it, so `--layout-check` still reports `LAYOUT OK`. The draw-call
+    and frame-rate table in section 12 was measured before the church existed; the church adds one
+    building visible only from `village_overview`, `topdown`, `church` and the green, so the walking
+    route numbers are unaffected and the two map-wide staging views gain roughly one building.
+14. **Two staging views beyond the contract.** The brief fixes nineteen `--view=` names, none of
+    which shows the church. `church` and `church_int` were added so the team addition can be
+    reviewed the same way as the rest of the map; the nineteen contract names are unchanged.
+15. **Legacy island preview kept.** `scenes/legacy/player_wizard.tscn` and
+    `scenes/legacy/island_preview.tscn` are preserved as art reference only. Nothing in the game
+    loads them: the boot scene `scenes/boot/boot_intro.tscn` starts the game and `scenes/main.tscn`
+    is the village behind it, and the island preview still contains the ocean the shipping map dropped.
+    The two scenes were given separate UIDs in Task 2 because the restored wizard still carried the
+    UID of `scenes/player.tscn`.
+16. **Interiors are parked, not detached.** Staging a room parks the village and every inactive room
+    at `y = -600` instead of removing them from the tree. Removing them cleared the origin but orphaned
+    the subtree: the first playthrough leaked 3009 instances and 8639 objects at exit. Parking keeps
+    exactly one subtree at the origin (so no layer-1 collider traps the player) and leaks nothing.
+17. **Doors are live.** Section 6 described door markers as metadata only. `SceneFlow._enter_village_doors()`
+    now wraps all 18 `Door_*` ids (nine pairs, classroom X-4 and church included) with prompts, fades and
+    spawn lookups through `VillageLayout.SPOTS`, so the table in section 6 is both the map and the
+    travel contract.
+18. **The HUD minimap reads the layout.** `scripts/ui/minimap.gd` draws `VillageLayout.ZONES`
+    directly instead of a baked image, so any zone edit moves the corner map with it and the two can
+    never disagree.
 
 ---
 
-Generated by Branch B in session 1. Regenerate the layout facts with `--layout-check`; do not
-hand-edit coordinates here without changing `scripts/village_layout.gd` first.
+Generated by Branch B in session 1, completed and verified in session 2. Regenerate the layout
+facts with `--layout-check`; do not hand-edit coordinates here without changing
+`scripts/village_layout.gd` first.

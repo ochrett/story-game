@@ -1,0 +1,75 @@
+class_name Chapter3Dialogue
+extends RefCounted
+
+## Every Chapter 3 line in one table: speaker, English text, optional face
+## texture. The director reads it so the prose stays in one auditable place.
+
+const LINES := {
+	"ch3_open": ["Narrator", "Three weeks later. The rumour is old news, the classroom is quiet, and the village is still throwing things away.", ""],
+	"arrive_school": ["Indah", "Morning, SMAN 1 Suka Maju. One last errand before the weekend: the bicycle rack, then home.", "face_indah_happy.png"],
+	"bike_quest": ["Narrator", "The bicycle waits at the school rack. Ride it home along Jalan Melati - and this time, do the maths on the way.", ""],
+	"bike_mount": ["Indah", "Four things to set: where I start, how hard I pedal, my top speed, and how long I keep pedalling. Simple enough.", ""],
+	"bike_short": ["Narrator", "Stopped short! She coasts to a halt well before the gate.", ""],
+	"bike_long": ["Narrator", "Overshot! The gate slides past and the bicycle rolls on into the lane.", ""],
+	"bike_ok": ["Indah", "Stopped dead on the line. Constant acceleration really does behave.", "face_indah_happy.png"],
+	"home_enter": ["Narrator", "Indah steps inside and drops her bag onto the sofa.", ""],
+	"pak_darto_sleep": ["Narrator", "Pak Darto is dozing through the afternoon news, one hand still holding the remote.", ""],
+	"smell": ["Indah", "What is that smell? Sharp. Sweet. Like something burning slowly.", "face_indah_worried.png"],
+	"battery_swollen": ["Indah", "The old laptop battery is swelling. The casing is bowing out under my thumb.", "face_indah_worried.png"],
+	"tv_report": ["TV Reporter", "Breaking news: a rapidly spreading forest fire on the regency ridge is suspected to have started from damaged electronic waste - discarded batteries in particular.", ""],
+	"tv_report_2": ["TV Reporter", "Researchers are distributing newspapers and mini science guidebooks to every household. Identify the hazardous compounds and submit your findings at the Post Office.", ""],
+	"indah_shock": ["Indah", "A fire on the ridge, started by batteries. The one in my hand is going straight into something safe.", ""],
+	"safe_box": ["Narrator", "Indah sets the swollen cell inside a vented metal box and moves it to the porch, away from anything flammable.", ""],
+	"porch_quest": ["Indah", "The newspaper and the guidebook should be at the front door. Let me grab them before anything else.", ""],
+	"newspaper_grabbed": ["Indah", "The newspaper is here. The chemists are asking for compound findings by post.", ""],
+	"booklet_grabbed": ["Indah", "And the mini guidebook: eight elements, everyday compounds, and the Lewis notes.", ""],
+	"wander_block": ["Indah", "I need to grab the newspaper first!", "face_indah_worried.png"],
+	"timer_expired": ["News Alert", "The ridge fire has spread overnight. Emergency crews are asking residents to stay home and finish the household report.", ""],
+	"desk_analyze": ["Narrator", "Indah lays the newspaper on the left of the desk and the guidebook on the right.", ""],
+	"chem_report_done": ["Indah", "Three hazardous compounds confirmed. The report is ready to take to the Post Office.", "face_indah_happy.png"],
+	"ride_home_pack": ["Indah", "Back home first. The old laptop and the swollen cell have to leave the house with me.", ""],
+	"ride_post_office": ["Indah", "Post Office first. The report has to reach Pak Sigit today.", ""],
+	"pak_sigit_hello": ["Pak Sigit", "Indah! The student who reads everything. What did the guidebook give you?", "face_adult_kind.png"],
+	"headline": ["Narrator", "Pak Sigit hands her a fresh newspaper. The headline reads: E-WASTE FIRE SPREADS THROUGH REGENCY FOREST.", ""],
+	"ticket_ad": ["Indah", "There is a ticket inside the fold. The new recycling centre gives away a refurbished laptop to visitors who solve this.", ""],
+	"ticket_calc": ["Indah", "Two rectangles, one ticket, four digits. The lengths are the digits.", ""],
+	"quad_wrong": ["Indah", "Hmm... I should double-check that.", ""],
+	"quad_correct": ["Indah", "Four digits, and the ticket prints: TICKET UNLOCKED.", "face_indah_happy.png"],
+	"pack_laptop": ["Narrator", "Back home, Indah packs the swollen cell in the metal box and the old laptop in her bag.", ""],
+	"ride_recycling": ["Indah", "Then down Jalan Daur Ulang to the recycling yard. Pak Joko is expecting these.", ""],
+	"pak_joko_hello": ["Pak Joko", "So you are the student with the ticket. Gloves on before you touch anything in here.", "face_adult_kind.png"],
+	"hazard_gear": ["Narrator", "Gloves on, safety badge clipped. Pak Joko points at the sorting diagram on the north wall.", ""],
+	"conveyor_intro": ["Pak Joko", "Twenty things on that belt. Hazard bin on the left, safe bin on the right. Three mistakes and we start over.", ""],
+	"conveyor_done": ["Pak Joko", "Clean run. Nothing hazardous had to be dug out of the safe bin today.", "face_adult_kind.png"],
+	"fungus_intro": ["Pak Joko", "The boards by the pallet are damp, so the mould has moved in. Look before you clean.", ""],
+	"rhizopus_note": ["Narrator", "Under the lens: fuzzy grey-white hyphae with dark pinhead spores. Rhizopus, thriving on damp board and eating into the copper.", ""],
+	"aspergillus_note": ["Narrator", "The second slide is yellow-green: Aspergillus niger, the fungus that makes acid strong enough to lift metal out of crushed boards.", ""],
+	"bioleach_note": ["Indah", "Organic acid, then time. Hours of it - the clock hands make that very clear.", ""],
+	"rebuild_done": ["Indah", "Case bottom, board, ports, lid. It is a computer again.", "face_indah_happy.png"],
+	"pak_joko_reward": ["Pak Joko", "Your ticket paid for a machine, and you did the work for it. Take the refurbished one. The password is on the sticky note.", "face_adult_kind.png"],
+	"ride_home_dusk": ["Narrator", "The shed lights click off behind her and the sky turns to dusk over Jalan Daur Ulang.", ""],
+	"refurb_home": ["Indah", "Home. Let us see what you are made of.", ""],
+	"bsod": ["Narrator", "POST passes. UEFI passes. Then the screen drops into a cream-bordered stop code and offers manual recovery.", ""],
+	"recovery_intro": ["Indah", "Manual recovery. Sixteen conversions before it will even talk to me.", ""],
+	"notebook_log": ["Narrator", "Indah writes each attempt into the open notebook: input, process, expected output, actual output.", ""],
+	"recovery_done": ["System", "MAIN AUTO RECOVERY RECEIVED", ""],
+	"password_note": ["Indah", "The sticky note says RUANG10, in Pak Joko's handwriting, with a little drawing of a recycling bin.", ""],
+	"desktop": ["Narrator", "The desktop loads. Wallpaper, taskbar, and a fan that stays quiet.", "face_indah_happy.png"],
+	"sleep": ["Narrator", "She tidies the desk, folds her uniform for the morning, and sleeps without setting an alarm.", ""],
+	"monday": ["Narrator", "Monday morning. The ridge fire is out, the sky is clean, and Indah carries the refurbished laptop into SMAN 1 Suka Maju.", ""],
+	"help_dimas": ["Narrator", "Before the bell, Dimas brings a tablet that will not charge. Indah checks the port, swaps the swollen cell for a safe one, and the screen wakes up.", ""],
+	"workshop": ["Indah", "No showing off. Workshop first: what is safe to salvage, what has to be handed in, and why.", ""],
+	"ayu_join": ["Ayu", "You are teaching the scrap pile now? Fine, but I am testing the battery rule on you.", "face_happy.png"],
+	"dimas_join": ["Dimas", "So this one is dead because of the capacitors, not the board?", ""],
+	"rizki_join": ["Rizki", "And the battery goes in the hazard box, never the bin. I can do that.", ""],
+	"sinta_join": ["Sinta", "I will write the checklist. Somebody has to make it survive a week with us.", ""],
+	"final_line": ["Narrator", "Indah looks up at the school she almost gave up on, and the village beyond it.", ""],
+	"moral": ["Narrator", "Limitations are not the end of our journey, but the beginning of learning, empathy, and innovation. By using knowledge wisely, respecting one another in digital spaces, and caring responsibly for technology and electronic waste, every person can bring real change to others and our environment.", ""],
+	"ending_title": ["Narrator", "RUANG 10", ""],
+}
+
+static func line(key: String) -> Array:
+	if LINES.has(key):
+		return LINES[key]
+	return ["Narrator", "", ""]
+

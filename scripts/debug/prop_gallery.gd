@@ -76,6 +76,12 @@ const PROP_CONTRACT := {
 	"prop_dust_motes": ["Motes"],
 	"prop_rice_tuft": [],
 	"prop_tarp": [],
+	"prop_papaya_tree": ["Trunk", "Leaf", "Fruit"],
+	"prop_plastic_chair": ["Seat", "Back", "LegFront", "LegBack", "Arm"],
+	"prop_bicycle_rack": ["Rail", "HopperFront", "HopperLoop", "Foot"],
+	"prop_bench": ["SeatSlat", "BackSlat", "Leg", "BackPost"],
+	"prop_potted_plant": ["Pot", "PotRim", "Soil", "Leaf"],
+	"prop_sign": ["Post", "Board", "SignPlate", "BoardTrim"],
 }
 
 const CHAR_CHILDREN := ["Head", "ArmL", "ArmR", "LegL", "LegR", "Body", "Face", "BlobShadow"]
@@ -285,6 +291,9 @@ func _check(entries: Array, only: String) -> void:
 			continue
 		var ps := load(path) as PackedScene
 		var inst: Node = ps.instantiate()
+		# Procedural props assemble their children in _ready(), so the check runs
+		# against a live instance instead of a detached one.
+		add_child(inst)
 		var required: Array = []
 		if e["kind"] == "char":
 			required = CHAR_CHILDREN
