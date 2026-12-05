@@ -1,11 +1,11 @@
 class_name Ch3InformaticsRecovery
 extends MinigameBase
 
-## Informatics recovery: sixteen number-system challenges with the retry and
-## step-back rule, IPO ordering with notebook logging, then the reboot and the
-## sticky-note password.
+## Informatics recovery: six short number-system challenges with the retry
+## rule, IPO ordering with notebook logging, then the reboot and the
+## sticky-note password. Kept short so the story does not stall on a quiz.
 
-const PROMPTS := 16
+const PROMPTS := 6
 
 var _index := 0
 var _streak := 0
@@ -33,7 +33,7 @@ func attach_notebook(node: Node3D) -> void:
 	_notebook = node
 
 func _build() -> void:
-	header("Manual recovery", "POST and UEFI passed, then the system stopped. Clear sixteen conversions, order the pipeline, and reboot.")
+	header("Manual recovery", "POST and UEFI passed, then the system stopped. Clear six quick conversions, order the pipeline, and reboot.")
 	_build_challenges()
 	_progress = CreamUI.label("", 20, CreamUI.TEXT)
 	content.add_child(_progress)
@@ -77,10 +77,8 @@ func _build() -> void:
 
 func _build_challenges() -> void:
 	var specs := [
-		[146, 2, 10], [157, 10, 2], [47, 16, 2], [60, 16, 10],
-		[255, 10, 16], [11, -1, -1], [13, -2, -1], [255, 2, 10],
-		[167, 10, 16], [92, 10, 2], [41, 16, 2], [109, 2, 16],
-		[9, -1, -1], [39, -2, -1], [64, 10, 16], [255, 16, 10],
+		[146, 10, 2], [47, 16, 2], [167, 10, 16],
+		[11, -1, -1], [13, -2, -1], [255, 16, 10],
 	]
 	for spec in specs:
 		var value := int(spec[0])
@@ -185,10 +183,10 @@ func _stage1_done() -> void:
 	if _stage != 0:
 		return
 	_stage = 1
-	print("CH3 INFO 16/16")
+	print("CH3 INFO 6/6")
 	_print_line("MAIN AUTO RECOVERY RECEIVED")
 	_prompt.text = "MAIN AUTO RECOVERY RECEIVED".to_upper()
-	_progress.text = "Challenge 16 / 16 complete"
+	_progress.text = "Challenge 6 / 6 complete"
 	for button in _options:
 		(button as Button).disabled = true
 	_feedback.text = "Order the pipeline to finish the recovery."

@@ -104,7 +104,7 @@ func _check_informatics() -> void:
 	_check("INFO 157 to base 10", ok2, String(rec._to_base(157, 10)))
 	var ok3 := String(rec._to_base(47, 16)) == "2F"
 	_check("INFO 47 to base 16", ok3, String(rec._to_base(47, 16)))
-	_check("INFO 16 challenges", int(Ch3InformaticsRecovery.PROMPTS) == 16, "%d" % int(Ch3InformaticsRecovery.PROMPTS))
+	_check("INFO 6 challenges", int(Ch3InformaticsRecovery.PROMPTS) == 6, "%d" % int(Ch3InformaticsRecovery.PROMPTS))
 	rec.free()
 
 func _check_save() -> void:
@@ -128,7 +128,7 @@ func _check_unlock() -> void:
 	var first := SaveManager.has_completed_game()
 	SaveManager.delete_save()
 	var survived := SaveManager.has_completed_game()
-	_check("UNLOCK chapter select", first and survived, "after delete_save=%s" % str(survived))
+	_check("UNLOCK completion seal", first and survived, "after delete_save=%s" % str(survived))
 	_check("UNLOCK no stale save", not SaveManager.has_save(), "save_summary empty")
 
 func _check_dialogue() -> void:

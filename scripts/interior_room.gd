@@ -247,9 +247,9 @@ func _place_characters() -> void:
 			continue
 		var nm := String(spot["name"])
 		if nm == "Spot_NPC_BuRatna_Class":
-			K.place_character(self, "bu_ratna", spot["pos"], Vector3(0, 0, 0), "NPC_BuRatnaClass")
+			K.place_character(self, "bu_ratna", spot["pos"], Vector3(0, 0, 0), "NPC_BuRatnaClass", true)
 		elif nm == "Spot_NPC_Sinta_Class":
-			K.place_character(self, "sinta", spot["pos"], Vector3(0, 200, 0), "NPC_SintaClass")
+			K.place_character(self, "sinta", spot["pos"], Vector3(0, 200, 0), "NPC_SintaClass", true)
 
 # ---------------------------------------------------------------------------
 # Small common builders
@@ -448,7 +448,7 @@ func _build_home() -> void:
 		_place_at("prop_tv.tscn", "Spot_TV", 0.0, "Prop_TV")
 	if _anchor_exists("Spot_Newspaper"):
 		_place_at("prop_newspaper.tscn", "Spot_Newspaper", 12.0, "Prop_Newspaper")
-	if _anchor_exists("Spot_BoxUnmarked"):
+	if _anchor_exists("Spot_BoxUnmarked") and not bool(GameState.flag("ch1_box_opened", false)):
 		_place_at("prop_box_unmarked.tscn", "Spot_BoxUnmarked", 8.0, "Prop_BoxUnmarked")
 	if _anchor_exists("Spot_Notebook"):
 		_place_at("prop_notebook.tscn", "Spot_Notebook", -6.0, "Prop_Notebook")
@@ -662,18 +662,28 @@ func _stool(pos: Vector3) -> void:
 
 func _build_warehouse() -> void:
 	var wood := Color("#9B7955")
-	# heavy timber shelving along the north wall
-	for i in range(3):
-		var sx := -3.4 + float(i) * 3.35
+	# heavy timber shelving on both sides of the north exit, leaving the door clear
+	for sx: float in [-3.35, 3.35]:
 		K.add_box(self, "WarehouseShelfBack", Vector3(3.0, 2.55, 0.10), Vector3(sx, 1.275, -3.30), K.interior_mat("bark.png", wood.darkened(0.18), Vector2(2, 3)), Vector3.ZERO, 2.0)
 		for level in range(4):
 			K.add_box(self, "WarehouseShelfPlank", Vector3(3.0, 0.08, 0.90), Vector3(sx, 0.35 + float(level) * 0.72, -2.88), K.interior_mat("bark.png", wood, Vector2(2, 1)), Vector3.ZERO, 1.0)
 		for side in [-1.0, 1.0]:
 			K.add_box(self, "WarehouseShelfUpright", Vector3(0.09, 2.55, 0.90), Vector3(sx + side * 1.50, 1.275, -2.88), K.interior_mat("bark.png", wood.darkened(0.22), Vector2(1, 3)), Vector3.ZERO, 0.0)
+	var exit_sign := K.sign_label(self, "EXIT", Vector3(0.0, 2.58, -3.37), 0.0, Vector2(1.85, 0.46), Color("#8CF0A8"), "WarehouseExitSign")
+	var exit_label := exit_sign.get_node_or_null("Label") as Label3D
+	if exit_label:
+		exit_label.font_size = 72
+	var exit_light := OmniLight3D.new()
+	exit_light.name = "WarehouseExitLight"
+	exit_light.position = Vector3(0.0, 2.3, -2.65)
+	exit_light.light_color = Color("#B8FFC8")
+	exit_light.light_energy = 0.75
+	exit_light.omni_range = 2.6
+	self.add_child(exit_light)
 	# crates and rolled banners, requested from Branch A where they exist
 	K.place_prop(self, "prop_crate.tscn", Vector3(-4.2, 0.0, -2.55), Vector3(0, 8, 0), "Prop_Crate_A")
 	K.place_prop(self, "prop_crate.tscn", Vector3(-2.6, 0.0, -2.55), Vector3(0, -12, 0), "Prop_Crate_B")
-	K.place_prop(self, "prop_crate.tscn", Vector3(1.1, 0.0, -2.40), Vector3(0, 20, 0), "Prop_Crate_C")
+	K.place_prop(self, "prop_crate.tscn", Vector3(2.25, 0.0, -2.40), Vector3(0, 20, 0), "Prop_Crate_C")
 	K.place_prop(self, "prop_old_chair.tscn", Vector3(2.0, 0.0, 1.00), Vector3(0, 40, 0), "Prop_OldChair_A")
 	K.place_prop(self, "prop_old_chair.tscn", Vector3(2.6, 0.0, 0.55), Vector3(0, -55, 0), "Prop_OldChair_B")
 	for i in range(3):

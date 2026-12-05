@@ -664,9 +664,9 @@ func _build_post_office_yard() -> void:
 	var yard := Node3D.new()
 	yard.name = "PostOfficeYard"
 	_world.add_child(yard)
-	# service counter glimpsed through the front window
-	K.add_box(yard, "Counter", Vector3(2.6, 0.10, 0.62), Vector3(80.0, 1.02, -3.42), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
-	K.add_box(yard, "CounterFront", Vector3(2.6, 0.92, 0.12), Vector3(80.0, 0.52, -3.72), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	# outdoor service counter on the porch
+	K.add_box(yard, "Counter", Vector3(2.6, 0.10, 0.62), Vector3(81.4, 1.02, -2.42), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "CounterFront", Vector3(2.6, 0.92, 0.12), Vector3(81.4, 0.52, -2.08), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
 	# red post box, a built fixture at the exact PostBox anchor
 	var post := Node3D.new()
 	post.name = "PostBox"
@@ -894,7 +894,6 @@ const NPC_CHARS := {
 	"Spot_NPC_Rizki_Yard": "rizki",
 	"Spot_NPC_NeighbourA_Lane": "neighbour_a",
 	"Spot_NPC_NeighbourB_Lane": "neighbour_b",
-	"Spot_NPC_PakSigit_Counter": "pak_sigit",
 	"Spot_NPC_PakJoko_Shed": "pak_joko",
 }
 
@@ -903,7 +902,9 @@ func _build_npcs() -> void:
 		var spot_name := String(spot["name"])
 		if not NPC_CHARS.has(spot_name):
 			continue
-		K.place_character(_world, String(NPC_CHARS[spot_name]), spot["pos"], spot.get("yaw", Vector3.ZERO), "NPC_" + String(NPC_CHARS[spot_name]).to_pascal_case())
+		var yaw_value: Variant = spot.get("yaw", 0.0)
+		var rot: Vector3 = yaw_value if yaw_value is Vector3 else Vector3(0.0, float(yaw_value), 0.0)
+		K.place_character(_world, String(NPC_CHARS[spot_name]), spot["pos"], rot, "NPC_" + String(NPC_CHARS[spot_name]).to_pascal_case(), true)
 
 func _read_view() -> String:
 	for arg in OS.get_cmdline_user_args():

@@ -43,6 +43,16 @@ wardrobe. The long corridor shot sits on the centre line and waits for the pan t
 before the scene continues. The chapter title card also fully hides after its fade; its
 still-visible empty card had been swallowing the first click on the church quiz options.
 
+A Chapter 3 playtest pass then removed the remaining dead ends. The bicycle model is staged at
+the school rack before the quest, the ride scenes are one-button timing demos that cannot
+fail the story, Pak Darto has something to say, and the opened home box no longer respawns.
+Pak Sigit now stands at an outdoor Post Office counter under a readable sign, villagers glance
+around instead of staring in unison, and every ride places Indah at the route end whether she
+stops cleanly or not. The conveyor sits on the shed floor, the Manual Recovery quiz is six
+challenges, Monday immediately points at the school, and the warehouse exit has a lit green
+`EXIT` sign over a clear centre aisle. Chapter Select is on the main menu from the first
+launch, so a presentation can jump to any beat without replaying the earlier chapters.
+
 Phase 3 added Chapter 2, "Words That Spread", in ten playable beats: the mocking
 comment in Classroom X-4, a corridor of whispers that follow Indah as she walks, a
 Class X-4 group chat that pushes the peer count from 12 to 28 while she reads it, a
@@ -53,15 +63,16 @@ harassment message that she captures as screenshot evidence, the counselling roo
 staff-room mediation that ends with Dimas and Rizki wearing the sorry face.
 
 Phase 4 added Chapter 3, "What We Throw Away", in nine beats that carry the story to
-Monday morning: four parameterised GLBB cycling runs with live s-t, v-t and a-t graphs and a
-braking window inside the last 50 m, the swollen battery and the television forest-fire alert,
+Monday morning: five bicycle rides with a one-button timing demo (cruise, brake, see the
+stopping distance), the swollen battery and the television forest-fire alert,
 a ten-minute porch timer, a three-camera chemistry desk game (periodic table, valence
 electrons, ionic and covalent bonds, Lewis structures), the Post Office quadratic ticket
 (code 5243) on the 10 m2 sorting tub, a twenty-item GLB/GLBB conveyor sort into the hazard
 and safe bins, Aspergillus niger bioleaching on the wall clock plus a workbench rebuild, the
-sixteen-challenge informatics recovery with the IPO log written on the notebook, the Monday
-workshop, the school zoom-out, the moral quote and the credits card. Finishing the game
-unlocks free chapter replay in Chapter Select, and the unlock survives New Game.
+six-challenge informatics recovery with the IPO log written on the notebook, the Monday
+workshop, the school zoom-out, the moral quote and the credits card. Chapter Select is
+available from the first launch and survives New Game; finishing the game still records the
+completion seal.
 
 The world is a single seamless village with ten exterior buildings, nine cutaway
 interiors, 21 staging views and a layout validator that refuses to load a broken map.
@@ -138,7 +149,7 @@ $G = 'C:\Users\Matthew\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stab
 & $G --headless --path . scenes/debug/audio_loop_check.tscn   # AUDIO LOOP OK
 & $G --headless --path . -- --ch1-test                        # CH1TEST PASS, then CH2
 & $G --headless --path . -- --ch2-test                        # CH2TEST PASS
-& $G --headless --path . -- --ch3-test                        # CH3TEST PASS, credits, unlock
+& $G --headless --path . -- --ch3-test                        # CH3TEST PASS, credits, seal
 & $G --headless --path . -- --qa-check                        # QA PASS, 30 checks
 & $G --headless --path . -- --full-chain                      # FULLTEST PASS, 1 -> 2 -> 3 -> credits
 & $G --headless --path . -- --menu-flow                       # MENUTEST PASS
@@ -154,8 +165,8 @@ into Chapter 2, which proves the chapter hand-off. `--ch2-test` starts Chapter 2
 verifies its ten story flags. `--menu-flow` covers the menu, the pause card and the settings
 card, and `--continue-test` proves Continue restores the chapter, beat and flag count that
 the save slot holds. `--ch3-test` plays Chapter 3 to the credits and checks twelve story flags,
-the completion unlock and the returned-to-menu signal; `--qa-check` runs the teaching solvers,
-the save/load round-trip, the chapter-select unlock, the credits card and all three chapter
+the completion seal and the returned-to-menu signal; `--qa-check` runs the teaching solvers,
+the save/load round-trip, the completion seal, the credits card and all three chapter
 director scripts without opening a window. `--full-chain` is the end-to-end run: New Game,
 then Chapter 1, 2 and 3 back to back with the automatic hand-off left on, the credits card,
 and the return to the main menu. The `--qa-shot` probes render one mini-game or the credits card at
@@ -198,3 +209,4 @@ the street. A failing map refuses to boot instead of shipping a broken one.
 - [`[ReadTheseFirst]/PLAN.md`]([ReadTheseFirst]/PLAN.md) — the phase plan and live checklist.
 - [REPORT_TASK_5.md]([ReadTheseFirst]/REPORT_TASK_5.md) — Chapter 1 playtest fix evidence.
 - [REPORT_TASK_6.md]([ReadTheseFirst]/REPORT_TASK_6.md) — Chapter 2 playtest fix evidence.
+- [REPORT_TASK_7.md]([ReadTheseFirst]/REPORT_TASK_7.md) — Chapter 3 playtest fix evidence.

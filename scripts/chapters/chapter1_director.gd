@@ -119,6 +119,9 @@ func _beat_1_5() -> void:
 	AudioManager.play_sfx("sfx_page.wav", -6.0)
 	await _say("gift_reveal")
 	CutsceneDirector.end()
+	GameState.set_flag("ch1_box_opened", true)
+	if box and is_instance_valid(box):
+		box.queue_free()
 	_quest("Take the used laptop to your study desk and check its condition.", "Open the laptop", _spot("Spot_Laptop"), "Laptop")
 
 func _beat_1_6() -> void:

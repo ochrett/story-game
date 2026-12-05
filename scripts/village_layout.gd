@@ -164,18 +164,18 @@ const DOORS := [
 
 ## All interaction anchors. "room" means the position is local to that interior root.
 const SPOTS := [
-	{"room": "", "name": "Spot_NPC_BuRatna_Yard", "pos": Vector3(34.0, 0.0, -6.0)},
-	{"room": "", "name": "Spot_NPC_PakUmar_Gate", "pos": Vector3(22.0, 0.0, 2.4)},
-	{"room": "", "name": "Spot_NPC_StudentA_Yard", "pos": Vector3(38.0, 0.0, -8.0)},
-	{"room": "", "name": "Spot_NPC_StudentB_Yard", "pos": Vector3(40.0, 0.0, -10.0)},
-	{"room": "", "name": "Spot_NPC_StudentC_Corridor", "pos": Vector3(16.0, 0.0, -16.3)},
-	{"room": "", "name": "Spot_NPC_Dimas_Corridor", "pos": Vector3(12.0, 0.0, -16.3)},
-	{"room": "", "name": "Spot_NPC_Ayu_Corridor", "pos": Vector3(20.0, 0.0, -16.3)},
-	{"room": "", "name": "Spot_NPC_Rizki_Yard", "pos": Vector3(42.0, 0.0, -6.0)},
-	{"room": "", "name": "Spot_NPC_NeighbourA_Lane", "pos": Vector3(-52.0, 0.0, -6.0)},
-	{"room": "", "name": "Spot_NPC_NeighbourB_Lane", "pos": Vector3(-58.0, 0.0, -12.0)},
-	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(80.0, 0.0, -4.6)},
-	{"room": "", "name": "Spot_NPC_PakJoko_Shed", "pos": Vector3(79.0, 0.0, 23.4)},
+	{"room": "", "name": "Spot_NPC_BuRatna_Yard", "pos": Vector3(34.0, 0.0, -6.0), "yaw": 180.0},
+	{"room": "", "name": "Spot_NPC_PakUmar_Gate", "pos": Vector3(22.0, 0.0, 2.4), "yaw": -90.0},
+	{"room": "", "name": "Spot_NPC_StudentA_Yard", "pos": Vector3(38.0, 0.0, -8.0), "yaw": -135.0},
+	{"room": "", "name": "Spot_NPC_StudentB_Yard", "pos": Vector3(40.0, 0.0, -10.0), "yaw": 135.0},
+	{"room": "", "name": "Spot_NPC_StudentC_Corridor", "pos": Vector3(16.0, 0.0, -16.3), "yaw": 90.0},
+	{"room": "", "name": "Spot_NPC_Dimas_Corridor", "pos": Vector3(12.0, 0.0, -16.3), "yaw": -90.0},
+	{"room": "", "name": "Spot_NPC_Ayu_Corridor", "pos": Vector3(20.0, 0.0, -16.3), "yaw": 90.0},
+	{"room": "", "name": "Spot_NPC_Rizki_Yard", "pos": Vector3(42.0, 0.0, -6.0), "yaw": 90.0},
+	{"room": "", "name": "Spot_NPC_NeighbourA_Lane", "pos": Vector3(-52.0, 0.0, -6.0), "yaw": -90.0},
+	{"room": "", "name": "Spot_NPC_NeighbourB_Lane", "pos": Vector3(-58.0, 0.0, -12.0), "yaw": -45.0},
+	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(81.4, 0.0, -2.72), "yaw": 180.0},
+	{"room": "", "name": "Spot_NPC_PakJoko_Shed", "pos": Vector3(79.0, 0.0, 23.4), "yaw": 180.0},
 
 	{"room": "", "name": "Spawn_IndahHome_2", "pos": Vector3(-79.0, 0.0, -7.4)},
 	{"room": "", "name": "Spawn_ClassroomX4_2", "pos": Vector3(11.5, 0.0, -17.0)},
@@ -238,7 +238,7 @@ const SPOTS := [
 	{"room": "church", "name": "Spot_ChurchAltar", "pos": Vector3(0.0, 0.0, -4.4)},
 
 	{"room": "ewaste_shed", "name": "Spawn_EWasteShed_1", "pos": Vector3(0.0, 0.0, -3.6)},
-	{"room": "ewaste_shed", "name": "Spot_Conveyor", "pos": Vector3(0.0, 0.9, 1.2)},
+	{"room": "ewaste_shed", "name": "Spot_Conveyor", "pos": Vector3(0.0, 0.0, 1.2)},
 	{"room": "ewaste_shed", "name": "Spot_SortingBins", "pos": Vector3(4.2, 0.0, 2.2)},
 	{"room": "ewaste_shed", "name": "Spot_Workbench", "pos": Vector3(-4.2, 0.0, 1.2)},
 	{"room": "ewaste_shed", "name": "Spot_Microscope", "pos": Vector3(3.4, 0.8, 0.0)},
@@ -247,7 +247,7 @@ const SPOTS := [
 	{"room": "", "name": "Spot_ScrapPile", "pos": Vector3(56.0, 0.0, -32.0)},
 	{"room": "", "name": "Spot_FungusBoards", "pos": Vector3(52.0, 0.0, -34.0)},
 	{"room": "", "name": "Spot_Scarecrow", "pos": Vector3(-12.0, 0.45, -10.0)},
-	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(80.0, 0.0, -3.0)},
+	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(81.4, 0.0, -1.35)},
 	{"room": "", "name": "Spot_PostBox", "pos": Vector3(87.0, 0.0, -2.0)},
 	{"room": "", "name": "Spot_SortingTub", "pos": Vector3(86.0, 0.0, 0.0)},
 ]
@@ -266,6 +266,7 @@ const ROUTE_POINTS := [
 const CAMS := {
 	"CamShot_HomeRemote": {"room": "", "pos": Vector3(-79.0, 4.2, 26.0), "look": Vector3(-79.0, 1.6, -8.0), "fov": 40.0},
 	"CamShot_SchoolExterior": {"room": "", "pos": Vector3(30.0, 4.6, 34.0), "look": Vector3(30.0, 2.2, -4.0), "fov": 40.0},
+	"CamShot_PostCounter": {"room": "", "pos": Vector3(84.6, 2.1, 2.8), "look": Vector3(80.8, 1.25, -3.0), "fov": 42.0},
 	"CamShot_ShedInterior": {"room": "", "pos": Vector3(79.0, 2.6, 12.0), "look": Vector3(79.0, 1.2, -2.0), "fov": 40.0},
 	"CamShot_ClassroomBack": {"room": "classroom_x4", "pos": Vector3(0.0, 2.4, 7.4), "look": Vector3(3.9, 1.0, 2.9), "fov": 40.0},
 	"CamShot_HomeInterior": {"room": "indah_home", "pos": Vector3(0.0, 2.35, 6.8), "look": Vector3(0.0, 0.9, -0.8), "fov": 42.0},

@@ -59,6 +59,7 @@ func _beat_3_1() -> void:
 	AudioManager.play_music("music_village.wav", 1.0)
 	AudioManager.play_ambience("amb_village_day.wav")
 	SceneFlow.set_sky("day", 1.2)
+	_stage_bike(SCHOOL_RACK + Vector3(0.0, 0.0, 1.35), 90.0)
 	_quest("Go to the school bicycle rack and ride your bicycle home.", "Take the bicycle from the rack", SCHOOL_RACK, "Bicycle rack")
 	await _reach(SCHOOL_RACK, 2.6)
 	await _interact("Take the bicycle", SCHOOL_RACK + Vector3(0.0, 0.9, 0.0), "")
@@ -78,10 +79,15 @@ func _beat_3_2() -> void:
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	AudioManager.play_music("music_worry.wav", 1.0)
 	AudioManager.play_ambience("amb_village_day.wav")
+	var old_box := _prop_node("Prop_BoxUnmarked")
+	if old_box:
+		GameState.set_flag("ch1_box_opened", true)
+		old_box.queue_free()
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeInterior"]
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
-	_visible("pak_darto", "Pak Darto", Vector3(0.6, 0.0, -3.3), 200.0, "face_adult_kind.png", [])
+	var darto_lines := [Chapter3Dialogue.line("pak_darto_sleep"), Chapter3Dialogue.line("pak_darto_wake")]
+	_visible("pak_darto", "Pak Darto", Vector3(0.6, 0.0, -3.3), 200.0, "face_adult_kind.png", darto_lines)
 	var bag := _prop_node("Prop_Bag")
 	if bag:
 		bag.global_position = _spot("Spot_Bag")
@@ -142,6 +148,7 @@ func _beat_3_3() -> void:
 func _beat_3_4() -> void:
 	_quest("Ride east along Jalan Melati and submit the report at the Post Office.", "Ride to the Post Office", POST_OFFICE_GATE, "Post Office")
 	await _goto_village("Spawn_IndahHome_2")
+	_stage_bike(HOME_GATE, 90.0)
 	await _ride("Home to Post Office", HOME_GATE, POST_OFFICE_GATE, 0.0)
 	await _say("ride_post_office")
 	await SceneFlow.teleport_village("Spot_PostBox")
@@ -149,13 +156,17 @@ func _beat_3_4() -> void:
 	await _reach(_spot("Spot_PostCounter"), 2.4)
 	await _interact("Submit the report to Pak Sigit", _spot("Spot_PostCounter") + Vector3(0.0, 0.9, 0.3), "")
 	CutsceneDirector.begin()
-	_visible("pak_sigit", "Pak Sigit", _spot("Spot_NPC_PakSigit_Counter"), 0.0, "face_adult_kind.png", [])
-	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeRemote"]
+	_visible("pak_sigit", "Pak Sigit", _spot("Spot_NPC_PakSigit_Counter"), 180.0, "face_adult_kind.png", [Chapter3Dialogue.line("pak_sigit_after")])
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_PostCounter"]
+	if SceneFlow.player:
+		SceneFlow.player.visible = false
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
 	await _say("pak_sigit_hello")
 	await _say("headline")
 	await _say("ticket_ad")
 	CutsceneDirector.end()
+	if SceneFlow.player:
+		SceneFlow.player.visible = true
 	GameState.set_flag("ch3_report_submitted", true)
 	GameState.add_item("newspaper_ad", "Recycling centre newspaper", "icon_newspaper.png")
 	_quest("Solve the quadratic ticket to unlock the free laptop tour.", "Study the ticket code", _spot("Spot_SortingTub"), "Sorting tub")
@@ -167,6 +178,7 @@ func _beat_3_4() -> void:
 	await _say("quad_correct")
 
 func _beat_3_5() -> void:
+	_stage_bike(POST_OFFICE_GATE, 90.0)
 	_quest("Ride home and pack the old laptop and the battery box for the recycling centre.", "Ride home to pack", HOME_GATE, "Home")
 	await SceneFlow.teleport_village("Spot_PostBox")
 	await _ride("Post Office to home", POST_OFFICE_GATE, HOME_GATE, 0.0)
@@ -180,6 +192,7 @@ func _beat_3_5() -> void:
 	await _say("ride_recycling")
 	_quest("Ride down the Jalan Daur Ulang spur to the recycling centre.", "Ride to the recycling yard", RECYCLING_END, "Recycling yard")
 	await _goto_village("Spawn_IndahHome_2")
+	_stage_bike(HOME_GATE, 90.0)
 	await _ride("Home to recycling yard", HOME_GATE, RECYCLING_END, 0.0)
 	await SceneFlow.teleport_village("Spawn_EWasteShed_2")
 	await _say("pak_joko_hello")
@@ -246,6 +259,7 @@ func _beat_3_6() -> void:
 	await _say("ride_home_dusk")
 	_quest("Ride home as the workshop closes for the night.", "Ride home at dusk", HOME_GATE, "Home")
 	await _goto_village("Spawn_EWasteShed_2")
+	_stage_bike(RECYCLING_END, 90.0)
 	await _ride("Recycling yard to home", RECYCLING_END, HOME_GATE, 0.0)
 	await _reach(HOME_DOOR, 3.0)
 
@@ -281,6 +295,7 @@ func _beat_3_7() -> void:
 	SceneFlow.set_sky("day", 2.0)
 	await _wait(0.6)
 	await SceneFlow.show_title_card("Monday Morning", "Back to school", 1.8)
+	_quest("Monday morning. Bring the refurbished laptop back to your classroom.", "Go to school", SCHOOL_GATE, "School")
 
 func _beat_3_8() -> void:
 	AudioManager.play_music("music_school.wav", 1.0)
@@ -359,6 +374,11 @@ func _ride(route_name: String, start: Vector3, end: Vector3, s0_max: float) -> i
 	print("CH3 RIDE %s RESULT %d" % [route_name, result])
 	if bike:
 		bike.global_position = end
+	if player == null or not is_instance_valid(player):
+		player = SceneFlow.player
+	if player:
+		player.global_position = end + Vector3(0.0, 0.07, 0.0)
+		player.velocity = Vector3.ZERO
 	return result
 
 func _say(key: String) -> void:
@@ -393,6 +413,21 @@ func _holder() -> Node3D:
 	if root == null:
 		return null
 	return root.get_node_or_null("World") as Node3D
+
+func _bike_node() -> Node3D:
+	if root == null:
+		return null
+	var world := root.get_node_or_null("World")
+	if world == null:
+		return null
+	return world.find_child("Prop_Bicycle", true, false) as Node3D
+
+func _stage_bike(at: Vector3, yaw: float) -> void:
+	var bike := _bike_node()
+	if bike == null:
+		return
+	bike.global_position = at
+	bike.rotation_degrees = Vector3(0.0, yaw, 0.0)
 
 func _prop_node(prop_name: String) -> Node3D:
 	var holder := _holder()

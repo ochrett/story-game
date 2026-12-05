@@ -8,6 +8,7 @@ extends RefCounted
 ## to one warning instead of an error.
 
 const L = preload("res://scripts/village_layout.gd")
+const NPC_IDLE_LOOK := preload("res://scripts/systems/npc_idle_look.gd")
 const PROP_PATH := "res://scenes/props/"
 const CHAR_PATH := "res://scenes/characters/"
 const TEX_PATH := "res://textures/"
@@ -262,7 +263,7 @@ static func place_prop(parent: Node, prop_name: String, pos: Vector3, rot_deg: V
 	parent.add_child(n)
 	return n
 
-static func place_character(parent: Node, char_name: String, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO, node_name: String = "") -> Node3D:
+static func place_character(parent: Node, char_name: String, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO, node_name: String = "", idle: bool = false) -> Node3D:
 	var scene := character_scene(char_name)
 	if scene == null:
 		return null
@@ -275,6 +276,8 @@ static func place_character(parent: Node, char_name: String, pos: Vector3, rot_d
 	n.rotation_degrees = rot_deg
 	n.set_meta("character_id", char_name)
 	parent.add_child(n)
+	if idle:
+		n.add_child(NPC_IDLE_LOOK.new())
 	return n
 
 static func audio(stream_name: String) -> AudioStream:

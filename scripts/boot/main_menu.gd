@@ -52,11 +52,10 @@ func _build_ui() -> void:
 		continue_button.tooltip_text = save_summary
 	continue_button.pressed.connect(func() -> void: _continue())
 	column.add_child(continue_button)
-	if SaveManager.has_completed_game():
-		var replay := CreamUI.button("Chapter Select", 25, 420)
-		replay.tooltip_text = "Free chapter replay is unlocked."
-		replay.pressed.connect(_open_replay)
-		column.add_child(replay)
+	var replay := CreamUI.button("Chapter Select", 25, 420)
+	replay.tooltip_text = "Jump to any chapter or beat at any time."
+	replay.pressed.connect(_open_replay)
+	column.add_child(replay)
 	var new_game := CreamUI.button("New Game", 25, 420)
 	new_game.pressed.connect(func() -> void: _new_game())
 	column.add_child(new_game)
@@ -86,7 +85,7 @@ func _continue() -> void:
 		_backdrop = null
 	await SceneFlow.continue_game()
 
-## Free chapter replay, unlocked after the ending ----------------------
+## Free chapter replay, available from the first launch ---------------
 
 func _open_replay() -> void:
 	if _replay != null and is_instance_valid(_replay):
@@ -108,7 +107,7 @@ func _open_replay() -> void:
 	var column := CreamUI.vbox(8)
 	card.add_child(column)
 	column.add_child(CreamUI.title("Chapter Select", 34, CreamUI.TEXT))
-	column.add_child(CreamUI.label("Free chapter replay is unlocked. Pick any beat and play from there.", 19, CreamUI.TEXT_SOFT, true))
+	column.add_child(CreamUI.label("Chapter Select is always available. Pick any beat and play from there.", 19, CreamUI.TEXT_SOFT, true))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(560, 420)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

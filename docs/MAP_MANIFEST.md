@@ -88,7 +88,7 @@ only route markers and street furniture sit there.
 | `staff_room` | `scenes/world/interiors/staff_room.tscn` | 13 x 8 x 2.9 | `Spawn_StaffRoom_1` (-5.5, 0, 1.4) | filing cabinets, folder shelves, kettle cabinet, mediation round table with papers and glasses, staff poster, curtains |
 | `bk_room` | `scenes/world/interiors/bk_room.tscn` | 8 x 6 x 2.9 | `Spawn_*_1` (0, 0, 0) | counselling chairs, low shelf with books, tissue box, folder, planted corner, curtains |
 | `science_lab` | `scenes/world/interiors/science_lab.tscn` | 10 x 8 x 3.0 | `Spawn_ScienceLab_1` (-4.2, 0, 2) | lab benches with sinks and gas taps, demo bench, fume hood with duct, eyewash, first-aid box, specimen jars, stools, safety poster |
-| `school_warehouse` | `scenes/world/interiors/school_warehouse.tscn` | 10 x 7 x 4.2 | `Spawn_*_1` (0, 0, 0) | warehouse shelving, rolled banner, dead-PC bench, roof trusses |
+| `school_warehouse` | `scenes/world/interiors/school_warehouse.tscn` | 10 x 7 x 4.2 | `Spawn_*_1` (0, 0, 0) | two side shelving bays, clear centre exit with lit EXIT sign, rolled banner, dead-PC bench, roof trusses |
 | `ewaste_shed` | `scenes/world/interiors/ewaste_shed.tscn` | 12 x 9 x 3.6 | `Spawn_*_1` (0, 0, 0) | sorting conveyor, workbench, microscope table, sorting bins, component crates, damp pallet with rhizopus boards, sorting diagram, gloves and goggles, shed trusses |
 | `church` | `scenes/world/interiors/church.tscn` | 10 x 12 x 4.0 | `Spawn_Church_1` (-4.2, 0, 3.6) | six wooden pews in two banks, navy aisle runner, raised chancel, altar with cloth and two brass candles, wooden cross, lectern with book, four stained-glass panels, six ceiling beams, four wall sconces, west-wall exit door |
 
@@ -168,7 +168,7 @@ The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (
 | `Spot_NPC_Rizki_Yard` | (42, 0, -6) | NPC placement (Branch A character scene) |
 | `Spot_NPC_NeighbourA_Lane` | (-52, 0, -6) | NPC placement (Branch A character scene) |
 | `Spot_NPC_NeighbourB_Lane` | (-58, 0, -12) | NPC placement (Branch A character scene) |
-| `Spot_NPC_PakSigit_Counter` | (80, 0, -4.6) | NPC placement (Branch A character scene) |
+| `Spot_NPC_PakSigit_Counter` | (81.4, 0, -2.72) | Pak Sigit at the outdoor service counter |
 | `Spot_NPC_PakJoko_Shed` | (79, 0, 23.4) | NPC placement (Branch A character scene) |
 | `Spot_Bicycle` | (-84, 0, -6.5) | Indah bicycle |
 | `Spot_Clothesline` | (-86, 0, -9) | laundry line |
@@ -176,7 +176,7 @@ The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (
 | `Spot_ScrapPile` | (56, 0, -32) | scrap heap |
 | `Spot_FungusBoards` | (52, 0, -34) | mouldy boards / rhizopus culture |
 | `Spot_Scarecrow` | (-12, 0.45, -10) | scarecrow |
-| `Spot_PostCounter` | (80, 0, -3) | post-office counter |
+| `Spot_PostCounter` | (81.4, 0, -1.35) | player stand point at the post-office counter |
 | `Spot_PostBox` | (87, 0, -2) | post box |
 | `Spot_SortingTub` | (86, 0, 0) | sorting tub |
 
@@ -264,7 +264,7 @@ The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (
 
 | Name | Local pos | Reserves |
 | --- | --- | --- |
-| `Spot_Conveyor` | (0, 0.9, 1.2) | e-waste sorting conveyor |
+| `Spot_Conveyor` | (0, 0, 1.2) | e-waste sorting conveyor (legs on the floor) |
 | `Spot_SortingBins` | (4.2, 0, 2.2) | sorting bins |
 | `Spot_Workbench` | (-4.2, 0, 1.2) | repair workbench |
 | `Spot_Microscope` | (3.4, 0.8, 0) | microscope table |
