@@ -54,7 +54,7 @@ const BUILDINGS := [
 		"sign": "NEIGHBOUR", "door_name": "",
 	},
 	{
-		"name": "Building_WarungBuTini", "pos": Vector3(-46.0, 0.0, -4.0), "size": Vector2(3.4, 2.6),
+		"name": "Building_WarungBuTini", "pos": Vector3(-46.0, 0.0, 0.9), "size": Vector2(3.4, 2.6),
 		"height": 2.6, "roof_height": 0.7, "roof_type": "lean", "wall_tex": "plaster.png",
 		"wall_tint": Color("#B7D3CE"), "roof_tex": "roof_terracotta.png", "roof_tint": Color("#B97452"),
 		"door": Vector2(2.1, 2.2), "door_x": 0.0, "porch": false, "porch_depth": 0.6,
@@ -125,7 +125,7 @@ const BUILDINGS := [
 
 ## Classroom X-4 desk grid. These are the only angles and distances session 2 is allowed to derive.
 const DESK_COLUMNS := [-3.875, -2.325, -0.775, 0.775, 2.325, 3.875]
-const DESK_ROWS := [-1.75, -0.50, 0.75, 2.00, 3.25]
+const DESK_ROWS := [-1.75, -0.50, 2.00, 3.25]
 const DESK_TOP_Y: float = 0.75
 
 const ROOMS := {
@@ -146,8 +146,7 @@ const DOORS := [
 	{"name": "Door_IndahHome_to_Village", "room": "indah_home", "pos": Vector3(0.0, 0.0, -3.96), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_IndahHome_2"},
 	{"name": "Door_Village_to_ClassroomX4", "room": "", "pos": Vector3(11.5, 0.0, -17.95), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/world/interiors/classroom_x4.tscn", "spawn": "Spawn_ClassroomX4_1"},
 	{"name": "Door_ClassroomX4_to_Village", "room": "classroom_x4", "pos": Vector3(-5.96, 0.0, 1.2), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_ClassroomX4_2"},
-	{"name": "Door_Village_to_Corridor", "room": "", "pos": Vector3(5.98, 0.0, -16.4), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/world/interiors/school_corridor.tscn", "spawn": "Spawn_Corridor_1"},
-	{"name": "Door_Corridor_to_Village", "room": "school_corridor", "pos": Vector3(-19.96, 0.0, 0.0), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_Corridor_2"},
+		{"name": "Door_Corridor_to_Village", "room": "school_corridor", "pos": Vector3(-19.96, 0.0, 0.0), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_Corridor_2"},
 	{"name": "Door_Village_to_StaffRoom", "room": "", "pos": Vector3(12.5, 0.0, -30.95), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/world/interiors/staff_room.tscn", "spawn": "Spawn_StaffRoom_1"},
 	{"name": "Door_StaffRoom_to_Village", "room": "staff_room", "pos": Vector3(-6.46, 0.0, 1.4), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_StaffRoom_2"},
 	{"name": "Door_Village_to_BKRoom", "room": "", "pos": Vector3(24.5, 0.0, -30.95), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/world/interiors/bk_room.tscn", "spawn": "Spawn_BKRoom_1"},
@@ -174,7 +173,7 @@ const SPOTS := [
 	{"room": "", "name": "Spot_NPC_Rizki_Yard", "pos": Vector3(42.0, 0.0, -6.0), "yaw": 90.0},
 	{"room": "", "name": "Spot_NPC_NeighbourA_Lane", "pos": Vector3(-52.0, 0.0, -6.0), "yaw": -90.0},
 	{"room": "", "name": "Spot_NPC_NeighbourB_Lane", "pos": Vector3(-58.0, 0.0, -12.0), "yaw": -45.0},
-	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(82.6, 0.0, -2.75), "yaw": 180.0},
+	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(82.6, 0.0, -2.10), "yaw": 180.0},
 	{"room": "", "name": "Spot_NPC_PakJoko_Shed", "pos": Vector3(79.0, 0.0, 23.4), "yaw": 180.0},
 
 	{"room": "", "name": "Spawn_IndahHome_2", "pos": Vector3(-79.0, 0.0, -7.4)},
@@ -205,9 +204,9 @@ const SPOTS := [
 
 	{"room": "classroom_x4", "name": "Spawn_ClassroomX4_1", "pos": Vector3(-5.0, 0.0, 1.2)},
 	{"room": "classroom_x4", "name": "Spot_SeatIndah", "pos": Vector3(3.875, 0.0, 3.25)},
-	{"room": "classroom_x4", "name": "Spot_Laptop", "pos": Vector3(3.875, 0.75, 3.25)},
-	{"room": "classroom_x4", "name": "Spot_HDD", "pos": Vector3(4.12, 0.75, 3.10)},
-	{"room": "classroom_x4", "name": "Spot_Notebook", "pos": Vector3(3.40, 0.75, 3.25)},
+	{"room": "classroom_x4", "name": "Spot_Laptop", "pos": Vector3(3.95, 0.75, 3.25)},
+	{"room": "classroom_x4", "name": "Spot_HDD", "pos": Vector3(4.10, 0.36, 3.24)},
+	{"room": "classroom_x4", "name": "Spot_Notebook", "pos": Vector3(3.66, 0.75, 3.22)},
 	{"room": "classroom_x4", "name": "Spot_Bag", "pos": Vector3(4.85, 0.0, 3.55)},
 	{"room": "classroom_x4", "name": "Spot_TeacherDesk", "pos": Vector3(0.0, 0.0, -3.00)},
 	{"room": "classroom_x4", "name": "Spot_Blackboard", "pos": Vector3(0.0, 1.02, -3.9)},
@@ -215,7 +214,7 @@ const SPOTS := [
 	{"room": "classroom_x4", "name": "Spot_NoticeBoard", "pos": Vector3(-5.7, 1.5, -1.0)},
 	{"room": "classroom_x4", "name": "Spot_ShoeRack", "pos": Vector3(-5.6, 0.0, 2.6)},
 	{"room": "classroom_x4", "name": "Spot_Router", "pos": Vector3(5.88, 2.30, -2.60)},
-	{"room": "classroom_x4", "name": "Spot_NPC_BuRatna_Class", "pos": Vector3(0.0, 0.0, -2.45)},
+	{"room": "classroom_x4", "name": "Spot_NPC_BuRatna_Class", "pos": Vector3(1.9, 0.0, -3.00)},
 	{"room": "classroom_x4", "name": "Spot_NPC_Sinta_Class", "pos": Vector3(4.7, 0.0, -0.55)},
 
 	{"room": "school_corridor", "name": "Spawn_Corridor_1", "pos": Vector3(-18.8, 0.0, 0.0)},
@@ -241,15 +240,15 @@ const SPOTS := [
 
 	{"room": "ewaste_shed", "name": "Spawn_EWasteShed_1", "pos": Vector3(0.0, 0.0, -3.6)},
 	{"room": "ewaste_shed", "name": "Spot_Conveyor", "pos": Vector3(0.0, 0.0, 1.2)},
-	{"room": "ewaste_shed", "name": "Spot_SortingBins", "pos": Vector3(4.2, 0.0, 2.2)},
+	{"room": "ewaste_shed", "name": "Spot_SortingBins", "pos": Vector3(5.35, 0.0, 0.2)},
 	{"room": "ewaste_shed", "name": "Spot_Workbench", "pos": Vector3(-4.2, 0.0, 1.2)},
 	{"room": "ewaste_shed", "name": "Spot_Microscope", "pos": Vector3(3.4, 0.8, 0.0)},
 	{"room": "ewaste_shed", "name": "Spot_ComponentCrates", "pos": Vector3(-4.4, 0.0, -2.8)},
-	{"room": "ewaste_shed", "name": "Spot_SortingTub", "pos": Vector3(0.0, 0.0, -2.8)},
+	{"room": "ewaste_shed", "name": "Spot_SortingTub", "pos": Vector3(3.3, 0.0, -3.3)},
 	{"room": "", "name": "Spot_ScrapPile", "pos": Vector3(56.0, 0.0, -32.0)},
 	{"room": "", "name": "Spot_FungusBoards", "pos": Vector3(52.0, 0.0, -34.0)},
 	{"room": "", "name": "Spot_Scarecrow", "pos": Vector3(-12.0, 0.45, -10.0)},
-	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(82.6, 0.0, -1.30)},
+	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(82.6, 0.0, -1.05)},
 	{"room": "", "name": "Spot_PostBox", "pos": Vector3(87.0, 0.0, -2.0)},
 	{"room": "", "name": "Spot_SortingTub", "pos": Vector3(86.0, 0.0, 0.0)},
 ]
@@ -273,12 +272,12 @@ const CAMS := {
 	"CamShot_ClassroomBack": {"room": "classroom_x4", "pos": Vector3(0.0, 2.35, 7.1), "look": Vector3(0.0, 1.20, -2.60), "fov": 42.0},
 	"CamShot_HomeInterior": {"room": "indah_home", "pos": Vector3(0.0, 2.30, 6.4), "look": Vector3(0.0, 1.05, -2.10), "fov": 46.0},
 	"CamShot_CorridorLength": {"room": "school_corridor", "pos": Vector3(17.6, 2.05, 0.35), "look": Vector3(8.5, 1.10, 0.0), "fov": 46.0},
-	"CamShot_CorridorTwoShot": {"room": "school_corridor", "pos": Vector3(16.35, 1.55, 2.35), "look": Vector3(16.35, 1.12, -0.15), "fov": 38.0},
+	"CamShot_CorridorTwoShot": {"room": "school_corridor", "pos": Vector3(16.35, 1.72, 3.45), "look": Vector3(16.35, 1.12, -0.30), "fov": 35.0},
 	"CamShot_StaffRoom": {"room": "staff_room", "pos": Vector3(0.0, 2.30, 6.6), "look": Vector3(2.6, 1.05, 0.0), "fov": 46.0},
 	"CamShot_BKRoom": {"room": "bk_room", "pos": Vector3(0.0, 2.25, 5.0), "look": Vector3(0.6, 0.9, -1.0), "fov": 42.0},
 	"CamShot_ScienceLab": {"room": "science_lab", "pos": Vector3(0.0, 2.30, 6.6), "look": Vector3(-1.1, 1.10, -2.0), "fov": 44.0},
 	"CamShot_Warehouse": {"room": "school_warehouse", "pos": Vector3(0.0, 2.7, 5.9), "look": Vector3(0.0, 1.2, -1.2), "fov": 44.0},
-	"CamShot_EWasteShed": {"room": "ewaste_shed", "pos": Vector3(0.0, 2.7, 7.7), "look": Vector3(0.0, 1.1, -1.0), "fov": 44.0},
+	"CamShot_EWasteShed": {"room": "ewaste_shed", "pos": Vector3(0.0, 2.60, 4.05), "look": Vector3(0.0, 0.72, -1.8), "fov": 58.0},
 	"CamShot_Church": {"room": "church", "pos": Vector3(0.0, 2.85, 10.4), "look": Vector3(0.0, 1.35, -3.2), "fov": 44.0},
 	"CamShot_ChurchExterior": {"room": "", "pos": Vector3(14.0, 5.6, 48.0), "look": Vector3(14.0, 2.0, 27.0), "fov": 42.0},
 }
@@ -379,8 +378,8 @@ static func validate_all() -> Array[String]:
 	var required: Array[String] = []
 	for spot in SPOTS:
 		required.append(String(spot.room) + "|" + String(spot.name))
-	for r in range(1, 6):
-		for c in range(1, 7):
+	for r in range(1, DESK_ROWS.size() + 1):
+		for c in range(1, DESK_COLUMNS.size() + 1):
 			required.append("classroom_x4|Anchor_DeskTop_Seat_R%d_C%d" % [r, c])
 
 	var found: Array[String] = []

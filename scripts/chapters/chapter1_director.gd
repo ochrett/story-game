@@ -15,6 +15,7 @@ var beat := "1.1"
 var root: Node3D
 var player: CharacterBody3D
 var _extras: Array = []
+var _hidden_ambient: Array = []
 
 func begin(from_beat: String) -> void:
 	beat = from_beat if from_beat != "" else BEATS[0]
@@ -44,6 +45,11 @@ func _cleanup() -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 	_extras.clear()
+	# Give the ambient villagers back to the village after the chapter.
+	for node in _hidden_ambient:
+		if is_instance_valid(node):
+			node.visible = true
+	_hidden_ambient.clear()
 
 # --- beats ---------------------------------------------------------------
 
@@ -83,7 +89,7 @@ func _beat_1_3() -> void:
 	_quest("Study the wall map at the front of the classroom.", "Geography: Desa and Kota", _spot("Spot_WallMap"), "Wall map")
 	await _interact("Study the wall map", _spot("Spot_WallMap") + Vector3(0.0, -1.2, 0.9), "classroom_x4")
 	await _minigame(Ch1GeographyMap.new())
-	_quest("Take your seat in the back row, window side.", "Sit at desk R5-C6", _spot("Spot_SeatIndah"), "Your seat")
+	_quest("Take your seat in the back row, window side.", "Sit at desk R4-C6", _spot("Spot_SeatIndah"), "Your seat")
 	await _reach(_spot("Spot_SeatIndah"), 1.6)
 	CutsceneDirector.begin()
 	var seat: Dictionary = VillageLayout.CAMS["CamShot_ClassroomBack"]
@@ -189,7 +195,7 @@ func _beat_1_7() -> void:
 func _beat_1_8() -> void:
 	await SceneFlow.show_title_card("Next Day", "", 1.9)
 	await SceneFlow.teleport_room("indah_home", "Spawn_IndahHome_1")
-	await _walk_to_classroom("Return to Classroom X-4 for the exam results.", "Sit at desk R5-C6 again")
+	await _walk_to_classroom("Return to Classroom X-4 for the exam results.", "Sit at desk R4-C6 again")
 	CutsceneDirector.begin()
 	var seat: Dictionary = VillageLayout.CAMS["CamShot_ClassroomBack"]
 	await CutsceneDirector.glide(seat["pos"], seat["look"], 1.4, float(seat["fov"]))
@@ -217,10 +223,18 @@ func _quest(title: String, step: String, at: Vector3, label: String) -> void:
 	QuestManager.set_objective(title, step, at, label)
 
 func _spot(spot_name: String) -> Vector3:
+	# Several anchors share a name across rooms (the study laptop exists at home
+	# and in Class X-4). Prefer the room the player is standing in, otherwise
+	# the classroom laptop quest pointed at the desk under the wall clock.
+	var fallback := Vector3.ZERO
 	for entry in VillageLayout.SPOTS:
-		if String(entry["name"]) == spot_name:
+		if String(entry["name"]) != spot_name:
+			continue
+		if String(entry["room"]) == SceneFlow.current_room:
 			return entry["pos"]
-	return Vector3.ZERO
+		if fallback == Vector3.ZERO:
+			fallback = entry["pos"]
+	return fallback
 
 func _door(door_name: String) -> Vector3:
 	for entry in VillageLayout.DOORS:
@@ -356,6 +370,16 @@ func _npc(display: String, at: Vector3, lines: Array, face: String, yaw: float =
 	var holder := _holder()
 	if holder == null:
 		return null
+	# The village pass already places ambient villagers on the same anchors.
+	# Clear the one standing here before adding the talking version, otherwise
+	# two bodies and two faces clip through each other.
+	# Hide it rather than delete it: the village keeps the same actor for the
+	# rest of the game, and _cleanup turns the ambient villager back on when
+	# chapter 1 ends.
+	for child in holder.get_children():
+		if child is Node3D and child.name.begins_with("NPC_") and (child as Node3D).global_position.distance_to(at) < 0.35 and not _hidden_ambient.has(child):
+			child.visible = false
+			_hidden_ambient.append(child)
 	var actor := NPCActor.new()
 	actor.position = at
 	holder.add_child(actor)

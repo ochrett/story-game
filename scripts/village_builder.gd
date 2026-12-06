@@ -590,24 +590,19 @@ func _build_school_corridor() -> void:
 		var sx := 6.0 + float(i) * 4.0 + 2.0
 		K.add_box(corridor, "CorridorRoof", Vector3(4.08, 0.13, d + 0.8), Vector3(sx, h + 0.115, cz), K.world_material("roof_terracotta.png", Color("#B97452"), Vector2(2, 1)), Vector3.ZERO, 1.0)
 	K.add_box(corridor, "CorridorFascia", Vector3(w, 0.13, 0.10), Vector3(cx, h + 0.03, cz + d * 0.5 + 0.38), K.world_material("plaster.png", Color("#E4D6BA"), Vector2(8, 1)), Vector3.ZERO, 2.0)
-	# west end wall with the contract door
+	# Solid west end wall. It used to hold a lone door frame that teleported the
+	# player into the corridor interior while they were already standing in the
+	# colonnade, which read as a magic door next to Classroom X-4. The corridor
+	# is now a plain covered walkway the player simply walks along.
 	var wall_mat := K.world_material("school_plaster.png", Color("#F4ECDD"), Vector2(2, 3))
-	for side: float in [-1.0, 1.0]:
-		var sz: float = cz + side * (d * 0.5 - 0.41)
-		K.add_box(corridor, "WestWall", Vector3(0.18, h, 0.82), Vector3(cx - w * 0.5 + 0.09, h * 0.5, sz), wall_mat, Vector3.ZERO, 0.0)
-	K.add_box(corridor, "WestLintel", Vector3(0.18, h - 2.2, 1.4), Vector3(cx - w * 0.5 + 0.09, (h + 2.2) * 0.5, cz), wall_mat, Vector3.ZERO, 0.0)
-	K.build_door_frame(corridor, "CorridorWestDoor", Vector3(cx - w * 0.5 + 0.18, 0, cz), 1.4, 2.2, 90.0, "res://scenes/world/interiors/school_corridor.tscn", "Spawn_Corridor_1", "Door_Village_to_Corridor")
-	# Interaction is proximity based, so close the visual doorway gap with a
-	# thin collider. Walking left through the open frame used to drop the
-	# player off the map; talking to the door still enters the corridor.
-	var door_block := K.make_static_body(corridor, "CorridorWestDoorBlocker", 1, 0)
-	K.add_collision_box(door_block, Vector3(0.14, 2.2, 1.4), Vector3(cx - w * 0.5 + 0.18, 1.1, cz))
+	K.add_box(corridor, "WestWall", Vector3(0.18, h, d), Vector3(cx - w * 0.5 + 0.09, h * 0.5, cz), wall_mat, Vector3.ZERO, 0.0)
 	# floor and back-wall collision, split around the classroom doorway
 	var body := K.make_static_body(corridor, "Collider", 1, 0)
 	K.add_collision_box(body, Vector3(w, 0.08, d), Vector3(cx, 0.0, cz))
 	K.add_collision_box(body, Vector3(4.725, h, 0.20), Vector3(8.3625, h * 0.5, cz - d * 0.5))
 	K.add_collision_box(body, Vector3(33.725, h, 0.20), Vector3(29.1375, h * 0.5, cz - d * 0.5))
 	K.add_collision_box(body, Vector3(1.55, h - 2.2, 0.20), Vector3(11.5, (h + 2.2) * 0.5, cz - d * 0.5))
+	K.add_collision_box(body, Vector3(0.18, h, d), Vector3(cx - w * 0.5 + 0.09, h * 0.5, cz))
 	# Doorways in this project are interaction markers, never walk-through
 	# holes, so the reveal into the wing is closed with a thin blocker.
 	var class_block := K.make_static_body(corridor, "ClassroomDoorBlocker", 1, 0)

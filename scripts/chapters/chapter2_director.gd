@@ -95,7 +95,7 @@ func _beat_2_2() -> void:
 	var indah := CutsceneDirector.player_node()
 	if indah:
 		indah.global_position = Vector3(15.9, 0.07, 0.0)
-		indah.rotation.y = deg_to_rad(-90.0)
+		indah.rotation.y = deg_to_rad(90.0)
 	_visible("ayu", "Ayu", CORRIDOR_EAST + Vector3(0.85, 0.0, 0.0), -90.0, "face_happy.png", [])
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_CorridorTwoShot"]
 	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.2, float(shot["fov"]))
@@ -169,13 +169,15 @@ func _beat_2_6() -> void:
 	GameState.set_flag("ch2_pascal_understood", true)
 
 func _beat_2_7() -> void:
-	await SceneFlow.show_title_card("A few days later...", "School, first period", 1.9)
-	# The time skip should read as morning and put the player at the lab door,
-	# not leave them in the house or in front of the classroom.
+	# Morning light, the school track and the new objective are all set before
+	# the card lifts. Previously the card cleared onto the dusk music and the
+	# old task, and both only changed once the player walked outside.
 	SceneFlow.set_sky("day", 1.2)
+	AudioManager.play_music("music_school.wav")
 	AudioManager.play_ambience("amb_village_day.wav")
-	await _goto_village("Spawn_ScienceLab_2")
 	_quest("Go into the science lab and check your worksheet.", "Enter the science lab", SCIENCE_DOOR, "Science lab")
+	await SceneFlow.show_title_card("A few days later...", "School, first period", 1.9)
+	await _goto_village("Spawn_ScienceLab_2")
 	await _reach(SCIENCE_DOOR, 3.2)
 	await _goto_room("science_lab", "Spawn_ScienceLab_1")
 	_quest("Compare the worksheet with the real apparatus.", "Read the gauge at the fluid apparatus", _spot("Spot_FluidDemo"), "Fluid apparatus")
@@ -218,7 +220,13 @@ func _beat_2_8() -> void:
 	await _reach(_spot("Spot_BKChairs"), 2.2)
 	AudioManager.play_music("music_hope.wav")
 	CutsceneDirector.begin()
-	_visible("bu_sari", "Bu Sari", _spot("Spot_BKChairs") + Vector3(0.9, 0.0, -0.7), 200.0, "face_adult_kind.png", [])
+	var chair := _spot("Spot_BKChairs")
+	var sari_at := chair + Vector3(0.9, 0.0, -0.7)
+	var indah_at := chair
+	var seated := CutsceneDirector.player_node()
+	if seated != null:
+		indah_at = seated.global_position
+	_visible("bu_sari", "Bu Sari", sari_at, _yaw_to(sari_at, indah_at), "face_adult_kind.png", [])
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_BKRoom"]
 	CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
 	await _say("bu_sari_report")
@@ -291,10 +299,18 @@ func _quest(title: String, step: String, at: Vector3, label: String) -> void:
 	QuestManager.set_objective(title, step, at, label)
 
 func _spot(spot_name: String) -> Vector3:
+	# Several anchors share a name across rooms (the study laptop exists at home
+	# and in Class X-4). Prefer the room the player is standing in, otherwise
+	# the classroom laptop quest pointed at the desk under the wall clock.
+	var fallback := Vector3.ZERO
 	for entry in VillageLayout.SPOTS:
-		if String(entry["name"]) == spot_name:
+		if String(entry["name"]) != spot_name:
+			continue
+		if String(entry["room"]) == SceneFlow.current_room:
 			return entry["pos"]
-	return Vector3.ZERO
+		if fallback == Vector3.ZERO:
+			fallback = entry["pos"]
+	return fallback
 
 func _holder() -> Node3D:
 	if SceneFlow.current_room != "" and SceneFlow.room_root != null and is_instance_valid(SceneFlow.room_root):

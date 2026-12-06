@@ -4,10 +4,10 @@ extends MinigameBase
 ## The Chapter 2 mathematics beat. Every number here is measured from the
 ## real village anchors at runtime - the triangle is the church, the school
 ## gate and Indah's house porch, and the router check reads Spot_Router and
-## the R5-C6 desk anchor. Nothing is baked, so the map cannot lie.
+## the R4-C6 desk anchor. Nothing is baked, so the map cannot lie.
 
 const STEPS := 5
-const DESK_ROW := 4
+const DESK_ROW := 3
 const DESK_COLUMN := 5
 
 var _a := Vector3.ZERO
@@ -149,7 +149,7 @@ func _show_step() -> void:
 			prompt = "Use sin(B) / AC = sin(A) / BC. What is angle B?"
 			options = [_deg1(_angle_b), _deg1(_angle_a), _deg1(180.0 - _angle_b), "90.0 deg"]
 		_:
-			prompt = "Last check: the classroom router signal to desk R5-C6. How far does the beam actually travel?"
+			prompt = "Last check: the classroom router signal to desk R4-C6. How far does the beam actually travel?"
 			options = [_m2(_slant), _m2(_floor_d), _m2(_manhattan), _m2(_slant * 2.0)]
 	var question := CreamUI.label(prompt, 21, CreamUI.TEXT, true)
 	question.custom_minimum_size = Vector2(840, 0)

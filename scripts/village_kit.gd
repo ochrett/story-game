@@ -190,7 +190,12 @@ static func sign_label(parent: Node, text: String, pos: Vector3, yaw: float = 0.
 	label.name = "Label"
 	label.text = text
 	label.font_size = 64 if plate_size.x >= 2.0 else 48
-	label.pixel_size = 0.004
+	# Shrink long captions so they never run off the plate. "ASK FOR HELP" and
+	# "SORTING DIAGRAM" used to spill past their frames.
+	var glyph_px := float(label.font_size) * 0.56 * 0.004
+	var needed := float(text.length()) * glyph_px
+	var fit := minf(1.0, (plate_size.x * 0.90) / maxf(needed, 0.001))
+	label.pixel_size = 0.004 * fit
 	label.position = Vector3(0.0, 0.0, 0.005)
 	label.modulate = Color("#F8EDD6")
 	label.outline_size = 6

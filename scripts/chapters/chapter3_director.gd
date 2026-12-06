@@ -153,11 +153,14 @@ func _beat_3_4() -> void:
 	await _ride("Home to Post Office", HOME_GATE, POST_OFFICE_GATE, 0.0)
 	await _say("ride_post_office")
 	await SceneFlow.teleport_village("Spot_PostBox")
+	# Pak Sigit stands behind his counter from the moment the player arrives,
+	# so the order to "Talk to Pak Sigit" has someone to talk to.
+	var sigit := _visible("pak_sigit", "Pak Sigit", _spot("Spot_NPC_PakSigit_Counter"), 180.0, "face_adult_kind.png", [Chapter3Dialogue.line("pak_sigit_after")])
 	_quest("Submit the chemical report to Pak Sigit at the counter.", "Talk to Pak Sigit", _spot("Spot_PostCounter"), "Post counter")
 	await _reach(_spot("Spot_PostCounter"), 2.4)
 	await _interact("Submit the report to Pak Sigit", _spot("Spot_PostCounter") + Vector3(0.0, 0.9, 0.3), "")
 	CutsceneDirector.begin()
-	_visible("pak_sigit", "Pak Sigit", _spot("Spot_NPC_PakSigit_Counter"), 180.0, "face_adult_kind.png", [Chapter3Dialogue.line("pak_sigit_after")])
+	_set_face(sigit, "face_adult_kind.png")
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_PostCounter"]
 	if SceneFlow.player:
 		SceneFlow.player.visible = false

@@ -438,13 +438,11 @@ func _build_home() -> void:
 	K.add_box(self, "DishRack", Vector3(0.40, 0.26, 0.28), Vector3(-5.15, 1.04, 2.20), K.flat(Color("#A8AAA0")), Vector3.ZERO, 0.0)
 	for i in range(3):
 		K.add_cylinder(self, "Plate", 0.11, 0.012, Vector3(-5.15, 1.10 + float(i) * 0.04, 2.20), K.flat(Color("#F3EBD9")), Vector3.ZERO, 0.11)
-	# A proper enclosed bedroom: full-height walls, a real doorway on the west
-	# side and a solid south wall. The old half-height fragments read as a
-	# broken room and let the player see through the furniture.
-	_add_wall("BedroomWestWall", Vector3(0.12, height, 2.75), Vector3(1.5, height * 0.5, -2.625))
-	_add_wall("BedroomWestStub", Vector3(0.12, height, 0.18), Vector3(1.5, height * 0.5, -0.09))
-	K.add_box(self, "BedroomDoorLintel", Vector3(0.12, 0.70, 1.10), Vector3(1.5, 2.55, -0.70), _wall_mat, Vector3.ZERO, 1.0)
-	_add_wall("BedroomSouthWall", Vector3(4.0, height, 0.12), Vector3(3.5, height * 0.5, 0.0))
+	# The bedroom is part of the open living room. It used to be boxed in by a
+	# west wall and a south wall, and the house camera sat on the far side of
+	# them: the player's room filled the frame with plaster and the cutscene
+	# pushed into Indah's head. In a plush diorama the bed, wardrobe and desk
+	# read perfectly well as one open room, so the dividing walls are gone.
 	# wardrobe on the north wall, away from the bedroom door
 	K.add_box(self, "Wardrobe", Vector3(1.10, 2.00, 0.50), Vector3(4.55, 1.00, -3.65), K.interior_mat("bark.png", Color("#8E6A49"), Vector2(1, 2)), Vector3.ZERO, 1.0)
 	K.add_box(self, "WardrobeDoorLine", Vector3(0.015, 1.78, 0.42), Vector3(4.00, 1.02, -3.38), K.flat(Color("#6E5438")), Vector3.ZERO, 0.0)
@@ -502,10 +500,12 @@ func _build_home() -> void:
 
 func _build_classroom() -> void:
 	K.add_box(self, "TeacherPlatform", Vector3(6.2, 0.10, 1.45), Vector3(0.0, 0.05, -3.10), K.interior_mat("bark.png", Color("#A98B64"), Vector2(4, 1)), Vector3.ZERO, 1.0)
-	K.add_box(self, "Cupboard", Vector3(0.52, 1.85, 1.60), Vector3(5.15, 0.925, 1.80), K.interior_mat("bark.png", Color("#8E6A49"), Vector2(1, 2)), Vector3.ZERO, 1.0)
+	# Pushed tight against the east wall so the side aisle to Indah's desk is
+	# wide enough to walk through.
+	K.add_box(self, "Cupboard", Vector3(0.52, 1.85, 1.60), Vector3(5.55, 0.925, 1.80), K.interior_mat("bark.png", Color("#8E6A49"), Vector2(1, 2)), Vector3.ZERO, 1.0)
 	for i in range(2):
-		K.add_box(self, "CupboardDoor", Vector3(0.035, 1.55, 0.70), Vector3(4.88, 0.95, 1.45 + float(i) * 0.74), K.interior_mat("bark.png", Color("#A17D57"), Vector2(1, 2)), Vector3.ZERO, 0.0)
-		K.add_cylinder(self, "CupboardHandle", 0.018, 0.10, Vector3(4.84, 0.98, 1.78 + float(i) * 0.74), K.flat(Color("#C7B37A")), Vector3(90, 0, 0), 0.018)
+		K.add_box(self, "CupboardDoor", Vector3(0.035, 1.55, 0.70), Vector3(5.28, 0.95, 1.45 + float(i) * 0.74), K.interior_mat("bark.png", Color("#A17D57"), Vector2(1, 2)), Vector3.ZERO, 0.0)
+		K.add_cylinder(self, "CupboardHandle", 0.018, 0.10, Vector3(5.24, 0.98, 1.78 + float(i) * 0.74), K.flat(Color("#C7B37A")), Vector3(90, 0, 0), 0.018)
 	K.add_box(self, "TeacherChairSeat", Vector3(0.48, 0.07, 0.46), Vector3(0.0, 0.46, -3.58), K.flat(Color("#8E9C8B")), Vector3.ZERO, 0.0)
 	K.add_box(self, "TeacherChairBack", Vector3(0.46, 0.45, 0.06), Vector3(0.0, 0.72, -3.82), K.flat(Color("#8E9C8B")), Vector3.ZERO, 0.0)
 	for sx in [-1.0, 1.0]:
@@ -527,7 +527,7 @@ func _build_classroom() -> void:
 	if _anchor_exists("Spot_Router"):
 		_place_at("prop_router.tscn", "Spot_Router", -90.0, "Prop_Router")
 	_place_prop("prop_wall_clock.tscn", Vector3(4.25, 2.35, -3.88), 0.0, "Prop_WallClock")
-	# thirty desks on the shared contract grid; Branch A scenes are requested only through the shim
+	# class desks on the shared contract grid; a clear cross-aisle keeps her seat reachable
 	for r in range(L.DESK_ROWS.size()):
 		for c in range(L.DESK_COLUMNS.size()):
 			var x: float = L.DESK_COLUMNS[c]
@@ -770,8 +770,8 @@ func _build_ewaste_shed() -> void:
 			K.add_box(self, "MicroscopeTableLeg", Vector3(0.055, 0.77, 0.055), Vector3(3.4 + sx * 0.66, 0.385, 0.0 + sz * 0.28), K.flat(Color("#6B5B48")), Vector3.ZERO, 0.0)
 	_stool(Vector3(3.4, 0.0, 0.86))
 	# damp pallet and fungus boards
-	K.add_box(self, "DampPallet", Vector3(1.6, 0.12, 1.0), Vector3(2.1, 0.06, -2.95), K.interior_mat("bark.png", Color("#8C7558"), Vector2(2, 1)), Vector3.ZERO, 0.0)
-	K.place_prop(self, "prop_fungus_rhizopus.tscn", Vector3(2.1, 0.12, -2.95), Vector3(0, 8, 0), "Prop_ShedFungus")
+	K.add_box(self, "DampPallet", Vector3(1.6, 0.12, 1.0), Vector3(-2.8, 0.06, -3.35), K.interior_mat("bark.png", Color("#8C7558"), Vector2(2, 1)), Vector3.ZERO, 0.0)
+	K.place_prop(self, "prop_fungus_rhizopus.tscn", Vector3(-2.8, 0.12, -3.35), Vector3(0, 8, 0), "Prop_ShedFungus")
 	# sorting diagram, drawn as simple labelled geometry
 	# Tucked between the west window (right edge -2.4) and the door casing (-0.72).
 	K.add_box(self, "SortingDiagram", Vector3(1.5, 1.20, 0.05), Vector3(-1.62, 1.55, -depth * 0.5 + 0.035), K.flat(Color("#455B4D")), Vector3.ZERO, 0.0)
@@ -797,7 +797,7 @@ func _build_ewaste_shed() -> void:
 		_place_at("prop_crate.tscn", "Spot_ComponentCrates", 0.0, "Prop_ShedCrates")
 	if _anchor_exists("Spot_SortingTub"):
 		_place_at("prop_sorting_tub.tscn", "Spot_SortingTub", 0.0, "Prop_SortingTub")
-	_place_prop("prop_ewaste_pile.tscn", Vector3(-2.4, 0.0, -2.4), 20.0, "Prop_EWastePile")
+	_place_prop("prop_ewaste_pile.tscn", Vector3(-4.95, 0.0, -3.65), 20.0, "Prop_EWastePile")
 
 # ---------------------------------------------------------------------------
 # Church — the quiet place Indah retreats to
