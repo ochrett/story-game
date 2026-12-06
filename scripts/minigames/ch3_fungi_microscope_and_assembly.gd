@@ -17,6 +17,7 @@ var _sections: Array = []
 var _assembly_buttons: Array = []
 var _material_pickers: Array = []
 var _materials_status: Label
+var _close_button: Button
 
 const PARTS := [
 	["Copper wire coil", 0],
@@ -42,8 +43,11 @@ func _build() -> void:
 	_sections.append(_build_treatment())
 	_sections.append(_build_materials())
 	_sections.append(_build_assembly())
-	_status = CreamUI.label("", 20, CreamUI.TEXT)
+	_status = CreamUI.label("", 20, CreamUI.TEXT, true)
+	_status.custom_minimum_size = Vector2(860, 0)
 	content.add_child(_status)
+	_close_button = add_button("Close report", func() -> void: close(1), true)
+	_close_button.disabled = true
 	_shapes()
 
 func _shapes() -> void:
@@ -150,10 +154,13 @@ func _answer_fungi(index: int) -> void:
 	_fungi_answer = index
 	if index == 1:
 		print("CH3 FUNGI CORRECT 1")
+		_status.add_theme_color_override("font_color", CreamUI.ACCENT)
+		_status.text = "Correct. Aspergillus niger produces organic acids that leach copper and gold from crushed boards."
 		_advance(1)
 	else:
 		print("CH3 FUNGI WRONG %d" % index)
-		_status.text = "Not that one. Read the second slide again."
+		_status.add_theme_color_override("font_color", CreamUI.ALERT)
+		_status.text = "Not that one. Slide 2 is the yellow-green colony that dissolves metals. Choose Aspergillus niger."
 
 func _answer_treatment(index: int) -> void:
 	_treatment_answer = index
@@ -205,12 +212,14 @@ func _assemble(part: String) -> void:
 func _advance(step: int) -> void:
 	_step = step
 	if _sections.size() >= 4:
-		(_sections[0] as Control).visible = true
-		(_sections[1] as Control).visible = step >= 2
-		(_sections[2] as Control).visible = step >= 3
-		(_sections[3] as Control).visible = step >= 4
+		(_sections[0] as Control).visible = step < 1
+		(_sections[1] as Control).visible = step >= 1 and step < 2
+		(_sections[2] as Control).visible = step >= 2 and step < 3
+		(_sections[3] as Control).visible = step >= 3
 	if step >= 5:
 		_status.text = "Case rebuilt and the metals recovered. Ready for Pak Joko."
+		if _close_button:
+			_close_button.disabled = false
 
 func _autoplay() -> void:
 	await get_tree().process_frame

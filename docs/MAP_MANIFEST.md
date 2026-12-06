@@ -168,7 +168,7 @@ The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (
 | `Spot_NPC_Rizki_Yard` | (42, 0, -6) | NPC placement (Branch A character scene) |
 | `Spot_NPC_NeighbourA_Lane` | (-52, 0, -6) | NPC placement (Branch A character scene) |
 | `Spot_NPC_NeighbourB_Lane` | (-58, 0, -12) | NPC placement (Branch A character scene) |
-| `Spot_NPC_PakSigit_Counter` | (81.4, 0, -2.72) | Pak Sigit at the outdoor service counter |
+| `Spot_NPC_PakSigit_Counter` | (82.6, 0, -2.75) | Pak Sigit at the outdoor service counter, clear of the doorway |
 | `Spot_NPC_PakJoko_Shed` | (79, 0, 23.4) | NPC placement (Branch A character scene) |
 | `Spot_Bicycle` | (-84, 0, -6.5) | Indah bicycle |
 | `Spot_Clothesline` | (-86, 0, -9) | laundry line |
@@ -176,7 +176,7 @@ The player starts at (-79.0, 0.07, 2.0) on Indah's home path, facing the house (
 | `Spot_ScrapPile` | (56, 0, -32) | scrap heap |
 | `Spot_FungusBoards` | (52, 0, -34) | mouldy boards / rhizopus culture |
 | `Spot_Scarecrow` | (-12, 0.45, -10) | scarecrow |
-| `Spot_PostCounter` | (81.4, 0, -1.35) | player stand point at the post-office counter |
+| `Spot_PostCounter` | (82.6, 0, -1.30) | player stand point at the post-office counter under the right window |
 | `Spot_PostBox` | (87, 0, -2) | post box |
 | `Spot_SortingTub` | (86, 0, 0) | sorting tub |
 

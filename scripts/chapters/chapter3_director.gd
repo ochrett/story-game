@@ -11,6 +11,7 @@ const SCHOOL_RACK := Vector3(33.0, 0.0, 0.5)
 const SCHOOL_GATE := Vector3(30.0, 0.0, 6.5)
 const HOME_GATE := Vector3(-79.0, 0.0, 6.5)
 const HOME_DOOR := Vector3(-79.0, 0.0, -8.45)
+const CLASSROOM_DOOR := Vector3(11.5, 0.0, -17.95)
 const POST_OFFICE_GATE := Vector3(80.0, 0.0, 6.5)
 const RECYCLING_END := Vector3(79.0, 0.0, 27.0)
 const SHED_DOOR := Vector3(79.0, 0.0, 24.55)
@@ -183,6 +184,8 @@ func _beat_3_5() -> void:
 	await SceneFlow.teleport_village("Spot_PostBox")
 	await _ride("Post Office to home", POST_OFFICE_GATE, HOME_GATE, 0.0)
 	await _say("ride_home_pack")
+	_quest("You are home. Go inside and pack the laptop and battery box.", "Enter your house", HOME_DOOR, "Front door")
+	await _reach(HOME_DOOR, 3.0)
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	_quest("Pack the old laptop and the boxed battery at your desk.", "Pack up at your desk", _spot("Spot_Laptop"), "Study desk")
 	await _reach(_spot("Spot_Laptop"), 2.3)
@@ -261,6 +264,7 @@ func _beat_3_6() -> void:
 	await _goto_village("Spawn_EWasteShed_2")
 	_stage_bike(RECYCLING_END, 90.0)
 	await _ride("Recycling yard to home", RECYCLING_END, HOME_GATE, 0.0)
+	_quest("You are home at dusk. Go inside and check the refurbished laptop.", "Enter your house", HOME_DOOR, "Front door")
 	await _reach(HOME_DOOR, 3.0)
 
 func _beat_3_7() -> void:
@@ -300,6 +304,11 @@ func _beat_3_7() -> void:
 func _beat_3_8() -> void:
 	AudioManager.play_music("music_school.wav", 1.0)
 	AudioManager.play_ambience("amb_classroom.wav")
+	# Monday morning begins at home. Walk to the gate, then the quest changes
+	# explicitly to entering Classroom X-4 before the scene transition.
+	await _reach(SCHOOL_GATE, 7.0)
+	_quest("You made it to school. Walk inside to Classroom X-4.", "Enter Classroom X-4", CLASSROOM_DOOR, "Classroom X-4")
+	await _reach(CLASSROOM_DOOR, 3.0)
 	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
 	_quest("Monday morning. Bring the refurbished laptop back to your classroom.", "Sit at your desk", _spot("Spot_SeatIndah"), "Classroom")
 	await _reach(_spot("Spot_SeatIndah"), 2.2)

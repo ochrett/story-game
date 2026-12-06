@@ -125,7 +125,7 @@ const BUILDINGS := [
 
 ## Classroom X-4 desk grid. These are the only angles and distances session 2 is allowed to derive.
 const DESK_COLUMNS := [-3.875, -2.325, -0.775, 0.775, 2.325, 3.875]
-const DESK_ROWS := [-2.50, -1.15, 0.20, 1.55, 2.90]
+const DESK_ROWS := [-1.75, -0.50, 0.75, 2.00, 3.25]
 const DESK_TOP_Y: float = 0.75
 
 const ROOMS := {
@@ -174,7 +174,7 @@ const SPOTS := [
 	{"room": "", "name": "Spot_NPC_Rizki_Yard", "pos": Vector3(42.0, 0.0, -6.0), "yaw": 90.0},
 	{"room": "", "name": "Spot_NPC_NeighbourA_Lane", "pos": Vector3(-52.0, 0.0, -6.0), "yaw": -90.0},
 	{"room": "", "name": "Spot_NPC_NeighbourB_Lane", "pos": Vector3(-58.0, 0.0, -12.0), "yaw": -45.0},
-	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(81.4, 0.0, -2.72), "yaw": 180.0},
+	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(82.6, 0.0, -2.75), "yaw": 180.0},
 	{"room": "", "name": "Spot_NPC_PakJoko_Shed", "pos": Vector3(79.0, 0.0, 23.4), "yaw": 180.0},
 
 	{"room": "", "name": "Spawn_IndahHome_2", "pos": Vector3(-79.0, 0.0, -7.4)},
@@ -186,6 +186,7 @@ const SPOTS := [
 	{"room": "", "name": "Spawn_Warehouse_2", "pos": Vector3(56.0, 0.0, -37.8)},
 	{"room": "", "name": "Spawn_EWasteShed_2", "pos": Vector3(79.0, 0.0, 26.0)},
 	{"room": "", "name": "Spawn_Church_2", "pos": Vector3(14.0, 0.0, 35.4)},
+	{"room": "", "name": "Spawn_SchoolGate_1", "pos": Vector3(30.0, 0.0, 2.0)},
 
 	{"room": "indah_home", "name": "Spawn_IndahHome_1", "pos": Vector3(0.0, 0.0, -3.1)},
 	{"room": "indah_home", "name": "Spot_LivingRoom", "pos": Vector3(0.0, 0.0, 0.4)},
@@ -195,25 +196,25 @@ const SPOTS := [
 	{"room": "indah_home", "name": "Spot_Notebook", "pos": Vector3(1.2, 0.75, 2.35)},
 	{"room": "indah_home", "name": "Spot_Laptop", "pos": Vector3(3.9, 0.75, -2.4)},
 	{"room": "indah_home", "name": "Spot_HDD", "pos": Vector3(4.2, 0.75, -2.4)},
-	{"room": "indah_home", "name": "Spot_Bag", "pos": Vector3(-4.8, 0.58, 1.8)},
+	{"room": "indah_home", "name": "Spot_Bag", "pos": Vector3(3.0, 0.0, -1.25)},
 	{"room": "indah_home", "name": "Spot_Bed", "pos": Vector3(2.75, 0.55, -2.25)},
 	{"room": "", "name": "Spot_Bicycle", "pos": Vector3(-84.0, 0.0, -6.5)},
 	{"room": "", "name": "Spot_Clothesline", "pos": Vector3(-86.0, 0.0, -9.0)},
 	{"room": "", "name": "Spot_WaterJar", "pos": Vector3(-73.0, 0.0, -8.5)},
 
 	{"room": "classroom_x4", "name": "Spawn_ClassroomX4_1", "pos": Vector3(-5.0, 0.0, 1.2)},
-	{"room": "classroom_x4", "name": "Spot_SeatIndah", "pos": Vector3(3.875, 0.0, 2.9)},
-	{"room": "classroom_x4", "name": "Spot_Laptop", "pos": Vector3(3.875, 0.75, 2.9)},
-	{"room": "classroom_x4", "name": "Spot_HDD", "pos": Vector3(4.12, 0.75, 2.75)},
-	{"room": "classroom_x4", "name": "Spot_Notebook", "pos": Vector3(3.40, 0.75, 2.9)},
-	{"room": "classroom_x4", "name": "Spot_Bag", "pos": Vector3(3.875, 0.58, 3.32)},
-	{"room": "classroom_x4", "name": "Spot_TeacherDesk", "pos": Vector3(0.0, 0.0, -3.0)},
-	{"room": "classroom_x4", "name": "Spot_Blackboard", "pos": Vector3(0.0, 0.0, -3.9)},
-	{"room": "classroom_x4", "name": "Spot_WallMap", "pos": Vector3(-2.8, 1.6, -3.9)},
+	{"room": "classroom_x4", "name": "Spot_SeatIndah", "pos": Vector3(3.875, 0.0, 3.25)},
+	{"room": "classroom_x4", "name": "Spot_Laptop", "pos": Vector3(3.875, 0.75, 3.25)},
+	{"room": "classroom_x4", "name": "Spot_HDD", "pos": Vector3(4.12, 0.75, 3.10)},
+	{"room": "classroom_x4", "name": "Spot_Notebook", "pos": Vector3(3.40, 0.75, 3.25)},
+	{"room": "classroom_x4", "name": "Spot_Bag", "pos": Vector3(4.85, 0.0, 3.55)},
+	{"room": "classroom_x4", "name": "Spot_TeacherDesk", "pos": Vector3(0.0, 0.0, -3.00)},
+	{"room": "classroom_x4", "name": "Spot_Blackboard", "pos": Vector3(0.0, 1.02, -3.9)},
+	{"room": "classroom_x4", "name": "Spot_WallMap", "pos": Vector3(-2.85, 1.60, -3.9)},
 	{"room": "classroom_x4", "name": "Spot_NoticeBoard", "pos": Vector3(-5.7, 1.5, -1.0)},
 	{"room": "classroom_x4", "name": "Spot_ShoeRack", "pos": Vector3(-5.6, 0.0, 2.6)},
 	{"room": "classroom_x4", "name": "Spot_Router", "pos": Vector3(5.88, 2.30, -2.60)},
-	{"room": "classroom_x4", "name": "Spot_NPC_BuRatna_Class", "pos": Vector3(0.0, 0.0, -2.4)},
+	{"room": "classroom_x4", "name": "Spot_NPC_BuRatna_Class", "pos": Vector3(0.0, 0.0, -2.45)},
 	{"room": "classroom_x4", "name": "Spot_NPC_Sinta_Class", "pos": Vector3(4.7, 0.0, -0.55)},
 
 	{"room": "school_corridor", "name": "Spawn_Corridor_1", "pos": Vector3(-18.8, 0.0, 0.0)},
@@ -247,7 +248,7 @@ const SPOTS := [
 	{"room": "", "name": "Spot_ScrapPile", "pos": Vector3(56.0, 0.0, -32.0)},
 	{"room": "", "name": "Spot_FungusBoards", "pos": Vector3(52.0, 0.0, -34.0)},
 	{"room": "", "name": "Spot_Scarecrow", "pos": Vector3(-12.0, 0.45, -10.0)},
-	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(81.4, 0.0, -1.35)},
+	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(82.6, 0.0, -1.30)},
 	{"room": "", "name": "Spot_PostBox", "pos": Vector3(87.0, 0.0, -2.0)},
 	{"room": "", "name": "Spot_SortingTub", "pos": Vector3(86.0, 0.0, 0.0)},
 ]
@@ -268,12 +269,12 @@ const CAMS := {
 	"CamShot_SchoolExterior": {"room": "", "pos": Vector3(30.0, 4.6, 34.0), "look": Vector3(30.0, 2.2, -4.0), "fov": 40.0},
 	"CamShot_PostCounter": {"room": "", "pos": Vector3(84.6, 2.1, 2.8), "look": Vector3(80.8, 1.25, -3.0), "fov": 42.0},
 	"CamShot_ShedInterior": {"room": "", "pos": Vector3(79.0, 2.6, 12.0), "look": Vector3(79.0, 1.2, -2.0), "fov": 40.0},
-	"CamShot_ClassroomBack": {"room": "classroom_x4", "pos": Vector3(0.0, 2.4, 7.4), "look": Vector3(3.9, 1.0, 2.9), "fov": 40.0},
-	"CamShot_HomeInterior": {"room": "indah_home", "pos": Vector3(0.0, 2.35, 6.8), "look": Vector3(0.0, 0.9, -0.8), "fov": 42.0},
-	"CamShot_CorridorLength": {"room": "school_corridor", "pos": Vector3(-17.0, 2.2, -0.55), "look": Vector3(14.0, 1.1, 0.0), "fov": 46.0},
-	"CamShot_StaffRoom": {"room": "staff_room", "pos": Vector3(0.0, 2.35, 6.8), "look": Vector3(1.0, 0.9, -1.0), "fov": 42.0},
+	"CamShot_ClassroomBack": {"room": "classroom_x4", "pos": Vector3(0.0, 2.35, 7.1), "look": Vector3(0.0, 1.20, -2.60), "fov": 42.0},
+	"CamShot_HomeInterior": {"room": "indah_home", "pos": Vector3(0.0, 2.30, 6.4), "look": Vector3(0.0, 1.05, -2.10), "fov": 46.0},
+	"CamShot_CorridorLength": {"room": "school_corridor", "pos": Vector3(17.6, 2.05, 0.35), "look": Vector3(8.5, 1.10, 0.0), "fov": 46.0},
+	"CamShot_StaffRoom": {"room": "staff_room", "pos": Vector3(0.0, 2.30, 6.6), "look": Vector3(2.6, 1.05, 0.0), "fov": 46.0},
 	"CamShot_BKRoom": {"room": "bk_room", "pos": Vector3(0.0, 2.25, 5.0), "look": Vector3(0.6, 0.9, -1.0), "fov": 42.0},
-	"CamShot_ScienceLab": {"room": "science_lab", "pos": Vector3(0.0, 2.35, 6.8), "look": Vector3(1.0, 0.9, -1.0), "fov": 42.0},
+	"CamShot_ScienceLab": {"room": "science_lab", "pos": Vector3(0.0, 2.30, 6.6), "look": Vector3(-1.1, 1.10, -2.0), "fov": 44.0},
 	"CamShot_Warehouse": {"room": "school_warehouse", "pos": Vector3(0.0, 2.7, 5.9), "look": Vector3(0.0, 1.2, -1.2), "fov": 44.0},
 	"CamShot_EWasteShed": {"room": "ewaste_shed", "pos": Vector3(0.0, 2.7, 7.7), "look": Vector3(0.0, 1.1, -1.0), "fov": 44.0},
 	"CamShot_Church": {"room": "church", "pos": Vector3(0.0, 2.85, 10.4), "look": Vector3(0.0, 1.35, -3.2), "fov": 44.0},

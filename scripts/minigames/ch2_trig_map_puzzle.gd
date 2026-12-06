@@ -27,6 +27,7 @@ var _canvas: Control
 var _question: VBoxContainer
 var _hint: Label
 var _close_button: Button
+var _correct_index := 0
 
 func _build() -> void:
 	_measure()
@@ -153,6 +154,11 @@ func _show_step() -> void:
 	var question := CreamUI.label(prompt, 21, CreamUI.TEXT, true)
 	question.custom_minimum_size = Vector2(840, 0)
 	_question.add_child(question)
+	# The correct answer used to be option 0 in every question. Keep the
+	# answer text, shuffle the display order, and remember where it landed.
+	var correct_text := String(options[0])
+	options.shuffle()
+	_correct_index = maxi(0, options.find(correct_text))
 	for i in options.size():
 		var button := CreamUI.button(String(options[i]), 19, 0)
 		button.custom_minimum_size = Vector2(840, 0)
@@ -166,7 +172,7 @@ func _show_step() -> void:
 func _pick(index: int) -> void:
 	if _done:
 		return
-	if index != 0:
+	if index != _correct_index:
 		_hint.text = _hint_for(_step)
 		_hint.add_theme_color_override("font_color", CreamUI.ALERT)
 		print("CH2 MAP WRONG step=%d" % _step)
@@ -208,7 +214,7 @@ func _deg1(value: float) -> String:
 func _autoplay() -> void:
 	await get_tree().process_frame
 	for i in STEPS:
-		_pick(0)
+		_pick(_correct_index)
 		await get_tree().process_frame
 		if _done:
 			break

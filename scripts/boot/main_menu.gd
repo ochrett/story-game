@@ -107,7 +107,7 @@ func _open_replay() -> void:
 	var column := CreamUI.vbox(8)
 	card.add_child(column)
 	column.add_child(CreamUI.title("Chapter Select", 34, CreamUI.TEXT))
-	column.add_child(CreamUI.label("Chapter Select is always available. Pick any beat and play from there.", 19, CreamUI.TEXT_SOFT, true))
+	column.add_child(CreamUI.label("Start a chapter from its opening scene, or replay one individual beat.", 19, CreamUI.TEXT_SOFT, true))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(560, 420)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -116,11 +116,16 @@ func _open_replay() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
 	for id in [1, 2, 3]:
+		var chapter_id: int = id
 		rows.add_child(CreamUI.label(GameState.chapter_title(id), 22, CreamUI.TEXT))
+		var start_button := CreamUI.button("Start Chapter %d" % chapter_id, 22, 540)
+		start_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		start_button.pressed.connect(func() -> void: _start_replay(chapter_id, ""))
+		rows.add_child(start_button)
+		rows.add_child(CreamUI.label("Replay a specific beat", 17, CreamUI.TEXT_SOFT))
 		for row in GameState.BEAT_LABELS.get(id, []):
 			var beat_id := String(row[0])
-			var chapter_id: int = id
-			var button := CreamUI.button("%s  %s" % [beat_id, String(row[1])], 19, 540)
+			var button := CreamUI.button("  %s  %s" % [beat_id, String(row[1])], 18, 540)
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.pressed.connect(func() -> void: _start_replay(chapter_id, beat_id))
 			rows.add_child(button)

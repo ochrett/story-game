@@ -4,6 +4,7 @@ extends Node
 ## the player, a door or a teaching window, then advances the quest.
 signal finished(chapter: int)
 
+const K = preload("res://scripts/village_kit.gd")
 const BEATS := ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8"]
 const GATE := Vector3(30.0, 0.0, 4.0)
 const HOME_DOOR := Vector3(-79.0, 0.0, -8.45)
@@ -117,11 +118,23 @@ func _beat_1_5() -> void:
 	AudioManager.play_sfx("sfx_pop.wav", -4.0)
 	await _say("box_question")
 	AudioManager.play_sfx("sfx_page.wav", -6.0)
+	# The box becomes the laptop on camera, then the laptop is carried to the
+	# study desk when the cutscene ends. The old code left the box alive until
+	# the beat ended and never actually placed the gift on the desk.
+	GameState.set_flag("ch1_box_opened", true)
+	GameState.set_flag("ch1_laptop_gifted", true)
+	var laptop := _prop_node("Prop_Laptop")
+	if laptop == null:
+		laptop = _spawn_prop("res://scenes/props/prop_laptop_old.tscn", _spot("Spot_Laptop"), "Prop_Laptop")
+	if box and is_instance_valid(box):
+		if laptop:
+			laptop.global_position = box.global_position
+			laptop.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		box.queue_free()
 	await _say("gift_reveal")
 	CutsceneDirector.end()
-	GameState.set_flag("ch1_box_opened", true)
-	if box and is_instance_valid(box):
-		box.queue_free()
+	if laptop and is_instance_valid(laptop):
+		laptop.global_position = _spot("Spot_Laptop")
 	_quest("Take the used laptop to your study desk and check its condition.", "Open the laptop", _spot("Spot_Laptop"), "Laptop")
 
 func _beat_1_6() -> void:
@@ -138,7 +151,7 @@ func _beat_1_6() -> void:
 	await _frame_prop(_prop_node("Prop_HDD"), 0.95, 0.5)
 	await CutsceneDirector.hold(0.6)
 	await _minigame(Ch1HddPhysicsDemo.new())
-	var battery := _spawn_prop("res://scenes/props/prop_battery_swollen.tscn", Vector3(3.35, 0.78, -2.05), "Prop_BatteryModule")
+	var battery := _spawn_prop("res://scenes/props/prop_battery_swollen.tscn", Vector3(4.58, 0.79, -2.22), "Prop_BatteryModule")
 	await _frame_prop(battery, 0.8, 0.42)
 	await CutsceneDirector.hold(0.5)
 	await _minigame(Ch1BatteryChemDemo.new())
@@ -164,8 +177,10 @@ func _beat_1_7() -> void:
 	AudioManager.play_sfx("sfx_bell_school.wav", -3.0)
 	await _say("exam_survived")
 	CutsceneDirector.end()
-	_quest("Pack the laptop into your bag.", "Pack the laptop", _spot("Spot_Bag"), "Your bag")
-	await _interact("Pack the laptop into your bag", _spot("Spot_Bag") + Vector3(0.0, -0.5, 0.0), "classroom_x4")
+	_quest("Pack the laptop into your bag.", "Pack the laptop from your desk", _spot("Spot_Laptop"), "Your laptop")
+	await _interact("Pack the laptop into your bag", _spot("Spot_Laptop") + Vector3(0.0, -0.5, 0.0), "classroom_x4")
+	_hide_prop("Prop_ClassLaptop")
+	_hide_prop("Prop_ClassBag")
 	_quest("Leave Classroom X-4 and walk out of the school gate.", "Use the classroom door", _door("Door_ClassroomX4_to_Village"), "Classroom door")
 	await _goto_village("Spawn_ClassroomX4_2")
 	_quest("Walk out of the school gate.", "Leave through the gate", GATE, "School gate")
@@ -230,6 +245,11 @@ func _holder() -> Node3D:
 	if root == null:
 		return null
 	return root.get_node_or_null("World") as Node3D
+
+func _hide_prop(prop_name: String) -> void:
+	var prop := _prop_node(prop_name)
+	if prop and is_instance_valid(prop):
+		prop.visible = false
 
 func _prop_node(prop_name: String) -> Node3D:
 	var holder := _holder()
@@ -329,29 +349,39 @@ func _goto_room(room_id: String, spawn: String) -> void:
 func _goto_village(spawn: String) -> void:
 	await _goto_room("", spawn)
 
-func _npc(display: String, at: Vector3, lines: Array, face: String) -> Node3D:
+## The old ambient actors were invisible interaction points: they had a name
+## and dialogue but no model. Every ambient actor now owns a real character
+## scene and an idle-look component so the world feels populated.
+func _npc(display: String, at: Vector3, lines: Array, face: String, yaw: float = 180.0, visual_id: String = "") -> Node3D:
 	var holder := _holder()
 	if holder == null:
 		return null
 	var actor := NPCActor.new()
 	actor.position = at
 	holder.add_child(actor)
-	actor.setup(display.to_lower().replace(" ", "_"), display, null, face)
+	var id := visual_id
+	if id == "":
+		id = display.to_lower().replace(" ", "_")
+	var visual: Node3D = null
+	if id != "" and id != "bicycle" and K.character_scene(id) != null:
+		visual = K.place_character(actor, id, Vector3.ZERO, Vector3(0.0, yaw, 0.0), "Visual", true)
+	else:
+		id = ""
+	actor.setup(id, display, visual, face)
 	actor.lines = lines
 	_extras.append(actor)
 	return actor
 
 func _spawn_flavour() -> void:
 	var bike := _spot("Spot_Bicycle")
-	_npc("Bicycle", bike, [["Indah", "Dad repaired the chain last week - today I am walking with time to spare.", "face_indah_neutral.png"]], "face_indah_neutral.png")
-	_npc("Neighbour", Vector3(-52.0, 0.0, -6.0), [["Neighbour", "Off to school early again, Indah? Have a great day!", "face_adult_kind.png"]], "face_adult_kind.png")
-	_npc("Neighbour", Vector3(-58.0, 0.0, -12.0), [["Neighbour", "Keep up the hard work, Indah.", "face_adult_kind.png"]], "face_adult_kind.png")
-	_npc("Pak Umar", Vector3(22.0, 0.0, 2.4), [["Pak Umar", "Good morning, Indah! Almost assembly time - Class X-4 is waiting inside Wing A.", "face_adult_kind.png"]], "face_adult_kind.png")
+	_npc("Bicycle", bike, [["Indah", "Dad repaired the chain last week - today I am walking with time to spare.", "face_indah_neutral.png"]], "face_indah_neutral.png", 0.0)
+	_npc("Neighbour", Vector3(-52.0, 0.0, -6.0), [["Neighbour", "Off to school early again, Indah? Have a great day!", "face_adult_kind.png"]], "face_adult_kind.png", -80.0, "neighbour_a")
+	_npc("Neighbour", Vector3(-58.0, 0.0, -12.0), [["Neighbour", "Keep up the hard work, Indah.", "face_adult_kind.png"]], "face_adult_kind.png", -135.0, "neighbour_b")
+	_npc("Pak Umar", Vector3(22.0, 0.0, 2.4), [["Pak Umar", "Good morning, Indah! Almost assembly time - Class X-4 is waiting inside Wing A.", "face_adult_kind.png"]], "face_adult_kind.png", 155.0)
 
 func _spawn_classroom_flavour() -> void:
-	_npc("Dimas", Vector3(0.0, 0.0, -0.55), [["Dimas", "Wait, you do not have a laptop yet? Better ask your parents quick.", "face_teen_smug.png"]], "face_teen_smug.png")
-	_npc("Ayu", Vector3(4.7, 0.0, 3.5), [["Ayu", "Hey Indah, let me know if you need notes!", "face_happy.png"]], "face_happy.png")
-	_npc("Bu Ratna", _spot("Spot_NPC_BuRatna_Class"), [["Bu Ratna", "Remember, prepare your devices early so there are no surprises.", "face_adult_kind.png"]], "face_adult_kind.png")
+	_npc("Dimas", Vector3(5.25, 0.0, 0.35), [["Dimas", "Wait, you do not have a laptop yet? Better ask your parents quick.", "face_teen_smug.png"]], "face_teen_smug.png", 270.0)
+	_npc("Ayu", Vector3(-5.35, 0.0, 1.65), [["Ayu", "Hey Indah, let me know if you need notes!", "face_happy.png"]], "face_happy.png", 90.0)
 
 func _pack_items() -> void:
 	var want := [
@@ -365,6 +395,12 @@ func _pack_items() -> void:
 		var at: Vector3 = _spot("Spot_Notebook") if index < 2 else (_spot("Spot_Laptop") if index == 2 else _spot("Spot_Bag"))
 		_quest("Pack your notebook, pencil case and laptop into your school bag.", String(entry[3]), at, String(entry[1]))
 		await _interact(String(entry[3]), at + Vector3(0.0, -0.6, 0.25), "indah_home")
+		if index == 0:
+			_hide_prop("Prop_Notebook")
+		elif index == 2:
+			_hide_prop("Prop_Laptop")
+		elif index == 3:
+			_hide_prop("Prop_Bag")
 		GameState.add_item(String(entry[0]), String(entry[1]), String(entry[2]))
 		AudioManager.play_sfx("sfx_ui_confirm.wav", -6.0)
 		SceneFlow.notify(String(entry[1]) + " packed")

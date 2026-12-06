@@ -39,8 +39,8 @@ written report or quiz.
 A Chapter 2 playtest pass then closed four hand-off problems. Chapter 2 now opens directly
 in Classroom X-4, so no unmarked walk from Indah's house is needed. The four classmates at
 Sinta's desk stand in the room's open aisles instead of inside the desk grid or the corner
-wardrobe. The long corridor shot sits on the centre line and waits for the pan to finish
-before the scene continues. The chapter title card also fully hides after its fade; its
+wardrobe. The long corridor shot sits at the east end looking back west and waits for the pan
+to finish before the scene continues. The chapter title card also fully hides after its fade; its
 still-visible empty card had been swallowing the first click on the church quiz options.
 
 A Chapter 3 playtest pass then removed the remaining dead ends. The bicycle model is staged at
@@ -52,6 +52,19 @@ stops cleanly or not. The conveyor sits on the shed floor, the Manual Recovery q
 challenges, Monday immediately points at the school, and the warehouse exit has a lit green
 `EXIT` sign over a clear centre aisle. Chapter Select is on the main menu from the first
 launch, so a presentation can jump to any beat without replaying the earlier chapters.
+
+A final Chapters 1-3 polish pass then closed the remaining collision, staging and objective
+defects. House and school fences now collide, every interior door gap has an invisible
+blocker, and the classroom/corridor front wall no longer opens onto the yard. The classroom
+has a proper teacher platform, raised board, relocated clock, visible Ayu and Dimas, and a
+pack-laptop objective at the correct desk. Indah's bedroom is fully enclosed, with the
+wardrobe clear of the door, the bag on the floor, and the laptop absent until the gift
+reveal. World NPCs glance in different directions and turn toward Indah nearby without
+walking. Chapter 2's corridor shot, quiz answer shuffle, science-lab hand-off and mediation
+facing are fixed; Chapter 3's bicycle is rebuilt, Pak Sigit's counter is clear of the door,
+both rides into the house end with an explicit enter-house objective, the shed doors collide,
+and both Chapter 3 quizzes now recover from a wrong answer. Chapter Select's Start Chapter
+buttons open each chapter at its own first beat and opening location.
 
 Phase 3 added Chapter 2, "Words That Spread", in ten playable beats: the mocking
 comment in Classroom X-4, a corridor of whispers that follow Indah as she walks, a
@@ -65,13 +78,14 @@ staff-room mediation that ends with Dimas and Rizki wearing the sorry face.
 Phase 4 added Chapter 3, "What We Throw Away", in nine beats that carry the story to
 Monday morning: five bicycle rides with a one-button timing demo (cruise, brake, see the
 stopping distance), the swollen battery and the television forest-fire alert,
-a ten-minute porch timer, a three-camera chemistry desk game (periodic table, valence
-electrons, ionic and covalent bonds, Lewis structures), the Post Office quadratic ticket
+a ten-minute porch timer, a three-question Household Chemistry quiz, the Post Office
+quadratic ticket
 (code 5243) on the 10 m2 sorting tub, a twenty-item GLB/GLBB conveyor sort into the hazard
 and safe bins, Aspergillus niger bioleaching on the wall clock plus a workbench rebuild, the
 six-challenge informatics recovery with the IPO log written on the notebook, the Monday
 workshop, the school zoom-out, the moral quote and the credits card. Chapter Select is
-available from the first launch and survives New Game; finishing the game still records the
+available from the first launch and survives New Game; each chapter has a Start Chapter
+button that opens its first beat and its own location. Finishing the game still records the
 completion seal.
 
 The world is a single seamless village with ten exterior buildings, nine cutaway

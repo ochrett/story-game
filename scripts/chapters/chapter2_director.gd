@@ -158,8 +158,13 @@ func _beat_2_6() -> void:
 
 func _beat_2_7() -> void:
 	await SceneFlow.show_title_card("A few days later...", "School, first period", 1.9)
-	_quest("Go to the science lab and check your worksheet.", "Walk to the science lab", SCIENCE_DOOR, "Science lab")
-	await _reach(SCIENCE_DOOR, 4.0)
+	# The time skip should read as morning and put the player at the lab door,
+	# not leave them in the house or in front of the classroom.
+	SceneFlow.set_sky("day", 1.2)
+	AudioManager.play_ambience("amb_village_day.wav")
+	await _goto_village("Spawn_ScienceLab_2")
+	_quest("Go into the science lab and check your worksheet.", "Enter the science lab", SCIENCE_DOOR, "Science lab")
+	await _reach(SCIENCE_DOOR, 3.2)
 	await _goto_room("science_lab", "Spawn_ScienceLab_1")
 	_quest("Compare the worksheet with the real apparatus.", "Read the gauge at the fluid apparatus", _spot("Spot_FluidDemo"), "Fluid apparatus")
 	await _reach(_spot("Spot_FluidDemo"), 2.4)
@@ -212,6 +217,11 @@ func _beat_2_8() -> void:
 
 func _beat_2_9() -> void:
 	await SceneFlow.show_title_card("Next Day...", "", 1.9)
+	# Bu Sari's "next day" closes the counselling room scene. Put the player
+	# back at the school gate for the mediation morning instead of leaving
+	# them standing in the BK room.
+	SceneFlow.set_sky("day", 1.2)
+	await _goto_village("Spawn_SchoolGate_1")
 	_quest("Go to the staff room for the mediation session.", "Walk to the staff room", STAFF_DOOR, "Staff room")
 	await _reach(STAFF_DOOR, 3.0)
 	await _goto_room("staff_room", "Spawn_StaffRoom_1")
@@ -220,10 +230,14 @@ func _beat_2_9() -> void:
 	CutsceneDirector.begin()
 	AudioManager.play_music("music_hope.wav")
 	var table := _spot("Spot_MediationTable")
-	_visible("bu_ratna", "Bu Ratna", table + Vector3(-1.7, 0.0, 0.2), 0.0, "face_adult_kind.png", [])
-	_visible("bu_sari", "Bu Sari", table + Vector3(1.7, 0.0, 0.2), 0.0, "face_adult_kind.png", [])
-	var dimas := _visible("dimas", "Dimas", table + Vector3(-0.7, 0.0, -1.5), 0.0, "face_teen_smug.png", [])
-	var rizki := _visible("rizki", "Rizki", table + Vector3(0.9, 0.0, -1.5), 0.0, "face_teen_smug.png", [])
+	var bu_ratna_at := table + Vector3(-1.7, 0.0, 0.2)
+	var bu_sari_at := table + Vector3(1.7, 0.0, 0.2)
+	var dimas_at := table + Vector3(-0.7, 0.0, -1.5)
+	var rizki_at := table + Vector3(0.9, 0.0, -1.5)
+	_visible("bu_ratna", "Bu Ratna", bu_ratna_at, _yaw_to(bu_ratna_at, table), "face_adult_kind.png", [])
+	_visible("bu_sari", "Bu Sari", bu_sari_at, _yaw_to(bu_sari_at, table), "face_adult_kind.png", [])
+	var dimas := _visible("dimas", "Dimas", dimas_at, _yaw_to(dimas_at, table), "face_teen_smug.png", [])
+	var rizki := _visible("rizki", "Rizki", rizki_at, _yaw_to(rizki_at, table), "face_teen_smug.png", [])
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_StaffRoom"]
 	CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
 	await _say("mediation_open")
@@ -369,6 +383,10 @@ func _goto_room(room_id: String, spawn: String) -> void:
 		if waited > 300.0:
 			break
 
+func _yaw_to(from: Vector3, target: Vector3) -> float:
+	var dir := target - from
+	return rad_to_deg(atan2(-dir.x, -dir.z))
+
 func _goto_village(spawn: String) -> void:
 	await _goto_room("", spawn)
 
@@ -401,10 +419,18 @@ func _set_face(node: Node3D, texture_name: String) -> void:
 
 func _whisper_walk(target: Vector3, radius: float) -> void:
 	var spots := [Vector3(-8.0, 0.0, -0.7), Vector3(-2.0, 0.0, 0.7), Vector3(4.0, 0.0, -0.6), Vector3(9.0, 0.0, 0.7), Vector3(13.5, 0.0, -0.5)]
+	var cast := [
+		{"id": "student_a", "name": "Nia", "yaw": 180.0, "face": "face_student_neutral.png"},
+		{"id": "student_b", "name": "Bima", "yaw": 0.0, "face": "face_happy.png"},
+		{"id": "student_c", "name": "Citra", "yaw": 165.0, "face": "face_student_neutral.png"},
+		{"id": "rizki", "name": "Rizki", "yaw": 200.0, "face": "face_teen_smug.png"},
+		{"id": "sinta", "name": "Sinta", "yaw": 340.0, "face": "face_happy.png"},
+	]
 	var entries: Array = []
 	for i in spots.size():
 		var line := String(Chapter2Dialogue.line("whisper_%d" % (i + 1))[1])
-		var visual := _visible("student_c", "Classmate", spots[i], 180.0, "face_student_neutral.png", [])
+		var member: Dictionary = cast[i]
+		var visual := _visible(String(member["id"]), String(member["name"]), spots[i], float(member["yaw"]), String(member["face"]), [])
 		if visual:
 			entries.append({"visual": visual, "line": line, "fired": false})
 	if GameState.test_mode:

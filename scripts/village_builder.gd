@@ -409,6 +409,8 @@ func _build_fence_segment(parent: Node3D, a: Vector3, b: Vector3, mat: Material,
 	var length := Vector2(delta.x, delta.z).length()
 	var yaw := rad_to_deg(atan2(delta.x, delta.z))
 	K.add_box(parent, "FenceRail", Vector3(0.08, height * 0.5, length), mid + Vector3(0, height * 0.65, 0), mat, Vector3(0, yaw, 0), 1.0)
+	var body := K.make_static_body(parent, "FenceCollider", 1, 0)
+	K.add_collision_box(body, Vector3(0.16, height, length), mid + Vector3(0, height * 0.5, 0), yaw)
 	var count := maxi(2, int(ceil(length / 1.4)) + 1)
 	for i in range(count):
 		var t := float(i) / float(count - 1)
@@ -508,7 +510,7 @@ func _build_school_gate() -> void:
 		var body := K.make_static_body(gate, "GatePillarCollider", 1, 0)
 		K.add_collision_box(body, Vector3(0.52, 2.45, 0.52), Vector3(px, 1.225, 4.0))
 	# low flanking walls
-	for seg in [[Vector3(20.4, 0, 4.0), Vector3(27.9, 0, 4.0)], [Vector3(32.1, 0, 4.0), Vector3(39.6, 0, 4.0)]]:
+	for seg in [[Vector3(6.0, 0, 4.0), Vector3(27.9, 0, 4.0)], [Vector3(32.1, 0, 4.0), Vector3(54.0, 0, 4.0)]]:
 		var mid: Vector3 = (seg[0] + seg[1]) * 0.5
 		K.add_box(gate, "GateWall", Vector3(absf(seg[1].x - seg[0].x), 0.72, 0.20), mid + Vector3(0, 0.36, 0), plaster, Vector3.ZERO, 2.0)
 		var body := K.make_static_body(gate, "GateWallCollider", 1, 0)
@@ -563,6 +565,20 @@ func _build_school_corridor() -> void:
 		K.add_box(corridor, "CorridorPillar", Vector3(0.20, h, 0.20), Vector3(px, h * 0.5, cz + d * 0.5 - 0.18), K.world_material("school_plaster.png", Color("#F7EFE0"), Vector2(1, 3)), Vector3.ZERO, 0.0)
 		var body := K.make_static_body(corridor, "PillarCollider", 1, 0)
 		K.add_collision_box(body, Vector3(0.20, h, 0.20), Vector3(px, h * 0.5, cz + d * 0.5 - 0.18))
+	# Low white balustrade between the colonnade pillars. This is the front
+	# wall the classroom was missing: the yard no longer opens straight onto
+	# the classroom door. The gate and the two Wing B links stay open.
+	var balustrade := K.world_material("school_plaster.png", Color("#F7EFE0"), Vector2(8, 1))
+	var cap_mat := K.world_material("plaster.png", Color("#EFE5CE"), Vector2(4, 1))
+	for seg in [[10.0, 28.7], [31.3, 42.0]]:
+		var x0: float = seg[0]
+		var x1: float = seg[1]
+		var mid_x := (x0 + x1) * 0.5
+		var seg_w := x1 - x0
+		K.add_box(corridor, "CorridorFrontWall", Vector3(seg_w, 1.05, 0.18), Vector3(mid_x, 0.525, cz + d * 0.5 - 0.10), balustrade, Vector3.ZERO, 1.0)
+		K.add_box(corridor, "CorridorFrontCap", Vector3(seg_w + 0.12, 0.08, 0.26), Vector3(mid_x, 1.09, cz + d * 0.5 - 0.10), cap_mat, Vector3.ZERO, 0.0)
+		var wall_body := K.make_static_body(corridor, "CorridorFrontCollider", 1, 0)
+		K.add_collision_box(wall_body, Vector3(seg_w, 1.05, 0.18), Vector3(mid_x, 0.525, cz + d * 0.5 - 0.10))
 	# roof and fascia, segmented along its length
 	for i in range(10):
 		var sx := 6.0 + float(i) * 4.0 + 2.0
@@ -575,6 +591,11 @@ func _build_school_corridor() -> void:
 		K.add_box(corridor, "WestWall", Vector3(0.18, h, 0.82), Vector3(cx - w * 0.5 + 0.09, h * 0.5, sz), wall_mat, Vector3.ZERO, 0.0)
 	K.add_box(corridor, "WestLintel", Vector3(0.18, h - 2.2, 1.4), Vector3(cx - w * 0.5 + 0.09, (h + 2.2) * 0.5, cz), wall_mat, Vector3.ZERO, 0.0)
 	K.build_door_frame(corridor, "CorridorWestDoor", Vector3(cx - w * 0.5 + 0.18, 0, cz), 1.4, 2.2, 90.0, "res://scenes/world/interiors/school_corridor.tscn", "Spawn_Corridor_1", "Door_Village_to_Corridor")
+	# Interaction is proximity based, so close the visual doorway gap with a
+	# thin collider. Walking left through the open frame used to drop the
+	# player off the map; talking to the door still enters the corridor.
+	var door_block := K.make_static_body(corridor, "CorridorWestDoorBlocker", 1, 0)
+	K.add_collision_box(door_block, Vector3(0.14, 2.2, 1.4), Vector3(cx - w * 0.5 + 0.18, 1.1, cz))
 	# floor and back-wall collision
 	var body := K.make_static_body(corridor, "Collider", 1, 0)
 	K.add_collision_box(body, Vector3(w, 0.08, d), Vector3(cx, 0.0, cz))
@@ -665,8 +686,8 @@ func _build_post_office_yard() -> void:
 	yard.name = "PostOfficeYard"
 	_world.add_child(yard)
 	# outdoor service counter on the porch
-	K.add_box(yard, "Counter", Vector3(2.6, 0.10, 0.62), Vector3(81.4, 1.02, -2.42), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
-	K.add_box(yard, "CounterFront", Vector3(2.6, 0.92, 0.12), Vector3(81.4, 0.52, -2.08), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "Counter", Vector3(2.2, 0.10, 0.56), Vector3(82.6, 1.02, -2.20), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "CounterFront", Vector3(2.2, 0.92, 0.12), Vector3(82.6, 0.52, -1.89), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
 	# red post box, a built fixture at the exact PostBox anchor
 	var post := Node3D.new()
 	post.name = "PostBox"
