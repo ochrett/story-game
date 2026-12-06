@@ -90,9 +90,15 @@ func _beat_2_2() -> void:
 	_quest("Walk the corridor and cross the yard.", "Reach the east end of the corridor", CORRIDOR_EAST, "Corridor east")
 	await _whisper_walk(CORRIDOR_EAST, 2.2)
 	CutsceneDirector.begin()
-	var shot: Dictionary = VillageLayout.CAMS["CamShot_CorridorLength"]
+	# Close two-shot at the east end: the player stops within 2.2 m of the
+	# marker, so pin her to the end and turn her toward Ayu before framing.
+	var indah := CutsceneDirector.player_node()
+	if indah:
+		indah.global_position = Vector3(15.9, 0.07, 0.0)
+		indah.rotation.y = deg_to_rad(-90.0)
+	_visible("ayu", "Ayu", CORRIDOR_EAST + Vector3(0.85, 0.0, 0.0), -90.0, "face_happy.png", [])
+	var shot: Dictionary = VillageLayout.CAMS["CamShot_CorridorTwoShot"]
 	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.2, float(shot["fov"]))
-	_visible("ayu", "Ayu", CORRIDOR_EAST + Vector3(-1.0, 0.0, 0.0), 90.0, "face_happy.png", [])
 	await _say("ayu_support")
 	CutsceneDirector.end()
 	var posts: Array = []
@@ -104,8 +110,14 @@ func _beat_2_2() -> void:
 	await _say("chat_pressure_note")
 	await _close_chat()
 	GameState.set_flag("ch2_chat_seen", true)
-	_quest("Find some quiet air away from the class.", "Walk out to the school yard", Vector3(14.0, 0.0, -18.0), "School yard")
-	await _reach(Vector3(14.0, 0.0, -18.0), 4.0)
+	# Forty metres of corridor, one door at the west end. The old objective
+	# pointed at the classroom wall, which cannot be reached from inside, so
+	# the beat stalled for five minutes.
+	_quest("Find some quiet air away from the class.", "Walk back to the corridor door", Vector3(-19.96, 0.0, 0.0), "Corridor door")
+	await _reach(Vector3(-19.96, 0.0, 0.0), 2.6)
+	await _goto_village("Spawn_Corridor_2")
+	_quest("Find some quiet air away from the class.", "Walk out to the school yard", Vector3(15.0, 0.0, -8.5), "School yard")
+	await _reach(Vector3(15.0, 0.0, -8.5), 4.0)
 
 func _beat_2_3() -> void:
 	AudioManager.play_music("music_worry.wav")

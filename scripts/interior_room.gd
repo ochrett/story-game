@@ -477,6 +477,18 @@ func _build_home() -> void:
 		_place_at("prop_box_unmarked.tscn", "Spot_BoxUnmarked", 8.0, "Prop_BoxUnmarked")
 	if _anchor_exists("Spot_Notebook"):
 		_place_at("prop_notebook.tscn", "Spot_Notebook", -6.0, "Prop_Notebook")
+	# The pencil case used to be an interaction with no model, so "Pack the
+	# pencil case" pointed at bare tabletop. It is now a real prop that can be
+	# hidden once it is in the bag.
+	if _anchor_exists("Spot_PencilCase"):
+		var case_root := Node3D.new()
+		case_root.name = "Prop_PencilCase"
+		case_root.position = _anchor_pos("Spot_PencilCase")
+		case_root.rotation_degrees.y = -8.0
+		add_child(case_root)
+		K.add_soft_box(case_root, "CaseBody", Vector3(0.24, 0.055, 0.10), Vector3(0.0, 0.0275, 0.0), K.flat(Color("#C46A45")), Vector3.ZERO, 0.03)
+		K.add_box(case_root, "CaseZip", Vector3(0.245, 0.010, 0.014), Vector3(0.0, 0.056, 0.012), K.flat(Color("#6E5438")), Vector3.ZERO, 0.0)
+		K.add_box(case_root, "CasePull", Vector3(0.030, 0.008, 0.020), Vector3(0.100, 0.056, 0.020), K.flat(Color("#D9CBB2")), Vector3.ZERO, 0.0)
 	if _anchor_exists("Spot_Laptop") and (GameState.chapter > 1 or bool(GameState.flag("ch1_laptop_gifted", false))):
 		_place_at("prop_laptop_old.tscn", "Spot_Laptop", 180.0, "Prop_Laptop")
 	if _anchor_exists("Spot_HDD"):

@@ -392,15 +392,27 @@ func _pack_items() -> void:
 	]
 	var index := 0
 	for entry in want:
-		var at: Vector3 = _spot("Spot_Notebook") if index < 2 else (_spot("Spot_Laptop") if index == 2 else _spot("Spot_Bag"))
+		var at := Vector3.ZERO
+		match index:
+			0:
+				at = _spot("Spot_Notebook")
+			1:
+				at = _spot("Spot_PencilCase")
+			2:
+				at = _spot("Spot_Laptop")
+			_:
+				at = _spot("Spot_Bag")
 		_quest("Pack your notebook, pencil case and laptop into your school bag.", String(entry[3]), at, String(entry[1]))
 		await _interact(String(entry[3]), at + Vector3(0.0, -0.6, 0.25), "indah_home")
-		if index == 0:
-			_hide_prop("Prop_Notebook")
-		elif index == 2:
-			_hide_prop("Prop_Laptop")
-		elif index == 3:
-			_hide_prop("Prop_Bag")
+		match index:
+			0:
+				_hide_prop("Prop_Notebook")
+			1:
+				_hide_prop("Prop_PencilCase")
+			2:
+				_hide_prop("Prop_Laptop")
+			3:
+				_hide_prop("Prop_Bag")
 		GameState.add_item(String(entry[0]), String(entry[1]), String(entry[2]))
 		AudioManager.play_sfx("sfx_ui_confirm.wav", -6.0)
 		SceneFlow.notify(String(entry[1]) + " packed")

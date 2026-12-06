@@ -374,6 +374,12 @@ static func build_building(parent: Node, spec: Dictionary) -> Node3D:
 	var door_spawn := String(spec.get("target_spawn", ""))
 	var door_name := String(spec.get("door_name", ""))
 	build_door_frame(root, "Door", Vector3(door_x, 0.0, size.y * 0.5 + 0.012), door_size.x, door_size.y, 0.0, door_target, door_spawn, door_name)
+	if open_front:
+		# An open-front shed has no front wall behind its door leaf, so the
+		# closed panel used to be walk-through. Doors in this game are
+		# interaction markers: block the opening and leave the marker.
+		var door_block := make_static_body(root, "DoorBlocker", 1, 0)
+		add_collision_box(door_block, Vector3(door_size.x, door_size.y, 0.14), Vector3(door_x, door_size.y * 0.5, size.y * 0.5 + 0.04))
 	var extras: Array = spec.get("extra_doors", [])
 	for j in range(extras.size()):
 		var e: Dictionary = extras[j]

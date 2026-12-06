@@ -87,13 +87,13 @@ func _beat_3_2() -> void:
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeInterior"]
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
-	var darto_lines := [Chapter3Dialogue.line("pak_darto_sleep"), Chapter3Dialogue.line("pak_darto_wake")]
-	_visible("pak_darto", "Pak Darto", Vector3(0.6, 0.0, -3.3), 200.0, "face_adult_kind.png", darto_lines)
+	# The house already places Pak Darto by the television. Spawning another
+	# actor here put two of him in the same room.
 	var bag := _prop_node("Prop_Bag")
 	if bag:
 		bag.global_position = _spot("Spot_Bag")
 	await _say("home_enter")
-	var battery := _spawn_prop("res://scenes/props/prop_battery_swollen.tscn", Vector3(3.9, 0.78, -2.4), "Prop_BatterySwollen")
+	var battery := _spawn_prop("res://scenes/props/prop_battery_swollen.tscn", Vector3(4.55, 0.78, -2.15), "Prop_BatterySwollen")
 	if battery:
 		CutsceneDirector.frame(Vector3(2.4, 1.5, -1.2), battery.global_position + Vector3(0.0, 0.08, 0.0), 34.0)
 	await _say("smell")
@@ -192,6 +192,9 @@ func _beat_3_5() -> void:
 	await _interact("Pack the old laptop and the battery box", _spot("Spot_Laptop") + Vector3(0.0, -0.35, 0.4), "indah_home")
 	await _say("pack_laptop")
 	GameState.add_item("laptop_old", "Old laptop", "icon_laptop_old.png")
+	var packed_laptop := _prop_node("Prop_Laptop")
+	if packed_laptop:
+		packed_laptop.visible = false
 	await _say("ride_recycling")
 	_quest("Ride down the Jalan Daur Ulang spur to the recycling centre.", "Ride to the recycling yard", RECYCLING_END, "Recycling yard")
 	await _goto_village("Spawn_IndahHome_2")

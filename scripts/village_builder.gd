@@ -551,8 +551,14 @@ func _build_school_corridor() -> void:
 	var cz := -16.4
 	# floor
 	K.subdivided_plane(corridor, Vector2(w, d), Vector2i(20, 2), "cement_floor.png", Color("#D9D2C1"), Vector3(cx, 0.024, cz), "CorridorFloor")
-	# back wall with six high windows
-	K.add_box(corridor, "BackWall", Vector3(w, h, 0.20), Vector3(cx, h * 0.5, cz - d * 0.5), K.world_material("school_plaster.png", Color("#F4ECDD"), Vector2(12, 3)), Vector3.ZERO, 2.0)
+	# back wall with six high windows and a real opening for the Classroom X-4
+	# door. The wall used to be one solid slab laid over Wing A's own door, so
+	# the classroom entrance was buried: the player only found it by walking
+	# through the wall from the yard.
+	var back_mat := K.world_material("school_plaster.png", Color("#F4ECDD"), Vector2(12, 3))
+	K.add_box(corridor, "BackWall_W", Vector3(4.725, h, 0.20), Vector3(8.3625, h * 0.5, cz - d * 0.5), back_mat, Vector3.ZERO, 2.0)
+	K.add_box(corridor, "BackWall_E", Vector3(33.725, h, 0.20), Vector3(29.1375, h * 0.5, cz - d * 0.5), back_mat, Vector3.ZERO, 2.0)
+	K.add_box(corridor, "BackWall_Lintel", Vector3(1.55, h - 2.2, 0.20), Vector3(11.5, (h + 2.2) * 0.5, cz - d * 0.5), back_mat, Vector3.ZERO, 2.0)
 	var win_mat := K.world_material("plaster.png", Color("#BBD9E4"), Vector2(1, 1), Color("#2C5D7A") * 0.20)
 	for i in range(6):
 		var wx := 9.0 + float(i) * 6.4
@@ -570,7 +576,7 @@ func _build_school_corridor() -> void:
 	# the classroom door. The gate and the two Wing B links stay open.
 	var balustrade := K.world_material("school_plaster.png", Color("#F7EFE0"), Vector2(8, 1))
 	var cap_mat := K.world_material("plaster.png", Color("#EFE5CE"), Vector2(4, 1))
-	for seg in [[10.0, 28.7], [31.3, 42.0]]:
+	for seg in [[9.2, 28.7], [31.3, 42.8]]:
 		var x0: float = seg[0]
 		var x1: float = seg[1]
 		var mid_x := (x0 + x1) * 0.5
@@ -596,10 +602,16 @@ func _build_school_corridor() -> void:
 	# player off the map; talking to the door still enters the corridor.
 	var door_block := K.make_static_body(corridor, "CorridorWestDoorBlocker", 1, 0)
 	K.add_collision_box(door_block, Vector3(0.14, 2.2, 1.4), Vector3(cx - w * 0.5 + 0.18, 1.1, cz))
-	# floor and back-wall collision
+	# floor and back-wall collision, split around the classroom doorway
 	var body := K.make_static_body(corridor, "Collider", 1, 0)
 	K.add_collision_box(body, Vector3(w, 0.08, d), Vector3(cx, 0.0, cz))
-	K.add_collision_box(body, Vector3(w, h, 0.20), Vector3(cx, h * 0.5, cz - d * 0.5))
+	K.add_collision_box(body, Vector3(4.725, h, 0.20), Vector3(8.3625, h * 0.5, cz - d * 0.5))
+	K.add_collision_box(body, Vector3(33.725, h, 0.20), Vector3(29.1375, h * 0.5, cz - d * 0.5))
+	K.add_collision_box(body, Vector3(1.55, h - 2.2, 0.20), Vector3(11.5, (h + 2.2) * 0.5, cz - d * 0.5))
+	# Doorways in this project are interaction markers, never walk-through
+	# holes, so the reveal into the wing is closed with a thin blocker.
+	var class_block := K.make_static_body(corridor, "ClassroomDoorBlocker", 1, 0)
+	K.add_collision_box(class_block, Vector3(1.4, 2.2, 0.14), Vector3(11.5, 1.1, cz - d * 0.5 + 0.03))
 	# fixed drinking-water station
 	var tank := K.world_material("roof_blue.png", Color("#7FA6B8"), Vector2(1, 2))
 	K.add_cylinder(corridor, "WaterStationTank", 0.36, 0.80, Vector3(36.0, 1.35, cz - 0.92), tank, Vector3.ZERO, 0.30)
