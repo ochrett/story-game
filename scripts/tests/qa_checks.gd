@@ -198,6 +198,8 @@ func _check_quest_beacon() -> void:
 	add_child(holder)
 	QuestManager.attach_to(holder)
 	var old_room := SceneFlow.current_room
+	# The waypoint ring is a ground marker only; rooms mark their spots with
+	# InteractableProp rings instead, so it stays hidden in interiors.
 	SceneFlow.current_room = "classroom_x4"
 	QuestManager.set_objective("QA", "QA", Vector3(3.9, 0.0, 2.9), "Desk")
 	QuestManager._process(0.016)
@@ -209,6 +211,8 @@ func _check_quest_beacon() -> void:
 		ring_ok = marker != null and marker.mesh is TorusMesh
 	_check("QUEST beacon hidden indoors", beacon_ok and ring_ok, "ring=%s" % str(ring_ok))
 	SceneFlow.current_room = ""
+	QuestManager._process(0.016)
+	_check("QUEST beacon visible outdoors", beacon_ok and beacon != null and beacon.visible)
 	QuestManager.clear_objective()
 	remove_child(holder)
 	holder.free()

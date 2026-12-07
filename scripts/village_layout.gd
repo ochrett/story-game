@@ -174,7 +174,7 @@ const SPOTS := [
 	{"room": "", "name": "Spot_NPC_Rizki_Yard", "pos": Vector3(42.0, 0.0, -6.0), "yaw": 90.0},
 	{"room": "", "name": "Spot_NPC_NeighbourA_Lane", "pos": Vector3(-52.0, 0.0, -6.0), "yaw": -90.0},
 	{"room": "", "name": "Spot_NPC_NeighbourB_Lane", "pos": Vector3(-58.0, 0.0, -12.0), "yaw": -45.0},
-	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(84.85, 0.0, -6.0), "yaw": -90.0},
+	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(84.40, 0.0, -6.0), "yaw": -90.0},
 	{"room": "", "name": "Spot_NPC_PakJoko_Shed", "pos": Vector3(79.0, 0.0, 23.4), "yaw": 180.0},
 
 	{"room": "", "name": "Spawn_IndahHome_2", "pos": Vector3(-79.0, 0.0, -7.4)},
@@ -249,7 +249,7 @@ const SPOTS := [
 	{"room": "", "name": "Spot_ScrapPile", "pos": Vector3(56.0, 0.0, -32.0)},
 	{"room": "", "name": "Spot_FungusBoards", "pos": Vector3(52.0, 0.0, -34.0)},
 	{"room": "", "name": "Spot_Scarecrow", "pos": Vector3(-12.0, 0.45, -10.0)},
-	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(86.75, 0.0, -6.0)},
+	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(86.05, 0.0, -6.0)},
 	{"room": "", "name": "Spot_PostBox", "pos": Vector3(87.0, 0.0, -2.0)},
 	{"room": "", "name": "Spot_SortingTub", "pos": Vector3(86.0, 0.0, 0.0)},
 ]

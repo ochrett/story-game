@@ -716,22 +716,32 @@ func _build_warehouse() -> void:
 	exit_light.omni_range = 2.6
 	self.add_child(exit_light)
 	# Painted workshop mat: the chapter sends the class to this spot, so it has
-	# to be visible from the doorway rather than an empty patch of floor.
-	Style.add_mesh(self, Style.cylinder(0.80, 0.80, 0.012, 24), K.flat(Color("#C7AE72")), Vector3(0.4, 0.014, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopMat")
+	# to be visible from the doorway rather than an empty patch of floor. The
+	# top sits 4 cm up so it reads as a mat on the floor, z-fighting free.
+	Style.add_mesh(self, Style.cylinder(0.80, 0.80, 0.012, 24), K.flat(Color("#C7AE72")), Vector3(0.4, 0.038, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopMat")
+	Style.add_mesh(self, Style.cylinder(0.86, 0.86, 0.008, 24), K.flat(Color("#7E6A46")), Vector3(0.4, 0.026, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopMatBacking")
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.82
 	ring.outer_radius = 0.92
 	ring.rings = 28
 	ring.ring_segments = 8
-	Style.add_mesh(self, ring, K.flat(Color("#D8AE55")), Vector3(0.4, 0.020, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopRing")
+	Style.add_mesh(self, ring, K.flat(Color("#D8AE55")), Vector3(0.4, 0.046, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopRing")
 	var mat_label := Label3D.new()
 	mat_label.text = "WORKSHOP"
 	mat_label.font_size = 64
 	mat_label.pixel_size = 0.004
-	mat_label.modulate = Color("#6E5228")
+	mat_label.modulate = Color("#F2DFA8")
 	mat_label.rotation_degrees.x = -90.0
-	mat_label.position = Vector3(0.4, 0.030, -1.6)
+	mat_label.position = Vector3(0.4, 0.052, -1.6)
 	add_child(mat_label)
+	# A soft light above the mat so it stays readable in the shed's shade.
+	var mat_light := OmniLight3D.new()
+	mat_light.name = "WorkshopMatLight"
+	mat_light.light_color = Color("#FFD79B")
+	mat_light.light_energy = 1.1
+	mat_light.omni_range = 3.2
+	mat_light.position = Vector3(0.4, 2.1, -1.6)
+	add_child(mat_light)
 	# crates and rolled banners, requested from Branch A where they exist
 	K.place_prop(self, "prop_crate.tscn", Vector3(-4.2, 0.0, -2.55), Vector3(0, 8, 0), "Prop_Crate_A")
 	K.place_prop(self, "prop_crate.tscn", Vector3(-2.6, 0.0, -2.55), Vector3(0, -12, 0), "Prop_Crate_B")

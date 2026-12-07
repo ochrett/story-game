@@ -710,10 +710,12 @@ func _build_post_office_yard() -> void:
 	var yard := Node3D.new()
 	yard.name = "PostOfficeYard"
 	_world.add_child(yard)
-	# Service counter on the east side of the building, clear of the porch and
-	# the front wall, with Pak Sigit standing behind it instead of inside it.
-	K.add_box(yard, "Counter", Vector3(0.56, 0.10, 2.20), Vector3(85.6, 1.02, -6.0), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	# Service counter on the east side of the building: its back stands clear
+	# of the wall so Pak Sigit works behind it instead of standing in the
+	# plaster, and the canopy leans off the same wall.
+	K.add_box(yard, "Counter", Vector3(0.56, 0.10, 2.20), Vector3(85.60, 1.02, -6.0), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
 	K.add_box(yard, "CounterFront", Vector3(0.12, 0.92, 2.20), Vector3(85.88, 0.52, -6.0), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "CounterBase", Vector3(0.56, 0.92, 2.20), Vector3(85.60, 0.48, -6.0), K.world_material("door_wood.png", Color("#8F6F4C"), Vector2(2, 1)), Vector3.ZERO, 1.0)
 	K.add_box(yard, "CounterCanopy", Vector3(1.70, 0.07, 2.60), Vector3(85.45, 2.34, -6.0), K.world_material("roof_terracotta.png", Color("#AC7457"), Vector2(2, 2)), Vector3.ZERO, 1.0)
 	var counter_post := K.world_material("door_wood.png", Color("#BB9A6C"), Vector2(1, 2))
 	for cz in [-7.22, -4.78]:
@@ -794,11 +796,11 @@ func _build_village_green() -> void:
 	K.place_prop(_world, "prop_bench.tscn", Vector3(-36.0, 0, 24.0), Vector3(0, 250, 0), "Prop_Bench_GreenB")
 	K.place_prop(_world, "prop_compost_bin.tscn", Vector3(-70.0, 0, 31.0), Vector3(0, 30, 0), "Prop_CompostBin")
 	# The green sign hangs off two posts; without them the plate floated in air.
-	K.sign_label(_world, "Desa Suka Maju", Vector3(-72.0, 1.86, 14.10), 0.0, Vector2(2.8, 0.55), Color("#F5EBD8"), "VillageGreenSign")
 	var green_post := K.world_material("bark.png", Color("#A57F55"), Vector2(1, 2))
 	for sx in [-1.15, 1.15]:
 		K.add_cylinder(_world, "VillageSignPost", 0.075, 2.20, Vector3(-72.0 + sx, 1.10, 13.98), green_post, Vector3.ZERO, 0.09)
 	K.add_box(_world, "VillageSignRail", Vector3(2.60, 0.10, 0.08), Vector3(-72.0, 2.10, 13.98), green_post, Vector3.ZERO, 0.0)
+	K.sign_label(_world, "Desa Suka Maju", Vector3(-72.0, 1.86, 14.10), 0.0, Vector2(2.8, 0.55), Color("#F5EBD8"), "VillageGreenSign")
 	# gravel approach to the church porch, plus a small apron
 	# The church fronts south, so its path leaves the street and curves around the
 	# west gable to reach the porch instead of cutting through the nave.

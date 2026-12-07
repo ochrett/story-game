@@ -164,8 +164,11 @@ static func build_sign(parent: Node3D) -> Node3D:
 	K.add_cylinder(root, "PostCap", 0.055, 0.10, Vector3(1.08, 2.10, 0), Style.flat_lit(Color("#8E6C48")), Vector3.ZERO, 0.072)
 	K.add_box(root, "PostRail", Vector3(2.20, 0.10, 0.07), Vector3(0, 1.36, -0.04), Style.flat_lit(Color("#9A7A52")), Vector3.ZERO, 0.0)
 	K.add_box(root, "Board", Vector3(1.94, 0.72, 0.09), Vector3(0, 1.72, -0.02), K.world_material("door_wood.png", Color("#D2A87C"), Vector2(1.4, 1.0)), Vector3.ZERO, 0.0)
+	# The trim wings start at the board edge; crossed over the face they read
+	# as logs slicing through the lettering.
+	K.add_box(root, "BoardTrim", Vector3(0.10, 0.06, 0.11), Vector3(-1.00, 1.42, -0.02), Style.flat_lit(Color("#B08657")), Vector3.ZERO, 0.0)
+	K.add_box(root, "BoardTrim", Vector3(0.10, 0.06, 0.11), Vector3(1.00, 1.42, -0.02), Style.flat_lit(Color("#B08657")), Vector3.ZERO, 0.0)
 	K.sign_label(root, "JALAN MELATI", Vector3(0, 1.72, 0.045), 0.0, Vector2(1.76, 0.52), Color("#F5EBD8"), "SignPlate")
-	K.add_box(root, "BoardTrim", Vector3(2.06, 0.06, 0.11), Vector3(0, 1.36, -0.02), Style.flat_lit(Color("#B08657")), Vector3.ZERO, 0.0)
 	_blob(root, 1.9)
 	_collider(root, Vector3(2.1, 2.1, 0.2), Vector3(0, 1.05, 0))
 	return root

@@ -10,6 +10,8 @@ const GATE := Vector3(30.0, 0.0, 4.0)
 const HOME_DOOR := Vector3(-79.0, 0.0, -8.45)
 const HOME_PATH := Vector3(-79.0, 0.0, 2.0)
 const CLASSROOM_DOOR := Vector3(11.5, 0.0, -17.95)
+const WALL_MAP_MARKER := Vector3(-2.85, 1.30, -3.05)
+const BOX_MARKER := Vector3(1.6, 0.20, 1.40)
 
 var beat := "1.1"
 var root: Node3D
@@ -37,6 +39,15 @@ func begin(from_beat: String) -> void:
 	SaveManager.save_game()
 	print("CH1 DONE")
 	finished.emit(1)
+
+## Keeps a glowing quest beacon on the spot the player must stand, so an
+## invisible use-point is never a blind corner.
+func _beacon_at(room_id: String, at: Vector3) -> void:
+	if room_id == "":
+		return
+	if SceneFlow.current_room != room_id:
+		return
+	QuestManager.set_objective("", "", at, "Interact")
 
 func _cleanup() -> void:
 	QuestManager.clear_objective()
@@ -89,7 +100,7 @@ func _beat_1_3() -> void:
 	_quest("Study the wall map at the front of the classroom.", "Geography: Desa and Kota", _spot("Spot_WallMap"), "Wall map")
 	# Marker sits on the floor directly under the map, so the beacon and the
 	# glowing spot line up with the poster instead of the far corner.
-	await _interact("Study the wall map", _spot("Spot_WallMap") + Vector3(0.0, -0.95, 0.85), "classroom_x4")
+	await _interact("Study the wall map", WALL_MAP_MARKER, "classroom_x4")
 	await _minigame(Ch1GeographyMap.new())
 	_quest("Take your seat in the back row, window side.", "Sit at desk R4-C6", _spot("Spot_SeatIndah"), "Your seat")
 	await _reach(_spot("Spot_SeatIndah"), 1.6)
@@ -116,7 +127,7 @@ func _beat_1_4() -> void:
 	_quest("Rest for the evening. Your parents have a surprise.", "Look at the box on the table", _spot("Spot_BoxUnmarked"), "Box")
 	# Stand on the far side of the table so her head is not between the camera
 	# and the box during the cutscene.
-	await _interact("Look at the box", _spot("Spot_BoxUnmarked") + Vector3(0.0, -0.55, -0.95), "indah_home")
+	await _interact("Look at the box", BOX_MARKER, "indah_home")
 
 func _beat_1_5() -> void:
 	await SceneFlow.show_title_card("A few days later...", "", 1.9)
@@ -317,6 +328,7 @@ func _interact(prompt: String, at: Vector3, room_id: String) -> void:
 	if room_id != "" and SceneFlow.current_room != room_id:
 		return
 	var used := [false]
+	_beacon_at(room_id, at)
 	var marker := InteractableProp.new()
 	marker.position = at
 	marker.prompt = prompt

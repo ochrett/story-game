@@ -44,6 +44,15 @@ func begin(from_beat: String) -> void:
 	print("CH2 DONE")
 	finished.emit(2)
 
+## Keeps a glowing quest beacon on the spot the player must stand, so an
+## invisible use-point is never a blind corner.
+func _beacon_at(room_id: String, at: Vector3) -> void:
+	if room_id == "":
+		return
+	if SceneFlow.current_room != room_id:
+		return
+	QuestManager.set_objective("", "", at, "Interact")
+
 func _cleanup() -> void:
 	QuestManager.clear_objective()
 	DialogueManager.clear_bubbles()
@@ -262,6 +271,9 @@ func _beat_2_9() -> void:
 	_visible("bu_sari", "Bu Sari", bu_sari_at, _yaw_to(bu_sari_at, table), "face_adult_kind.png", [])
 	var dimas := _visible("dimas", "Dimas", dimas_at, _yaw_to(dimas_at, table), "face_teen_smug.png", [])
 	var rizki := _visible("rizki", "Rizki", rizki_at, _yaw_to(rizki_at, table), "face_teen_smug.png", [])
+	# Beacon first, walk-in second: the empty table used to give no hint that
+	# it was the next stop.
+	_beacon_at("staff_room", table + Vector3(0.0, 0.0, 1.0))
 	await _reach(table + Vector3(0.0, 0.0, 1.4), 2.2)
 	CutsceneDirector.begin()
 	AudioManager.play_music("music_hope.wav")
@@ -354,6 +366,7 @@ func _interact(prompt: String, at: Vector3, room_id: String) -> void:
 	if room_id != "" and SceneFlow.current_room != room_id:
 		return
 	var used := [false]
+	_beacon_at(room_id, at)
 	var marker := InteractableProp.new()
 	marker.position = at
 	marker.prompt = prompt
@@ -438,9 +451,19 @@ func _visible(character_id: String, display: String, at: Vector3, yaw: float, fa
 	holder.add_child(actor)
 	actor.setup(character_id, display, visual, face)
 	actor.set_lines(lines)
+	# Talkable cast get a small floor ring so "press E" is visible in the world.
+	if not lines.is_empty():
+		holder.add_child(_cast_ring(at))
 	_extras.append(visual)
 	_extras.append(actor)
 	return visual
+
+func _cast_ring(at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "CastRing"
+	root.position = Vector3(at.x, 0.02, at.z)
+	root.add_child(InteractableProp.make_ring(Color("#8FC7D6"), 0.50))
+	return root
 
 func _set_face(node: Node3D, texture_name: String) -> void:
 	if node == null or not is_instance_valid(node) or texture_name == "":

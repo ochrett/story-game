@@ -15,6 +15,7 @@ var closable := true
 ## Reading windows (demos and diagrams) stay up this long before a skip counts.
 var min_skip_seconds := 0.0
 var _opened_msec := 0
+var _footer_hint: Label = null
 ## Layout knobs: "center" is the reading card; "bottom" leaves the 3D world
 ## visible above the card, which the fluid lab needs to show its apparatus.
 var card_anchor := "center"
@@ -80,7 +81,7 @@ func add_button(text: String, on_press: Callable, primary := false) -> Button:
 	return button
 
 func add_continue(text := "Continue") -> Button:
-	var button := add_button(text, func() -> void: close(0), true)
+	var button := add_button(text, func() -> void: _request_close(0), true)
 	if min_skip_seconds > 0.0:
 		button.disabled = true
 		# Weak capture: the quiz can close before the reading timer fires, and a
@@ -94,7 +95,7 @@ func add_continue(text := "Continue") -> Button:
 
 ## True once the reading window has been on screen long enough to earn a skip.
 func can_skip() -> bool:
-	return float(Time.get_ticks_msec() - _opened_msec) / 1000.0 >= min_skip_seconds
+	return elapsed_seconds() >= min_skip_seconds
 
 func close(result := 0) -> void:
 	# A reading window cannot be dismissed before its timer has run out, no
@@ -123,6 +124,26 @@ func _autoplay() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not closable:
 		return
-	if event.is_action_pressed("ui_cancel") and can_skip():
-		close(0)
+	if event.is_action_pressed("ui_cancel"):
+		if can_skip():
+			_request_close(0)
+		# Swallow Escape either way: an unhandled cancel must not leak to the
+		# scene behind an unskippable quiz.
 		get_viewport().set_input_as_handled()
+
+## Button path. Until a reading window's timer is up the press says why it
+## cannot be dismissed yet instead of looking broken.
+func _request_close(result := 0) -> void:
+	if can_skip():
+		_close_now(result)
+	elif _footer_hint == null:
+		_footer_hint = Label.new()
+		_footer_hint.name = "SkipHint"
+		_footer_hint.add_theme_color_override("font_color", CreamUI.ALERT)
+		_footer_hint.text = "Read this through - it can be skipped in %d s." % int(ceil(min_skip_seconds - elapsed_seconds()))
+		footer.add_child(_footer_hint)
+	else:
+		_footer_hint.text = "Read this through - it can be skipped in %d s." % int(ceil(min_skip_seconds - elapsed_seconds()))
+
+func elapsed_seconds() -> float:
+	return float(Time.get_ticks_msec() - _opened_msec) / 1000.0

@@ -48,6 +48,15 @@ func _yaw_to(from: Vector3, target: Vector3) -> float:
 	var dir := target - from
 	return rad_to_deg(atan2(-dir.x, -dir.z))
 
+## Keeps a glowing quest beacon on the spot the player must stand, so an
+## invisible use-point is never a blind corner.
+func _beacon_at(room_id: String, at: Vector3) -> void:
+	if room_id == "":
+		return
+	if SceneFlow.current_room != room_id:
+		return
+	QuestManager.set_objective("", "", at, "Interact")
+
 func _cleanup() -> void:
 	QuestManager.clear_objective()
 	DialogueManager.clear_bubbles()
@@ -122,8 +131,13 @@ func _beat_3_3() -> void:
 	await SceneFlow.teleport_village("Spawn_IndahHome_2")
 	# Delivered onto the path a couple of metres short of the porch, so the
 	# player is not standing in the door when the pickup prompt appears.
-	_spawn_prop("res://scenes/props/prop_newspaper.tscn", Vector3(-78.95, 0.16, -4.55), "Prop_PorchNewspaper")
-	_spawn_prop("res://scenes/props/prop_booklet.tscn", Vector3(-78.05, 0.16, -4.75), "Prop_PorchBooklet")
+	var paper := _spawn_prop("res://scenes/props/prop_newspaper.tscn", Vector3(-78.95, 0.16, -4.55), "Prop_PorchNewspaper")
+	var book := _spawn_prop("res://scenes/props/prop_booklet.tscn", Vector3(-78.05, 0.16, -4.75), "Prop_PorchBooklet")
+	# Soft gold rings so the two paper props on the path read as a pickup.
+	if paper:
+		paper.add_child(InteractableProp.make_ring(Color("#F2C66D"), 0.62))
+	if book:
+		book.add_child(InteractableProp.make_ring(Color("#F2C66D"), 0.62))
 	_quest("Collect the delivered newspaper and Mini Science Guidebook from the porch.", "Pick up the delivery", PORCH_SPOT, "Porch")
 	var picked := await _porch_pickup()
 	if not picked:
@@ -158,9 +172,10 @@ func _beat_3_4() -> void:
 	_stage_bike(HOME_GATE, 90.0)
 	await _ride("Home to Post Office", HOME_GATE, POST_OFFICE_GATE, 0.0)
 	await _say("ride_post_office")
-	# Pak Sigit stands behind his counter from the moment the player arrives,
+	# Pak Sigit stands at the side counter from the moment the player arrives,
 	# so the order to "Talk to Pak Sigit" has someone to talk to.
-	var sigit := _visible("pak_sigit", "Pak Sigit", _spot("Spot_NPC_PakSigit_Counter"), 180.0, "face_adult_kind.png", [Chapter3Dialogue.line("pak_sigit_after")])
+	var sigit_at := _spot("Spot_NPC_PakSigit_Counter")
+	var sigit := _visible("pak_sigit", "Pak Sigit", sigit_at, _yaw_to(sigit_at, _spot("Spot_PostCounter")), "face_adult_kind.png", [Chapter3Dialogue.line("pak_sigit_after")])
 	_quest("Submit the chemical report to Pak Sigit at the counter.", "Talk to Pak Sigit", _spot("Spot_PostCounter"), "Post counter")
 	await _reach(_spot("Spot_PostCounter"), 2.4)
 	await _interact("Submit the report to Pak Sigit", _spot("Spot_PostCounter") + Vector3(0.0, 0.9, 0.3), "")
@@ -338,7 +353,9 @@ func _beat_3_8() -> void:
 	AudioManager.play_music("music_ending.wav", 1.2)
 	AudioManager.play_ambience("amb_warehouse.wav")
 	_quest("Join the workshop circle in the school warehouse.", "Stand on the workshop mat", _spot("Spot_WarehouseShelves"), "Workshop mat")
-	await _reach(_spot("Spot_WarehouseShelves"), 2.5)
+	# The mat is the trigger, not the whole back of the shed: from the spawn
+	# door it is two metres in, so a wide radius fired the scene at the door.
+	await _reach(_spot("Spot_WarehouseShelves"), 1.6)
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_Warehouse"]
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
@@ -514,6 +531,7 @@ func _interact(prompt: String, at: Vector3, room_id: String) -> void:
 	if room_id != "" and SceneFlow.current_room != room_id:
 		return
 	var used := [false]
+	_beacon_at(room_id, at)
 	var marker := InteractableProp.new()
 	marker.position = at
 	marker.prompt = prompt
@@ -532,6 +550,7 @@ func _porch_pickup() -> bool:
 	if holder == null:
 		return false
 	var used := [false]
+	_beacon_at("", PORCH_SPOT)
 	var marker := InteractableProp.new()
 	marker.position = PORCH_SPOT
 	marker.prompt = "Pick up the newspaper and guidebook"
@@ -607,9 +626,19 @@ func _visible(character_id: String, display: String, at: Vector3, yaw: float, fa
 	holder.add_child(actor)
 	actor.setup(character_id, display, visual, face)
 	actor.set_lines(lines)
+	# Talkable cast get a small floor ring so "press E" is visible in the world.
+	if not lines.is_empty():
+		holder.add_child(_cast_ring(at))
 	_extras.append(visual)
 	_extras.append(actor)
 	return visual
+
+func _cast_ring(at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "CastRing"
+	root.position = Vector3(at.x, 0.02, at.z)
+	root.add_child(InteractableProp.make_ring(Color("#8FC7D6"), 0.50))
+	return root
 
 func _set_face(node: Node3D, texture_name: String) -> void:
 	if node == null or not is_instance_valid(node) or texture_name == "":
