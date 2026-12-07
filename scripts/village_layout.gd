@@ -146,7 +146,8 @@ const DOORS := [
 	{"name": "Door_IndahHome_to_Village", "room": "indah_home", "pos": Vector3(0.0, 0.0, -3.96), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_IndahHome_2"},
 	{"name": "Door_Village_to_ClassroomX4", "room": "", "pos": Vector3(11.5, 0.0, -17.95), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/world/interiors/classroom_x4.tscn", "spawn": "Spawn_ClassroomX4_1"},
 	{"name": "Door_ClassroomX4_to_Village", "room": "classroom_x4", "pos": Vector3(-5.96, 0.0, 1.2), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_ClassroomX4_2"},
-		{"name": "Door_Corridor_to_Village", "room": "school_corridor", "pos": Vector3(-19.96, 0.0, 0.0), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_Corridor_2"},
+	{"name": "Door_Corridor_to_Village", "room": "school_corridor", "pos": Vector3(-19.96, 0.0, 0.0), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_Corridor_2"},
+	{"name": "Door_Village_to_Corridor", "room": "", "pos": Vector3(9.0, 0.0, -17.975), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/world/interiors/school_corridor.tscn", "spawn": "Spawn_Corridor_1"},
 	{"name": "Door_Village_to_StaffRoom", "room": "", "pos": Vector3(12.5, 0.0, -30.95), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/world/interiors/staff_room.tscn", "spawn": "Spawn_StaffRoom_1"},
 	{"name": "Door_StaffRoom_to_Village", "room": "staff_room", "pos": Vector3(-6.46, 0.0, 1.4), "yaw": 90.0, "width": 1.4, "height": 2.2, "to": "res://scenes/main.tscn", "spawn": "Spawn_StaffRoom_2"},
 	{"name": "Door_Village_to_BKRoom", "room": "", "pos": Vector3(24.5, 0.0, -30.95), "yaw": 0.0, "width": 1.4, "height": 2.2, "to": "res://scenes/world/interiors/bk_room.tscn", "spawn": "Spawn_BKRoom_1"},
@@ -178,7 +179,7 @@ const SPOTS := [
 
 	{"room": "", "name": "Spawn_IndahHome_2", "pos": Vector3(-79.0, 0.0, -7.4)},
 	{"room": "", "name": "Spawn_ClassroomX4_2", "pos": Vector3(11.5, 0.0, -17.0)},
-	{"room": "", "name": "Spawn_Corridor_2", "pos": Vector3(5.2, 0.0, -16.4)},
+	{"room": "", "name": "Spawn_Corridor_2", "pos": Vector3(9.0, 0.0, -17.2)},
 	{"room": "", "name": "Spawn_StaffRoom_2", "pos": Vector3(12.5, 0.0, -30.2)},
 	{"room": "", "name": "Spawn_BKRoom_2", "pos": Vector3(24.5, 0.0, -30.2)},
 	{"room": "", "name": "Spawn_ScienceLab_2", "pos": Vector3(38.0, 0.0, -30.2)},

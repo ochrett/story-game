@@ -54,10 +54,10 @@ func interact(_who: Node) -> void:
 		var to := player.global_position - global_position
 		rotation.y = atan2(-to.x, -to.z)
 	if _face:
-		_face.texture = Style.texture("face_happy.png")
+		Style.set_face_texture(_face, "face_happy.png")
 		await get_tree().create_timer(1.6).timeout
 		if _face:
-			_face.texture = Style.texture(face_texture)
+			Style.set_face_texture(_face, face_texture)
 
 func _build() -> void:
 	var body_shape := CollisionShape3D.new()
@@ -178,10 +178,10 @@ func _process(delta: float) -> void:
 	if _blink <= 0.0:
 		_blink = randf_range(2.5, 5.0)
 		if _face and _talk_timer <= 0.0:
-			_face.texture = Style.texture("face_blink.png")
+			Style.set_face_texture(_face, "face_blink.png")
 			await get_tree().create_timer(0.13).timeout
 			if _face and _talk_timer <= 0.0:
-				_face.texture = Style.texture(face_texture)
+				Style.set_face_texture(_face, face_texture)
 	_shadow_tick -= delta
 	if _shadow and _shadow_tick <= 0.0:
 		_shadow_tick = 0.15

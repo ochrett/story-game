@@ -561,7 +561,7 @@ func _build_school_corridor() -> void:
 	K.add_box(corridor, "BackWall_Lintel", Vector3(1.55, h - 2.2, 0.20), Vector3(11.5, (h + 2.2) * 0.5, cz - d * 0.5), back_mat, Vector3.ZERO, 2.0)
 	var win_mat := K.world_material("plaster.png", Color("#BBD9E4"), Vector2(1, 1), Color("#2C5D7A") * 0.20)
 	for i in range(6):
-		var wx := 9.0 + float(i) * 6.4
+		var wx := 12.2 + float(i) * 6.4
 		K.add_box(corridor, "CorridorWindow", Vector3(1.8, 0.85, 0.05), Vector3(wx, 1.95, cz - d * 0.5 + 0.11), win_mat, Vector3.ZERO, 0.0)
 		K.add_box(corridor, "CorridorWindowFrame", Vector3(2.0, 0.95, 0.05), Vector3(wx, 1.95, cz - d * 0.5 + 0.09), Style.flat_lit(Color("#E8DCC4")), Vector3.ZERO, 0.0)
 	# open colonnade on the south face
@@ -590,12 +590,20 @@ func _build_school_corridor() -> void:
 		var sx := 6.0 + float(i) * 4.0 + 2.0
 		K.add_box(corridor, "CorridorRoof", Vector3(4.08, 0.13, d + 0.8), Vector3(sx, h + 0.115, cz), K.world_material("roof_terracotta.png", Color("#B97452"), Vector2(2, 1)), Vector3.ZERO, 1.0)
 	K.add_box(corridor, "CorridorFascia", Vector3(w, 0.13, 0.10), Vector3(cx, h + 0.03, cz + d * 0.5 + 0.38), K.world_material("plaster.png", Color("#E4D6BA"), Vector2(8, 1)), Vector3.ZERO, 2.0)
-	# Solid west end wall. It used to hold a lone door frame that teleported the
-	# player into the corridor interior while they were already standing in the
-	# colonnade, which read as a magic door next to Classroom X-4. The corridor
-	# is now a plain covered walkway the player simply walks along.
+	# Solid west end wall, so the walkway reads as one closed covered passage.
 	var wall_mat := K.world_material("school_plaster.png", Color("#F4ECDD"), Vector2(2, 3))
 	K.add_box(corridor, "WestWall", Vector3(0.18, h, d), Vector3(cx - w * 0.5 + 0.09, h * 0.5, cz), wall_mat, Vector3.ZERO, 0.0)
+	# The way back out to the school yard, set into the back wall between the
+	# classroom entrance and the first window. VillageLayout.DOORS owns the
+	# interaction marker, so the frame and sign are built on that same spot:
+	# a closed door the player can find, never a walk-through hole.
+	for spec in L.DOORS:
+		if String(spec["name"]) != "Door_Village_to_Corridor":
+			continue
+		var dp: Vector3 = spec["pos"]
+		var dy := float(spec["yaw"])
+		K.build_door_frame(corridor, "CorridorDoorFrame", Vector3(dp.x, 0.0, dp.z + 0.13), float(spec["width"]), float(spec["height"]), dy, String(spec["to"]), String(spec["spawn"]), String(spec["name"]))
+		K.sign_label(corridor, "SCHOOL CORRIDOR", Vector3(dp.x, 2.60, dp.z + 0.30), dy, Vector2(2.6, 0.52), Color("#F7F0DC"), "CorridorDoorSign")
 	# floor and back-wall collision, split around the classroom doorway
 	var body := K.make_static_body(corridor, "Collider", 1, 0)
 	K.add_collision_box(body, Vector3(w, 0.08, d), Vector3(cx, 0.0, cz))

@@ -195,10 +195,10 @@ func _process(delta: float) -> void:
 	if _blink_timer <= 0.0:
 		_blink_timer = randf_range(2.5, 5.5)
 		if _face:
-			_face.texture = Style.texture("face_blink.png")
+			Style.set_face_texture(_face, "face_blink.png")
 		await get_tree().create_timer(0.14).timeout
 		if _face:
-			_face.texture = Style.texture(_face_tex)
+			Style.set_face_texture(_face, _face_tex)
 
 	_update_shadow(p, delta)
 
@@ -236,4 +236,4 @@ func set_expression(kind: String) -> void:
 		"blink":
 			tex = "face_blink.png"
 	_face_tex = tex
-	_face.texture = Style.texture(tex)
+	Style.set_face_texture(_face, tex)

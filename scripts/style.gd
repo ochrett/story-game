@@ -211,6 +211,28 @@ static func ground_quad(parent: Node, tex_name: String, pos: Vector3, size: Vect
 	parent.add_child(mi)
 	return mi
 
+## The face quad follows the same diorama curve as the body meshes. A plain
+## Sprite3D does not, so the head bends away from the camera while the face
+## stays behind and ends up floating above the skull at distance.
+static func face_material(tex: Texture2D) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/face_sprite.gdshader") as Shader
+	m.set_shader_parameter("albedo_tex", tex)
+	return m
+
+static func apply_face_material(sprite: Sprite3D) -> void:
+	if sprite == null:
+		return
+	sprite.material_override = face_material(sprite.texture)
+
+static func set_face_texture(sprite: Sprite3D, tex_name: String) -> void:
+	if sprite == null:
+		return
+	sprite.texture = texture(tex_name)
+	var m := sprite.material_override as ShaderMaterial
+	if m != null:
+		m.set_shader_parameter("albedo_tex", sprite.texture)
+
 static func face_sprite(parent: Node, tex_name: String, pos: Vector3, size: float, node_name: String = "Face") -> Sprite3D:
 	var s := Sprite3D.new()
 	s.name = node_name
@@ -224,6 +246,7 @@ static func face_sprite(parent: Node, tex_name: String, pos: Vector3, size: floa
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	s.no_depth_test = false
 	parent.add_child(s)
+	apply_face_material(s)
 	return s
 
 static func flat_label(parent: Node, text: String, pos: Vector3, size: int = 48, color: Color = Color.WHITE) -> Label3D:

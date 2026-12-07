@@ -15,6 +15,7 @@ const SCIENCE_DOOR := Vector3(38.0, 0.0, -30.95)
 const BK_DOOR := Vector3(24.5, 0.0, -30.95)
 const STAFF_DOOR := Vector3(12.5, 0.0, -30.95)
 const CORRIDOR_EAST := Vector3(16.0, 0.0, 0.0)
+const CORRIDOR_DOOR := Vector3(9.0, 0.0, -17.55)
 
 var beat := "2.1"
 var root: Node3D
@@ -196,9 +197,9 @@ func _beat_2_7() -> void:
 	print("CH2 LAB CHECK %d" % result)
 	AudioManager.play_sfx("sfx_plunger.wav", -6.0)
 	await _say("pak_hendra_lab")
-	_quest("Read the new direct message on your tablet.", "Walk into the school corridor", Vector3(5.98, 0.0, -16.4), "Corridor")
+	_quest("Read the new direct message on your tablet.", "Walk into the school corridor", CORRIDOR_DOOR, "Corridor door")
 	await _goto_village("Spawn_ScienceLab_2")
-	await _reach(Vector3(5.98, 0.0, -16.4), 2.5)
+	await _reach(CORRIDOR_DOOR, 2.5)
 	await _goto_room("school_corridor", "Spawn_Corridor_1")
 	AudioManager.play_music("music_worry.wav")
 	var overlay := _open_chat()

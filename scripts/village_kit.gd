@@ -281,6 +281,10 @@ static func place_character(parent: Node, char_name: String, pos: Vector3, rot_d
 	n.rotation_degrees = rot_deg
 	n.set_meta("character_id", char_name)
 	parent.add_child(n)
+	# The baked character scenes carry a flat Sprite3D face; give it the same
+	# diorama curve as the body so it stays on the head away from the camera.
+	for node in n.find_children("*", "Sprite3D", true, false):
+		Style.apply_face_material(node as Sprite3D)
 	if idle:
 		n.add_child(NPC_IDLE_LOOK.new())
 	return n
