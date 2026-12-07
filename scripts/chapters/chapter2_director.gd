@@ -73,7 +73,13 @@ func _beat_2_1() -> void:
 	# door with no quest or marker telling them to do it.
 	SceneFlow.teleport_room("classroom_x4", "Spawn_ClassroomX4_1")
 	await get_tree().process_frame
+	# The spawn sits beside the exit door and the title card holds for two
+	# seconds with the player free to move. One tap of E there sent the whole
+	# opening scene - and the three students in it - out into the yard.
+	if player != null and is_instance_valid(player):
+		player.set_controls(false)
 	await SceneFlow.show_title_card("CHAPTER 2", "Words That Spread", 2.0)
+	_room_guard("classroom_x4", "Spawn_ClassroomX4_1")
 	AudioManager.play_music("music_worry.wav")
 	AudioManager.play_ambience("amb_classroom.wav")
 	CutsceneDirector.begin()
@@ -232,17 +238,23 @@ func _beat_2_7() -> void:
 
 func _beat_2_8() -> void:
 	await _goto_room("bk_room", "Spawn_BKRoom_1")
-	_quest("Sit with Bu Sari and report what happened.", "Take a seat in the counselling room", _spot("Spot_BKChairs"), "BK room")
-	await _reach(_spot("Spot_BKChairs"), 2.2)
-	AudioManager.play_music("music_hope.wav")
-	CutsceneDirector.begin()
 	var chair := _spot("Spot_BKChairs")
 	var sari_at := chair + Vector3(0.9, 0.0, -0.7)
+	# Bu Sari is already waiting when the door opens. She used to be created
+	# only once the cutscene took the camera, so the seat the quest arrow
+	# pointed at looked empty the whole way across the room.
+	var sari := _visible("bu_sari", "Bu Sari", sari_at, _yaw_to(sari_at, chair), "face_adult_kind.png", [])
+	_quest("Sit with Bu Sari and report what happened.", "Take a seat in the counselling room", chair, "BK room")
+	await _reach(chair, 2.2)
+	AudioManager.play_music("music_hope.wav")
+	CutsceneDirector.begin()
 	var indah_at := chair
 	var seated := CutsceneDirector.player_node()
 	if seated != null:
 		indah_at = seated.global_position
-	_visible("bu_sari", "Bu Sari", sari_at, _yaw_to(sari_at, indah_at), "face_adult_kind.png", [])
+	if sari != null and is_instance_valid(sari):
+		# She turns to the student who has just sat down beside her.
+		sari.rotation.y = deg_to_rad(_yaw_to(sari_at, indah_at))
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_BKRoom"]
 	CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
 	await _say("bu_sari_report")
@@ -436,6 +448,18 @@ func _goto_room(room_id: String, spawn: String) -> void:
 		waited += get_process_delta_time()
 		if waited > 300.0:
 			break
+	# Let the door fade finish: it ends by handing the player their controls,
+	# and a scene camera taken before that would be overridden on the next
+	# frame (or simply left behind by an exit).
+	while SceneFlow.is_transitioning():
+		await get_tree().process_frame
+
+## A classroom beat must run inside the classroom: staging it from the yard
+## put the students and the camera down on the school grass instead.
+func _room_guard(room_id: String, spawn: String) -> void:
+	if room_id == "" or SceneFlow.current_room == room_id:
+		return
+	SceneFlow.teleport_room(room_id, spawn)
 
 func _yaw_to(from: Vector3, target: Vector3) -> float:
 	var dir := target - from

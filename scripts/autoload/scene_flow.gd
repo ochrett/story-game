@@ -51,6 +51,9 @@ var _card_title: Label
 var _card_sub: Label
 var _pause: CanvasLayer
 var _busy := false
+## True only for the fade of a door transition, so a beat can wait for the
+## player to actually be standing in the new room before it starts a scene.
+var _door_busy := false
 var _door_nodes: Array = []
 var _spawn_override := ""
 
@@ -210,6 +213,7 @@ func _launch(chapter: int, beat: String) -> void:
 	if _busy:
 		return
 	_busy = true
+	_door_busy = false
 	wants_gameplay = true
 	GameState.playing = true
 	GameState.chapter = chapter
@@ -228,6 +232,7 @@ func return_to_menu() -> void:
 	if _busy:
 		return
 	_busy = true
+	_door_busy = false
 	close_pause()
 	if runner != null and is_instance_valid(runner):
 		runner.queue_free()
@@ -323,9 +328,9 @@ func prompt_for_door(door: Dictionary) -> String:
 	return "Enter " + String(ROOM_LABELS.get(room_id, "the building"))
 
 func use_door(door: Dictionary) -> void:
-	if _busy or root == null:
+	if _busy or _door_busy or root == null:
 		return
-	_busy = true
+	_door_busy = true
 	transition_started.emit()
 	var target_scene := String(door.get("to", ""))
 	var spawn := String(door.get("spawn", ""))
@@ -344,9 +349,18 @@ func use_door(door: Dictionary) -> void:
 	await get_tree().process_frame
 	await fade_in(0.32)
 	if player:
-		player.call("set_controls", true)
-	_busy = false
+		# A beat can start its cutscene while the fade is still running. The
+		# cutscene's lock is the newer intent, so the fade must not hand the
+		# player back to free roam (that let them slip back out the door in
+		# the middle of a scene and run the rest of it outside).
+		player.call("set_controls", not CutsceneDirector.is_active())
+	_door_busy = false
 	transition_finished.emit()
+
+## True while a door is fading in or out. Directors check it before they
+## take the camera, so the fade's own control restore never lands mid-scene.
+func is_transitioning() -> bool:
+	return _door_busy
 
 func _enter_room(room_id: String, spawn: String) -> void:
 	if root == null or not root.has_method("enter_room"):

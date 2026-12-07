@@ -748,8 +748,12 @@ func _build_recycling_yard() -> void:
 	# open gate and low corrugated fence
 	var metal := K.world_material("metal_brushed.png", Color("#6E7C7A"), Vector2(1, 3))
 	var corr := K.world_material("roof_weathered_blue.png", Color("#859590"), Vector2(2, 2))
+	# The two brick runs flanking the apron read as walls, so they must stop the
+	# player too; the old version was mesh-only and walked straight through.
+	var wall_body := K.make_static_body(yard, "YardWallCollider", 1, 0)
 	for side in [-1.0, 1.0]:
 		K.add_box(yard, "YardFence", Vector3(0.12, 1.25, 4.0), Vector3(79.0 + side * 6.0, 0.625, 30.0), corr, Vector3.ZERO, 2.0)
+		K.add_collision_box(wall_body, Vector3(0.12, 1.25, 4.0), Vector3(79.0 + side * 6.0, 0.625, 30.0))
 		K.add_box(yard, "GatePillar", Vector3(0.24, 2.2, 0.24), Vector3(79.0 + side * 2.0, 1.1, 27.0), metal, Vector3.ZERO, 0.0)
 	K.add_box(yard, "RecyclingGateBeam", Vector3(4.0, 0.14, 0.18), Vector3(79.0, 2.28, 27.0), metal, Vector3.ZERO, 1.0)
 	# The board hangs between the two pillars so it is never a floating plate.

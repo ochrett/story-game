@@ -139,6 +139,7 @@ func _beat_1_4() -> void:
 	# leave the player with no quest telling them to go home.
 	_quest("Head home to tell Ibu Sri and Pak Darto about the exam.", "Go home through the village", HOME_DOOR, "Indah house")
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
+	_room_guard("indah_home", "Spawn_IndahHome_1")
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeInterior"]
 	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
@@ -152,7 +153,11 @@ func _beat_1_4() -> void:
 	await _interact("Look at the box", BOX_MARKER, "indah_home")
 
 func _beat_1_5() -> void:
+	# The card lifts onto the house, so the player has to already be inside it:
+	# the laptop reveal used to play out in the yard when she walked back out.
+	_room_guard("indah_home", "Spawn_IndahHome_1")
 	await SceneFlow.show_title_card("A few days later...", "", 1.9)
+	_room_guard("indah_home", "Spawn_IndahHome_1")
 	CutsceneDirector.begin()
 	var box := _prop_node("Prop_BoxUnmarked")
 	var at := _spot("Spot_BoxUnmarked") if box == null else box.global_position
@@ -181,6 +186,7 @@ func _beat_1_5() -> void:
 	_quest("Take the used laptop to your study desk and check its condition.", "Open the laptop", _spot("Spot_Laptop"), "Laptop")
 
 func _beat_1_6() -> void:
+	_room_guard("indah_home", "Spawn_IndahHome_1")
 	_quest("Check the used laptop on your study desk.", "Open the used laptop", _spot("Spot_Laptop"), "Laptop")
 	await _interact("Open the used laptop", _spot("Spot_Laptop") + Vector3(-0.6, -0.7, 0.5), "indah_home")
 	AudioManager.play_sfx("sfx_laptop_open.wav", -3.0)
@@ -403,9 +409,23 @@ func _goto_room(room_id: String, spawn: String) -> void:
 		waited += get_process_delta_time()
 		if waited > 300.0:
 			break
+	# The door fade still has its fade-in to finish, and the end of that fade
+	# hands the player back their controls. Wait it out, so the cutscene that
+	# follows is the last thing to touch them and the door stays shut.
+	while SceneFlow.is_transitioning():
+		await get_tree().process_frame
 
 func _goto_village(spawn: String) -> void:
 	await _goto_room("", spawn)
+
+## A house beat must run inside the house. If the player slipped back out,
+## the interior camera framed the yard and the laptop, the battery and the
+## box were staged at interior coordinates out in the village, where they
+## floated over the lane for the rest of the chapter. Pull her back in.
+func _room_guard(room_id: String, spawn: String) -> void:
+	if room_id == "" or SceneFlow.current_room == room_id:
+		return
+	SceneFlow.teleport_room(room_id, spawn)
 
 ## The old ambient actors were invisible interaction points: they had a name
 ## and dialogue but no model. Every ambient actor now owns a real character

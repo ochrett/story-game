@@ -147,6 +147,10 @@ func _beat_3_3() -> void:
 		await _beat_3_2()
 		picked = await _porch_pickup()
 	print("CH3 PORCH PICKED %s" % str(picked))
+	# Both models and their gold pickup rings belong to the porch, not to the
+	# rest of the game: once the delivery is in her bag they are taken away.
+	_despawn(paper)
+	_despawn(book)
 	GameState.add_item("newspaper", "Newspaper", "icon_newspaper.png")
 	GameState.add_item("booklet", "Mini Science Guidebook", "icon_booklet.png")
 	await _say("newspaper_grabbed")
@@ -386,6 +390,17 @@ func _beat_3_8() -> void:
 	var dimas := _visible("dimas", "Dimas", dimas_at, _yaw_to(dimas_at, indah_at), "face_teen_sorry.png", [Chapter3Dialogue.line("dimas_join")])
 	var rizki := _visible("rizki", "Rizki", rizki_at, _yaw_to(rizki_at, indah_at), "face_teen_neutral.png", [Chapter3Dialogue.line("rizki_join")])
 	var sinta := _visible("sinta", "Sinta", sinta_at, _yaw_to(sinta_at, indah_at), "face_happy.png", [Chapter3Dialogue.line("sinta_join")])
+	# The four stay in the shed after the scene. Without this they held the pose
+	# the camera left them in and looked like props while Indah walked out.
+	for friend in [ayu, dimas, rizki, sinta]:
+		if friend == null or not is_instance_valid(friend):
+			continue
+		var look := NPCIdleLook.new()
+		look.amplitude_degrees = 0.0
+		look.notice_radius = 6.5
+		look.turn_speed = 2.2
+		look.linger_seconds = 3.5
+		friend.add_child(look)
 	await _say("ayu_join")
 	await _say("dimas_join")
 	await _say("rizki_join")
@@ -510,6 +525,15 @@ func _spawn_prop(scene_path: String, at: Vector3, node_name: String) -> Node3D:
 	inst.global_position = at
 	_extras.append(inst)
 	return inst
+
+## Frees a staged node the moment the story is done with it instead of at the
+## chapter cleanup, so a prop the player already collected cannot be left
+## standing in the world.
+func _despawn(node: Node) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	_extras.erase(node)
+	node.queue_free()
 
 func _spawn_hooks() -> Node3D:
 	var holder := _holder()
