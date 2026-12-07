@@ -96,6 +96,8 @@ func _find_interactable() -> Node:
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if not (n is Node3D):
 			continue
+		if n.has_method("get_prompt_text") and str(n.call("get_prompt_text")) == "":
+			continue
 		var d := global_position.distance_to((n as Node3D).global_position)
 		if d < best_dist:
 			best_dist = d

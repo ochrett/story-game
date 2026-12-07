@@ -442,6 +442,10 @@ func _build_terraces() -> void:
 	ramp_body.rotation_degrees.x = ramp_angle
 	var water_mat := K.world_material("caustic.png", Color("#74B7A8"), Vector2(3, 2))
 	var bund_mat := K.world_material("plaster.png", Color("#8E7756"), Vector2(4, 2))
+	# Standing water alone read as an unfinished farm; three planting rows per
+	# plot give the terraces something actually growing in them.
+	var crop_a := Style.foliage_material("leaf.png", Color("#8FB05F"), Vector2(3, 1))
+	var crop_b := Style.foliage_material("leaf.png", Color("#A9BE6A"), Vector2(3, 1))
 	# Lower paddies at y=0, upper paddies at y=0.45. Individual quads are <= 9x12 m.
 	for level in [0, 1]:
 		var base_y := 0.0 if level == 0 else upper_h
@@ -456,6 +460,9 @@ func _build_terraces() -> void:
 				water.subdivide_depth = 2
 				var mi := Style.add_mesh(_world, water, water_mat, Vector3(x, base_y + 0.042, z), Vector3.ZERO, Vector3.ONE, "PaddyWater")
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				for crop_row in range(3):
+					var cz := z - 1.15 + float(crop_row) * 1.15
+					K.add_soft_box(_world, "PaddyCrop", Vector3(7.2, 0.34, 0.55), Vector3(x, base_y + 0.20, cz), crop_a if crop_row % 2 == 0 else crop_b, Vector3(0, float(col % 2) * 6.0, 0), 0.55)
 			# transverse and lengthwise bunds; no collider so the walkway is never blocked
 			if row < 2:
 				K.add_box(_world, "PaddyBund", Vector3(35.2, 0.25, 0.42), Vector3(-26.0, base_y + 0.125, z - 2.9), bund_mat, Vector3.ZERO, 2.0)
@@ -661,11 +668,14 @@ func _build_school_sports_corner() -> void:
 	# basketball hoop at the east end of the yard
 	var metal := K.world_material("metal_brushed.png", Color("#7D8583"), Vector2(1, 3))
 	K.add_cylinder(sports, "HoopPole", 0.09, 3.0, Vector3(44.0, 1.5, -8.8), metal, Vector3.ZERO, 0.07)
-	K.add_box(sports, "Backboard", Vector3(0.08, 0.82, 1.25), Vector3(43.9, 2.68, -8.8), K.world_material("plaster.png", Color("#ECE6D8"), Vector2(1, 1)), Vector3.ZERO, 0.0)
+	# The whole hoop faces the yard (+Z): the board is thin in Z and the rim is
+	# horizontal again instead of standing on edge.
+	K.add_box(sports, "Backboard", Vector3(1.25, 0.82, 0.08), Vector3(44.0, 2.68, -8.72), K.world_material("plaster.png", Color("#ECE6D8"), Vector2(1, 1)), Vector3.ZERO, 0.0)
 	var rim := TorusMesh.new()
 	rim.inner_radius = 0.23
 	rim.outer_radius = 0.30
-	var rim_mi := Style.add_mesh(sports, rim, Style.flat_lit(Color("#C46A45")), Vector3(43.55, 2.55, -8.8), Vector3(90, 0, 0), Vector3.ONE, "Rim")
+	var rim_mi := Style.add_mesh(sports, rim, Style.flat_lit(Color("#C46A45")), Vector3(44.0, 2.55, -8.45), Vector3.ZERO, Vector3.ONE, "Rim")
+	K.add_box(sports, "RimArm", Vector3(0.07, 0.07, 0.30), Vector3(44.0, 2.55, -8.62), Style.flat_lit(Color("#B85F3C")), Vector3.ZERO, 0.0)
 	# two wooden football goals
 	for gx in [34.0, 42.0]:
 		K.add_box(sports, "GoalPost", Vector3(0.10, 1.8, 0.10), Vector3(gx - 1.6, 0.9, -4.6), K.world_material("door_wood.png", Color("#E4DAC2"), Vector2(1, 2)), Vector3.ZERO, 0.0)
@@ -700,9 +710,14 @@ func _build_post_office_yard() -> void:
 	var yard := Node3D.new()
 	yard.name = "PostOfficeYard"
 	_world.add_child(yard)
-	# outdoor service counter on the porch
-	K.add_box(yard, "Counter", Vector3(2.2, 0.10, 0.56), Vector3(82.6, 1.02, -2.20), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
-	K.add_box(yard, "CounterFront", Vector3(2.2, 0.92, 0.12), Vector3(82.6, 0.52, -1.89), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	# Service counter on the east side of the building, clear of the porch and
+	# the front wall, with Pak Sigit standing behind it instead of inside it.
+	K.add_box(yard, "Counter", Vector3(0.56, 0.10, 2.20), Vector3(85.6, 1.02, -6.0), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "CounterFront", Vector3(0.12, 0.92, 2.20), Vector3(85.88, 0.52, -6.0), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "CounterCanopy", Vector3(1.70, 0.07, 2.60), Vector3(85.45, 2.34, -6.0), K.world_material("roof_terracotta.png", Color("#AC7457"), Vector2(2, 2)), Vector3.ZERO, 1.0)
+	var counter_post := K.world_material("door_wood.png", Color("#BB9A6C"), Vector2(1, 2))
+	for cz in [-7.22, -4.78]:
+		K.add_box(yard, "CounterPost", Vector3(0.09, 2.34, 0.09), Vector3(86.22, 1.17, cz), counter_post, Vector3.ZERO, 0.0)
 	# red post box, a built fixture at the exact PostBox anchor
 	var post := Node3D.new()
 	post.name = "PostBox"
@@ -740,7 +755,12 @@ func _build_recycling_yard() -> void:
 	K.sign_label(yard, "SORTING YARD", Vector3(79.0, 1.98, 27.12), 0.0, Vector2(3.9, 0.44), Color("#F3EAD7"), "RecyclingSign")
 	# weighbridge beside the spur
 	K.add_box(yard, "Weighbridge", Vector3(3.4, 0.10, 1.7), Vector3(64.8, 0.05, 23.0), K.world_material("metal_brushed.png", Color("#8C928D"), Vector2(2, 1)), Vector3.ZERO, 2.0)
-	K.sign_label(yard, "WEIGHBRIDGE", Vector3(64.8, 1.1, 23.0), 90.0, Vector2(1.8, 0.34), Color("#E7DDC7"), "WeighbridgeSign")
+	# The plate faces the yard approach (+Z) and stands on two short posts so it
+	# is not a floating label turned edge-on to everyone walking in.
+	K.sign_label(yard, "WEIGHBRIDGE", Vector3(64.8, 1.42, 23.0), 0.0, Vector2(1.8, 0.34), Color("#E7DDC7"), "WeighbridgeSign")
+	var weigh_post := K.world_material("metal_brushed.png", Color("#6E7674"), Vector2(1, 2))
+	for sx in [-0.86, 0.86]:
+		K.add_box(yard, "WeighbridgePost", Vector3(0.07, 1.32, 0.07), Vector3(64.8 + sx, 0.76, 22.94), weigh_post, Vector3.ZERO, 0.0)
 	# material yard beside the school garden, at the exact ScrapPile anchor
 	K.subdivided_plane(yard, Vector2(12.0, 8.0), Vector2i(4, 3), "dirt.png", Color("#AFA58F"), Vector3(56.0, 0.026, -31.0), "ScrapYard")
 	K.place_prop(_world, "prop_ewaste_pile.tscn", Vector3(56.0, 0, -32.0), Vector3(0, 15, 0), "Prop_ScrapPile")
@@ -773,7 +793,12 @@ func _build_village_green() -> void:
 	K.place_prop(_world, "prop_bench.tscn", Vector3(-56.0, 0, 20.0), Vector3(0, 270, 0), "Prop_Bench_GreenA")
 	K.place_prop(_world, "prop_bench.tscn", Vector3(-36.0, 0, 24.0), Vector3(0, 250, 0), "Prop_Bench_GreenB")
 	K.place_prop(_world, "prop_compost_bin.tscn", Vector3(-70.0, 0, 31.0), Vector3(0, 30, 0), "Prop_CompostBin")
-	K.sign_label(_world, "Desa Suka Maju", Vector3(-72.0, 1.25, 14.1), 0.0, Vector2(2.8, 0.55), Color("#F5EBD8"), "VillageGreenSign")
+	# The green sign hangs off two posts; without them the plate floated in air.
+	K.sign_label(_world, "Desa Suka Maju", Vector3(-72.0, 1.86, 14.10), 0.0, Vector2(2.8, 0.55), Color("#F5EBD8"), "VillageGreenSign")
+	var green_post := K.world_material("bark.png", Color("#A57F55"), Vector2(1, 2))
+	for sx in [-1.15, 1.15]:
+		K.add_cylinder(_world, "VillageSignPost", 0.075, 2.20, Vector3(-72.0 + sx, 1.10, 13.98), green_post, Vector3.ZERO, 0.09)
+	K.add_box(_world, "VillageSignRail", Vector3(2.60, 0.10, 0.08), Vector3(-72.0, 2.10, 13.98), green_post, Vector3.ZERO, 0.0)
 	# gravel approach to the church porch, plus a small apron
 	# The church fronts south, so its path leaves the street and curves around the
 	# west gable to reach the porch instead of cutting through the nave.

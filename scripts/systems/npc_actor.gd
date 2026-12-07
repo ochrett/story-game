@@ -20,7 +20,17 @@ func setup(id: String, name_text: String, visual: Node3D, face: String = "face_t
 	add_to_group("interactable")
 
 func get_prompt_text() -> String:
+	if lines.is_empty():
+		return ""
 	return "Talk to " + display_name
+
+## An actor with nothing to say must not offer a talk prompt that does nothing.
+func set_lines(entries: Array) -> void:
+	lines = entries
+	if lines.is_empty():
+		remove_from_group("interactable")
+	else:
+		add_to_group("interactable")
 
 func interact(_player: Node) -> void:
 	if busy or lines.is_empty():

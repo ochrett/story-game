@@ -87,7 +87,9 @@ func _beat_1_3() -> void:
 	await _goto_room("classroom_x4", "Spawn_ClassroomX4_1")
 	_spawn_classroom_flavour()
 	_quest("Study the wall map at the front of the classroom.", "Geography: Desa and Kota", _spot("Spot_WallMap"), "Wall map")
-	await _interact("Study the wall map", _spot("Spot_WallMap") + Vector3(0.0, -1.2, 0.9), "classroom_x4")
+	# Marker sits on the floor directly under the map, so the beacon and the
+	# glowing spot line up with the poster instead of the far corner.
+	await _interact("Study the wall map", _spot("Spot_WallMap") + Vector3(0.0, -0.95, 0.85), "classroom_x4")
 	await _minigame(Ch1GeographyMap.new())
 	_quest("Take your seat in the back row, window side.", "Sit at desk R4-C6", _spot("Spot_SeatIndah"), "Your seat")
 	await _reach(_spot("Spot_SeatIndah"), 1.6)
@@ -112,7 +114,9 @@ func _beat_1_4() -> void:
 	await _say("ibu_sri_promise")
 	CutsceneDirector.end()
 	_quest("Rest for the evening. Your parents have a surprise.", "Look at the box on the table", _spot("Spot_BoxUnmarked"), "Box")
-	await _interact("Look at the box", _spot("Spot_BoxUnmarked") + Vector3(0.0, -0.55, 0.55), "indah_home")
+	# Stand on the far side of the table so her head is not between the camera
+	# and the box during the cutscene.
+	await _interact("Look at the box", _spot("Spot_BoxUnmarked") + Vector3(0.0, -0.55, -0.95), "indah_home")
 
 func _beat_1_5() -> void:
 	await SceneFlow.show_title_card("A few days later...", "", 1.9)

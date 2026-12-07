@@ -38,6 +38,7 @@ func attach_rig(clock: Node3D, case_node: Node3D) -> void:
 	_case = case_node
 
 func _build() -> void:
+	closable = false
 	header("Damp boards and dead machines", "Compare the two slides, treat the mould, let the culture work, then build the case back up.")
 	_sections.append(_build_microscope())
 	_sections.append(_build_treatment())
@@ -232,5 +233,5 @@ func _autoplay() -> void:
 	for part in ASSEMBLY:
 		_assemble(String(part))
 	await get_tree().process_frame
-	close(1 if _assembly_done else 0)
+	_test_close(1 if _assembly_done else 0)
 

@@ -64,6 +64,7 @@ var _scanned := false
 var _applied := false
 
 func _build() -> void:
+	closable = false
 	header("Diagnosing the Used Laptop", "Informatics: compare storage. Mathematics: choose the power mode that keeps the exam running.")
 	var tabs := CreamUI.hbox(10)
 	content.add_child(tabs)
@@ -130,7 +131,7 @@ func _autoplay() -> void:
 	_select_mode(2)
 	_apply_mode()
 	if is_instance_valid(self):
-		close(0)
+		_test_close(0)
 
 func _show_page(index: int) -> void:
 	_storage_page.visible = index == 0

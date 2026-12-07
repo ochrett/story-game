@@ -59,6 +59,7 @@ func _init() -> void:
 	shade_alpha = 0.30
 
 func _build() -> void:
+	closable = false
 	header("Household Chemistry", "Three quick checks. Pick one answer, read the feedback, then continue.")
 	_close_button = add_button("Close report", func() -> void: close(1), true)
 	_close_button.disabled = true
@@ -125,4 +126,4 @@ func _autoplay() -> void:
 		if _step < QUESTIONS.size() - 1:
 			_advance()
 			await get_tree().process_frame
-	close(1)
+	_test_close(1)

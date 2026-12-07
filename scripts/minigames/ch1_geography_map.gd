@@ -49,6 +49,7 @@ var _question_box: VBoxContainer
 var _feedback: Label
 
 func _build() -> void:
+	closable = false
 	header("Geography - Rural and Urban Space", "Study the map, inspect all three pins, then answer the check question.")
 	var sketch := MapSketch.new()
 	sketch.custom_minimum_size = Vector2(880, 280)
@@ -123,7 +124,7 @@ func _answer(ok: bool, button: Button) -> void:
 			done.disabled = false
 			done.grab_focus()
 		if GameState.test_mode:
-			close(0)
+			_test_close(0)
 		GameState.set_flag("ch1_spatial_note", true)
 	else:
 		_feedback.text = "Not quite. Think about what the village can produce and what only the city can provide."

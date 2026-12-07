@@ -33,6 +33,7 @@ var _close_button: Button
 var _done := false
 
 func _build() -> void:
+	closable = false
 	header("The Story of the Week", "English - recount text structure in the mediation session")
 	var tabs := CreamUI.hbox(10)
 	content.add_child(tabs)
@@ -102,4 +103,4 @@ func _autoplay() -> void:
 		await get_tree().process_frame
 	_answer(1)
 	await get_tree().process_frame
-	close(1)
+	_test_close(1)

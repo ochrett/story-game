@@ -40,6 +40,7 @@ var _feedback: Label
 var _done := false
 
 func _build() -> void:
+	min_skip_seconds = 5.0
 	header("How Your Body Reacts to Digital Stress", "Biology - coordination between the nervous system and the endocrine system")
 	var tabs := CreamUI.hbox(8)
 	content.add_child(tabs)
@@ -119,4 +120,4 @@ func _autoplay() -> void:
 		await get_tree().process_frame
 	_answer(0)
 	await get_tree().process_frame
-	close(1)
+	_test_close(1)

@@ -24,6 +24,7 @@ var _reconnect: Button
 var _waiting := false
 
 func _build() -> void:
+	closable = false
 	header("Digital Exam - Class X-4", "You may begin. Breathe, read each question twice, and reconnect calmly if the signal drops.")
 	var top := CreamUI.hbox(16)
 	content.add_child(top)
@@ -60,7 +61,7 @@ func _autoplay() -> void:
 			await _reconnect_pressed()
 			await get_tree().create_timer(0.05).timeout
 	if is_instance_valid(self):
-		close(_correct)
+		_test_close(_correct)
 
 func _process(delta: float) -> void:
 	_minutes += delta / 60.0
@@ -69,7 +70,7 @@ func _process(delta: float) -> void:
 
 func _show_question() -> void:
 	if _question_index >= QUESTIONS.size():
-		close(_correct)
+		_test_close(_correct)
 		return
 	var entry: Dictionary = QUESTIONS[_question_index]
 	_counter.text = "Question %d of %d" % [_question_index + 1, QUESTIONS.size()]

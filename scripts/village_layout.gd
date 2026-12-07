@@ -109,7 +109,7 @@ const BUILDINGS := [
 		"height": 3.0, "roof_height": 0.55, "roof_type": "corrugated", "wall_tex": "plaster.png",
 		"wall_tint": Color("#D8D8CC"), "roof_tex": "roof_weathered_blue.png", "roof_tint": Color("#7F98A0"),
 		"door": Vector2(3.2, 2.2), "door_x": 0.0, "porch": false, "porch_depth": 0.5,
-		"windows": [], "shutters": false, "open_front": true,
+		"windows": [], "shutters": false, "open_front": false,
 		"sign": "E-WASTE RECYCLING", "door_name": "",
 	},
 	{
@@ -174,7 +174,7 @@ const SPOTS := [
 	{"room": "", "name": "Spot_NPC_Rizki_Yard", "pos": Vector3(42.0, 0.0, -6.0), "yaw": 90.0},
 	{"room": "", "name": "Spot_NPC_NeighbourA_Lane", "pos": Vector3(-52.0, 0.0, -6.0), "yaw": -90.0},
 	{"room": "", "name": "Spot_NPC_NeighbourB_Lane", "pos": Vector3(-58.0, 0.0, -12.0), "yaw": -45.0},
-	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(82.6, 0.0, -2.10), "yaw": 180.0},
+	{"room": "", "name": "Spot_NPC_PakSigit_Counter", "pos": Vector3(84.85, 0.0, -6.0), "yaw": -90.0},
 	{"room": "", "name": "Spot_NPC_PakJoko_Shed", "pos": Vector3(79.0, 0.0, 23.4), "yaw": 180.0},
 
 	{"room": "", "name": "Spawn_IndahHome_2", "pos": Vector3(-79.0, 0.0, -7.4)},
@@ -233,7 +233,7 @@ const SPOTS := [
 	{"room": "science_lab", "name": "Spot_PeriodicTable", "pos": Vector3(4.8, 1.6, -3.9)},
 
 	{"room": "school_warehouse", "name": "Spawn_Warehouse_1", "pos": Vector3(0.0, 0.0, -2.7)},
-	{"room": "school_warehouse", "name": "Spot_WarehouseShelves", "pos": Vector3(-3.5, 0.0, -2.5)},
+	{"room": "school_warehouse", "name": "Spot_WarehouseShelves", "pos": Vector3(0.4, 0.0, -1.6)},
 
 	{"room": "church", "name": "Spawn_Church_1", "pos": Vector3(-4.2, 0.0, 3.6)},
 	{"room": "church", "name": "Spot_ChurchPew", "pos": Vector3(0.0, 0.0, 1.4)},
@@ -249,7 +249,7 @@ const SPOTS := [
 	{"room": "", "name": "Spot_ScrapPile", "pos": Vector3(56.0, 0.0, -32.0)},
 	{"room": "", "name": "Spot_FungusBoards", "pos": Vector3(52.0, 0.0, -34.0)},
 	{"room": "", "name": "Spot_Scarecrow", "pos": Vector3(-12.0, 0.45, -10.0)},
-	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(82.6, 0.0, -1.05)},
+	{"room": "", "name": "Spot_PostCounter", "pos": Vector3(86.75, 0.0, -6.0)},
 	{"room": "", "name": "Spot_PostBox", "pos": Vector3(87.0, 0.0, -2.0)},
 	{"room": "", "name": "Spot_SortingTub", "pos": Vector3(86.0, 0.0, 0.0)},
 ]
@@ -268,7 +268,7 @@ const ROUTE_POINTS := [
 const CAMS := {
 	"CamShot_HomeRemote": {"room": "", "pos": Vector3(-79.0, 4.2, 26.0), "look": Vector3(-79.0, 1.6, -8.0), "fov": 40.0},
 	"CamShot_SchoolExterior": {"room": "", "pos": Vector3(30.0, 4.6, 34.0), "look": Vector3(30.0, 2.2, -4.0), "fov": 40.0},
-	"CamShot_PostCounter": {"room": "", "pos": Vector3(84.6, 2.1, 2.8), "look": Vector3(80.8, 1.25, -3.0), "fov": 42.0},
+	"CamShot_PostCounter": {"room": "", "pos": Vector3(89.4, 2.0, -2.2), "look": Vector3(85.5, 1.15, -6.0), "fov": 40.0},
 	"CamShot_ShedInterior": {"room": "", "pos": Vector3(79.0, 2.6, 12.0), "look": Vector3(79.0, 1.2, -2.0), "fov": 40.0},
 	"CamShot_ClassroomBack": {"room": "classroom_x4", "pos": Vector3(0.0, 2.35, 7.1), "look": Vector3(0.0, 1.20, -2.60), "fov": 42.0},
 	"CamShot_HomeInterior": {"room": "indah_home", "pos": Vector3(0.0, 2.30, 6.4), "look": Vector3(0.0, 1.05, -2.10), "fov": 46.0},

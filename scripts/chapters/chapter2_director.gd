@@ -74,9 +74,10 @@ func _beat_2_1() -> void:
 	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.4, float(shot["fov"]))
 	# Side aisles and centre gaps are clear of desk/cupboard colliders; the
 	# old spots put three students inside furniture.
-	_visible("dimas", "Dimas", Vector3(-4.65, 0.0, 0.65), 180.0, "face_teen_smug.png", [])
-	_visible("rizki", "Rizki", Vector3(0.0, 0.0, 2.15), 200.0, "face_teen_smug.png", [])
-	_visible("student_c", "Classmate", Vector3(4.7, 0.0, 3.45), 180.0, "face_teen_smug.png", [])
+	# Everyone in X-4 has a whisper ready, so the talk prompt always answers.
+	_visible("dimas", "Dimas", Vector3(-4.65, 0.0, 0.65), 180.0, "face_teen_smug.png", [["Dimas", "Must have borrowed the answers. Nobody's that quick on a museum piece.", ""]])
+	_visible("rizki", "Rizki", Vector3(0.0, 0.0, 2.15), 200.0, "face_teen_smug.png", [["Rizki", "Careful, do not catch the lag!", ""]])
+	_visible("student_c", "Classmate", Vector3(4.7, 0.0, 3.45), 180.0, "face_teen_smug.png", [["Classmate", "Looks like a fossil on her desk.", ""]])
 	await _say("rizki_taunt")
 	await _say("dimas_taunt")
 	AudioManager.play_sfx("sfx_laptop_open.wav", -8.0)
@@ -96,8 +97,9 @@ func _beat_2_2() -> void:
 	var indah := CutsceneDirector.player_node()
 	if indah:
 		indah.global_position = Vector3(15.9, 0.07, 0.0)
-		indah.rotation.y = deg_to_rad(90.0)
-	_visible("ayu", "Ayu", CORRIDOR_EAST + Vector3(0.85, 0.0, 0.0), -90.0, "face_happy.png", [])
+		# Both turn in toward each other; before this they faced the walls.
+		indah.rotation.y = deg_to_rad(-90.0)
+	_visible("ayu", "Ayu", CORRIDOR_EAST + Vector3(0.85, 0.0, 0.0), 90.0, "face_happy.png", [])
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_CorridorTwoShot"]
 	await CutsceneDirector.glide(shot["pos"], shot["look"], 1.2, float(shot["fov"]))
 	await _say("ayu_support")
@@ -146,6 +148,8 @@ func _beat_2_4() -> void:
 	var overlay := _open_chat()
 	var message := Chapter2Dialogue.line("pak_hendra_message")
 	await overlay.run_feed("Science Project - X-4", [[String(message[0]), String(message[1]), "icon_notebook.png"]], "Homework reminder", 1, 1)
+	if not GameState.test_mode:
+		await get_tree().create_timer(2.4).timeout
 	await _close_chat()
 	await _say("indah_dusk_hurry")
 	GameState.set_flag("ch2_dusk", true)
@@ -247,9 +251,8 @@ func _beat_2_9() -> void:
 	await _reach(STAFF_DOOR, 3.0)
 	await _goto_room("staff_room", "Spawn_StaffRoom_1")
 	_quest("Join the mediation session at the table.", "Sit at the mediation table", _spot("Spot_MediationTable"), "Mediation table")
-	await _reach(_spot("Spot_MediationTable") + Vector3(0.0, 0.0, 1.4), 2.2)
-	CutsceneDirector.begin()
-	AudioManager.play_music("music_hope.wav")
+	# Seat the panel before the walk-in, so the room is occupied the moment the
+	# player steps through the door instead of filling in on approach.
 	var table := _spot("Spot_MediationTable")
 	var bu_ratna_at := table + Vector3(-1.7, 0.0, 0.2)
 	var bu_sari_at := table + Vector3(1.7, 0.0, 0.2)
@@ -259,6 +262,9 @@ func _beat_2_9() -> void:
 	_visible("bu_sari", "Bu Sari", bu_sari_at, _yaw_to(bu_sari_at, table), "face_adult_kind.png", [])
 	var dimas := _visible("dimas", "Dimas", dimas_at, _yaw_to(dimas_at, table), "face_teen_smug.png", [])
 	var rizki := _visible("rizki", "Rizki", rizki_at, _yaw_to(rizki_at, table), "face_teen_smug.png", [])
+	await _reach(table + Vector3(0.0, 0.0, 1.4), 2.2)
+	CutsceneDirector.begin()
+	AudioManager.play_music("music_hope.wav")
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_StaffRoom"]
 	CutsceneDirector.glide(shot["pos"], shot["look"], 1.3, float(shot["fov"]))
 	await _say("mediation_open")
@@ -431,7 +437,7 @@ func _visible(character_id: String, display: String, at: Vector3, yaw: float, fa
 	actor.position = at
 	holder.add_child(actor)
 	actor.setup(character_id, display, visual, face)
-	actor.lines = lines
+	actor.set_lines(lines)
 	_extras.append(visual)
 	_extras.append(actor)
 	return visual
@@ -459,7 +465,7 @@ func _whisper_walk(target: Vector3, radius: float) -> void:
 	for i in spots.size():
 		var line := String(Chapter2Dialogue.line("whisper_%d" % (i + 1))[1])
 		var member: Dictionary = cast[i]
-		var visual := _visible(String(member["id"]), String(member["name"]), spots[i], float(member["yaw"]), String(member["face"]), [])
+		var visual := _visible(String(member["id"]), String(member["name"]), spots[i], float(member["yaw"]), String(member["face"]), [[String(member["name"]), line, ""]])
 		if visual:
 			entries.append({"visual": visual, "line": line, "fired": false})
 	if GameState.test_mode:

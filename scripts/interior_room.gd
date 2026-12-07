@@ -715,6 +715,23 @@ func _build_warehouse() -> void:
 	exit_light.light_energy = 0.75
 	exit_light.omni_range = 2.6
 	self.add_child(exit_light)
+	# Painted workshop mat: the chapter sends the class to this spot, so it has
+	# to be visible from the doorway rather than an empty patch of floor.
+	Style.add_mesh(self, Style.cylinder(0.80, 0.80, 0.012, 24), K.flat(Color("#C7AE72")), Vector3(0.4, 0.014, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopMat")
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.82
+	ring.outer_radius = 0.92
+	ring.rings = 28
+	ring.ring_segments = 8
+	Style.add_mesh(self, ring, K.flat(Color("#D8AE55")), Vector3(0.4, 0.020, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopRing")
+	var mat_label := Label3D.new()
+	mat_label.text = "WORKSHOP"
+	mat_label.font_size = 64
+	mat_label.pixel_size = 0.004
+	mat_label.modulate = Color("#6E5228")
+	mat_label.rotation_degrees.x = -90.0
+	mat_label.position = Vector3(0.4, 0.030, -1.6)
+	add_child(mat_label)
 	# crates and rolled banners, requested from Branch A where they exist
 	K.place_prop(self, "prop_crate.tscn", Vector3(-4.2, 0.0, -2.55), Vector3(0, 8, 0), "Prop_Crate_A")
 	K.place_prop(self, "prop_crate.tscn", Vector3(-2.6, 0.0, -2.55), Vector3(0, -12, 0), "Prop_Crate_B")

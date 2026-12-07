@@ -12,12 +12,16 @@ var subtitle_label: Label
 var card: PanelContainer
 var button_text := "Continue"
 var closable := true
+## Reading windows (demos and diagrams) stay up this long before a skip counts.
+var min_skip_seconds := 0.0
+var _opened_msec := 0
 ## Layout knobs: "center" is the reading card; "bottom" leaves the 3D world
 ## visible above the card, which the fluid lab needs to show its apparatus.
 var card_anchor := "center"
 var shade_alpha := 0.42
 
 func _ready() -> void:
+	_opened_msec = Time.get_ticks_msec()
 	layer = 22
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	CreamUI.set_cursor(true)
@@ -76,9 +80,35 @@ func add_button(text: String, on_press: Callable, primary := false) -> Button:
 	return button
 
 func add_continue(text := "Continue") -> Button:
-	return add_button(text, func() -> void: close(0), true)
+	var button := add_button(text, func() -> void: close(0), true)
+	if min_skip_seconds > 0.0:
+		button.disabled = true
+		# Weak capture: the quiz can close before the reading timer fires, and a
+		# hard lambda capture of a freed button raises a script error.
+		var weak_button: WeakRef = weakref(button)
+		get_tree().create_timer(min_skip_seconds).timeout.connect(func() -> void:
+			var target: Button = weak_button.get_ref()
+			if is_instance_valid(target):
+				target.disabled = false)
+	return button
+
+## True once the reading window has been on screen long enough to earn a skip.
+func can_skip() -> bool:
+	return float(Time.get_ticks_msec() - _opened_msec) / 1000.0 >= min_skip_seconds
 
 func close(result := 0) -> void:
+	# A reading window cannot be dismissed before its timer has run out, no
+	# matter which path asks to close it.
+	if not can_skip():
+		return
+	_close_now(result)
+
+## Automated walkthrough bypass for reading timers; never reachable in play.
+func _test_close(result := 0) -> void:
+	if GameState.test_mode:
+		_close_now(result)
+
+func _close_now(result: int) -> void:
 	CreamUI.set_cursor(false)
 	finished.emit(result)
 	queue_free()
@@ -88,11 +118,11 @@ func _build() -> void:
 
 ## Automated walkthrough hook: subclasses drive their own happy path.
 func _autoplay() -> void:
-	close(0)
+	_test_close(0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not closable:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and can_skip():
 		close(0)
 		get_viewport().set_input_as_handled()

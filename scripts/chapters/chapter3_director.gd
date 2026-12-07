@@ -15,7 +15,7 @@ const CLASSROOM_DOOR := Vector3(11.5, 0.0, -17.95)
 const POST_OFFICE_GATE := Vector3(80.0, 0.0, 6.5)
 const RECYCLING_END := Vector3(79.0, 0.0, 27.0)
 const SHED_DOOR := Vector3(79.0, 0.0, 24.55)
-const PORCH_SPOT := Vector3(-78.2, 0.85, -6.9)
+const PORCH_SPOT := Vector3(-78.4, 0.45, -4.7)
 const PORCH_TIMER := 600.0
 
 var beat := "3.1"
@@ -43,6 +43,10 @@ func begin(from_beat: String) -> void:
 	SaveManager.save_game()
 	print("CH3 DONE")
 	finished.emit(3)
+
+func _yaw_to(from: Vector3, target: Vector3) -> float:
+	var dir := target - from
+	return rad_to_deg(atan2(-dir.x, -dir.z))
 
 func _cleanup() -> void:
 	QuestManager.clear_objective()
@@ -116,8 +120,10 @@ func _beat_3_2() -> void:
 
 func _beat_3_3() -> void:
 	await SceneFlow.teleport_village("Spawn_IndahHome_2")
-	_spawn_prop("res://scenes/props/prop_newspaper.tscn", Vector3(-77.9, 0.16, -6.9), "Prop_PorchNewspaper")
-	_spawn_prop("res://scenes/props/prop_booklet.tscn", Vector3(-78.5, 0.16, -6.9), "Prop_PorchBooklet")
+	# Delivered onto the path a couple of metres short of the porch, so the
+	# player is not standing in the door when the pickup prompt appears.
+	_spawn_prop("res://scenes/props/prop_newspaper.tscn", Vector3(-78.95, 0.16, -4.55), "Prop_PorchNewspaper")
+	_spawn_prop("res://scenes/props/prop_booklet.tscn", Vector3(-78.05, 0.16, -4.75), "Prop_PorchBooklet")
 	_quest("Collect the delivered newspaper and Mini Science Guidebook from the porch.", "Pick up the delivery", PORCH_SPOT, "Porch")
 	var picked := await _porch_pickup()
 	if not picked:
@@ -152,7 +158,6 @@ func _beat_3_4() -> void:
 	_stage_bike(HOME_GATE, 90.0)
 	await _ride("Home to Post Office", HOME_GATE, POST_OFFICE_GATE, 0.0)
 	await _say("ride_post_office")
-	await SceneFlow.teleport_village("Spot_PostBox")
 	# Pak Sigit stands behind his counter from the moment the player arrives,
 	# so the order to "Talk to Pak Sigit" has someone to talk to.
 	var sigit := _visible("pak_sigit", "Pak Sigit", _spot("Spot_NPC_PakSigit_Counter"), 180.0, "face_adult_kind.png", [Chapter3Dialogue.line("pak_sigit_after")])
@@ -184,7 +189,6 @@ func _beat_3_4() -> void:
 func _beat_3_5() -> void:
 	_stage_bike(POST_OFFICE_GATE, 90.0)
 	_quest("Ride home and pack the old laptop and the battery box for the recycling centre.", "Ride home to pack", HOME_GATE, "Home")
-	await SceneFlow.teleport_village("Spot_PostBox")
 	await _ride("Post Office to home", POST_OFFICE_GATE, HOME_GATE, 0.0)
 	await _say("ride_home_pack")
 	_quest("You are home. Go inside and pack the laptop and battery box.", "Enter your house", HOME_DOOR, "Front door")
@@ -279,7 +283,9 @@ func _beat_3_7() -> void:
 	_spawn_prop("res://scenes/props/prop_notebook_open.tscn", Vector3(1.75, 0.79, 2.3), "Prop_Notebook_Open")
 	_quest("Open the refurbished laptop on your desk.", "Press the power button", _spot("Spot_Laptop"), "Study desk")
 	await _reach(_spot("Spot_Laptop"), 2.3)
-	await _interact("Open the refurbished laptop", _spot("Spot_Laptop") + Vector3(0.0, -0.3, 0.4), "indah_home")
+	# Stand east of the desk, out of the 34-degree frame, so her head no longer
+	# sits between the camera and the laptop screen.
+	await _interact("Open the refurbished laptop", _spot("Spot_Laptop") + Vector3(1.05, -0.30, 0.75), "indah_home")
 	AudioManager.play_sfx("sfx_laptop_open.wav", -4.0)
 	AudioManager.play_music("music_hope.wav", 1.0)
 	CutsceneDirector.begin()
@@ -331,15 +337,23 @@ func _beat_3_8() -> void:
 	await _goto_room("school_warehouse", "Spawn_Warehouse_1")
 	AudioManager.play_music("music_ending.wav", 1.2)
 	AudioManager.play_ambience("amb_warehouse.wav")
+	_quest("Join the workshop circle in the school warehouse.", "Stand on the workshop mat", _spot("Spot_WarehouseShelves"), "Workshop mat")
 	await _reach(_spot("Spot_WarehouseShelves"), 2.5)
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_Warehouse"]
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
 	await _say("workshop")
-	var ayu := _visible("ayu", "Ayu", Vector3(1.4, 0.0, -1.4), 200.0, "face_happy.png", [])
-	var dimas := _visible("dimas", "Dimas", Vector3(2.2, 0.0, -0.9), 210.0, "face_teen_sorry.png", [])
-	var rizki := _visible("rizki", "Rizki", Vector3(-1.6, 0.0, -1.1), 160.0, "face_teen_neutral.png", [])
-	var sinta := _visible("sinta", "Sinta", Vector3(-2.3, 0.0, -0.6), 150.0, "face_happy.png", [])
+	# The four who joined the workshop keep their lines, so they stay talkable
+	# after the cutscene instead of offering a dead prompt.
+	var indah_at := player.global_position if player else Vector3(0.0, 0.0, 3.0)
+	var ayu_at := Vector3(1.4, 0.0, -1.4)
+	var dimas_at := Vector3(2.2, 0.0, -0.9)
+	var rizki_at := Vector3(-1.6, 0.0, -1.1)
+	var sinta_at := Vector3(-2.3, 0.0, -0.6)
+	var ayu := _visible("ayu", "Ayu", ayu_at, _yaw_to(ayu_at, indah_at), "face_happy.png", [Chapter3Dialogue.line("ayu_join")])
+	var dimas := _visible("dimas", "Dimas", dimas_at, _yaw_to(dimas_at, indah_at), "face_teen_sorry.png", [Chapter3Dialogue.line("dimas_join")])
+	var rizki := _visible("rizki", "Rizki", rizki_at, _yaw_to(rizki_at, indah_at), "face_teen_neutral.png", [Chapter3Dialogue.line("rizki_join")])
+	var sinta := _visible("sinta", "Sinta", sinta_at, _yaw_to(sinta_at, indah_at), "face_happy.png", [Chapter3Dialogue.line("sinta_join")])
 	await _say("ayu_join")
 	await _say("dimas_join")
 	await _say("rizki_join")
@@ -392,7 +406,8 @@ func _ride(route_name: String, start: Vector3, end: Vector3, s0_max: float) -> i
 	if player == null or not is_instance_valid(player):
 		player = SceneFlow.player
 	if player:
-		player.global_position = end + Vector3(0.0, 0.07, 0.0)
+		# Dismount beside the bike that just arrived, not on top of it.
+		player.global_position = end + Vector3(0.85, 0.07, 0.0)
 		player.velocity = Vector3.ZERO
 	return result
 
@@ -591,7 +606,7 @@ func _visible(character_id: String, display: String, at: Vector3, yaw: float, fa
 	actor.position = at
 	holder.add_child(actor)
 	actor.setup(character_id, display, visual, face)
-	actor.lines = lines
+	actor.set_lines(lines)
 	_extras.append(visual)
 	_extras.append(actor)
 	return visual

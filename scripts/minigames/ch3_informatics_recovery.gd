@@ -33,6 +33,7 @@ func attach_notebook(node: Node3D) -> void:
 	_notebook = node
 
 func _build() -> void:
+	closable = false
 	header("Manual recovery", "POST and UEFI passed, then the system stopped. Clear six quick conversions, order the pipeline, and reboot.")
 	_build_challenges()
 	_progress = CreamUI.label("", 20, CreamUI.TEXT)
@@ -242,5 +243,5 @@ func _autoplay() -> void:
 	_enter_password()
 	if not _done:
 		print("CH3 INFO AUTOPLAY FAILED idx=%d stage=%d" % [_index, _stage])
-		close(0)
+		_test_close(0)
 

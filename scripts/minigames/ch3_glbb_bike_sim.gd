@@ -35,7 +35,6 @@ var _result: Label
 var _start_button: Button
 var _brake_button: Button
 var _finish_button: Button
-var _skip_button: Button
 
 func setup(route: String, start: Vector3, end: Vector3, start_max: float) -> void:
 	route_name = route
@@ -90,7 +89,6 @@ func _build() -> void:
 	_brake_button.visible = false
 	_finish_button = add_button("Finish", func() -> void: close(1), true)
 	_finish_button.visible = false
-	_skip_button = add_button("Skip demo", func() -> void: close(1), false)
 	_update_ui()
 
 func _start_ride() -> void:
@@ -147,9 +145,9 @@ func _missed_stop() -> void:
 	_speed = 0.0
 	_solved = false
 	_brake_button.visible = false
-	_result.text = "You rolled past the stop line. The ride still ends at the gate."
+	var overshoot := minf(_pos, distance + 20.0) - distance
+	_result.text = "You rolled %.1f m past the stop line. The ride still ends at the gate." % maxf(0.0, overshoot)
 	_finish_button.visible = true
-	_skip_button.visible = false
 	_hint.text = "Story progress does not depend on this demo."
 	print("CH3 GLBB RESULT route=%s distance=%.1f pos=%.1f ok=false" % [route_name, distance, _pos])
 
@@ -164,7 +162,6 @@ func _finish_result() -> void:
 	else:
 		_result.text = "Missed the stop line by %.1f m, but the ride still ends at the gate." % absf(error)
 	_finish_button.visible = true
-	_skip_button.visible = false
 	_hint.text = "Stopping distance = speed x speed / (2 x brake strength) = %.1f m. Story progress does not depend on this demo." % stopping_distance()
 	_update_ui()
 	print("CH3 GLBB RESULT route=%s distance=%.1f stop=%.1f error=%.1f ok=%s" % [route_name, distance, _brake_to, error, str(_solved)])
@@ -198,4 +195,4 @@ func _autoplay() -> void:
 	_update_bike()
 	_brake_t = 1.0
 	_finish_result()
-	close(1)
+	_test_close(1)

@@ -11,6 +11,7 @@ var _p1_pick: OptionButton
 var _p2_pick: OptionButton
 var _digits: Array = []
 var _status: Label
+var _close_button: Button
 var _unlocked := false
 
 func _init() -> void:
@@ -18,6 +19,7 @@ func _init() -> void:
 	shade_alpha = 0.26
 
 func _build() -> void:
+	closable = false
 	header("Entrance ticket", "E-WASTE RECYCLING CENTRE - free refurbished laptop for visitors who solve the ticket. The two lengths are the four digits, in order.")
 	_p1_roots = _solve(1.0, -3.0, -10.0)
 	_p2_roots = _solve(1.0, -1.0, -12.0)
@@ -40,7 +42,8 @@ func _build() -> void:
 	_status = CreamUI.label("", 20, CreamUI.TEXT)
 	content.add_child(_status)
 	add_button("Check code", _check_code, true)
-	add_continue("Close")
+	_close_button = add_continue("Close")
+	_close_button.disabled = true
 
 func _problem_card(title: String, body: String, which: int) -> PanelContainer:
 	var card := CreamUI.card(14, 16)
@@ -89,6 +92,7 @@ func _check_code() -> void:
 	if entered == _code and roots_ok:
 		_unlocked = true
 		_status.text = "TICKET UNLOCKED - the code is 5243. Take it to the recycling centre."
+		_close_button.disabled = false
 		print("CH3 QUAD UNLOCKED %s" % entered)
 	else:
 		_status.text = "Hmm... I should double-check that."
@@ -104,5 +108,5 @@ func _autoplay() -> void:
 	_digits[3].select(3)
 	_check_code()
 	await get_tree().process_frame
-	close(1 if _unlocked else 0)
+	_test_close(1 if _unlocked else 0)
 

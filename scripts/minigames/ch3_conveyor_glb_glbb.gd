@@ -20,12 +20,14 @@ const SAFE_ITEMS := [
 
 const BELT_LENGTH := 1.6
 const BASE_SPEED := 0.8
+## Each item has to be sorted inside five seconds; the bar is the timer.
+const ANSWER_SECONDS := 5.0
 
 var _queue: Array = []
 var _index := 0
 var _wrong := 0
 var _run := 1
-var _belt_progress := 0.0
+var _answer_elapsed := 0.0
 var _speed := BASE_SPEED
 var _v0 := 0.8
 var _accel := 0.4
@@ -47,15 +49,17 @@ func _init() -> void:
 	shade_alpha = 0.26
 
 func _build() -> void:
-	header("Belt sorting", "Twenty items. Left takes the hazard bin, right takes the safe bin. Three mistakes and the run restarts.")
+	closable = false
+	header("Belt sorting", "Twenty items, five seconds each. Left takes the hazard bin, right takes the safe bin. Three mistakes and the run restarts.")
 	_build_queue()
 	_counter = CreamUI.label("Items Remaining: %d / 20" % (_queue.size() - _index), 22, CreamUI.TEXT)
 	content.add_child(_counter)
 	_item_label = CreamUI.label("", 26, CreamUI.TEXT)
+	content.add_child(CreamUI.label("Answer timer - five seconds per item.", 18, CreamUI.TEXT_SOFT))
 	content.add_child(_item_label)
 	_progress = ProgressBar.new()
 	_progress.custom_minimum_size = Vector2(720, 18)
-	_progress.max_value = 1.0
+	_progress.max_value = ANSWER_SECONDS
 	_progress.show_percentage = false
 	content.add_child(_progress)
 	var buttons := CreamUI.hbox(12)
@@ -105,17 +109,32 @@ func _show_item() -> void:
 	var item: Dictionary = _queue[_index]
 	_item_label.text = String(item["name"])
 	_counter.text = "Items Remaining: %d / 20" % (_queue.size() - _index)
-	_belt_progress = 0.0
+	_answer_elapsed = 0.0
 	_progress.value = 0.0
 
 func _process(delta: float) -> void:
-	if _index >= _queue.size():
+	if _index >= _queue.size() or _completed:
 		return
 	var motor_time := float(_index % 6) * 0.5
 	_speed = _v0 + _accel * minf(motor_time, _t_accel)
-	_belt_progress = min(_belt_progress + _speed * delta / BELT_LENGTH, 1.0)
-	_progress.value = _belt_progress
 	_update_graph()
+	_answer_elapsed += delta
+	_progress.value = minf(_answer_elapsed, ANSWER_SECONDS)
+	if _answer_elapsed >= ANSWER_SECONDS:
+		_time_out()
+
+func _time_out() -> void:
+	if _index >= _queue.size() or _completed:
+		return
+	var item: Dictionary = _queue[_index]
+	_wrong += 1
+	print("CH3 CONVEYOR TIMEOUT %d %s" % [_wrong, String(item["name"])])
+	if _wrong >= 3:
+		_restart_run()
+		return
+	_feedback.text = "Five seconds gone: %s reached the end of the belt. Mistake %d of 3." % [String(item["name"]), _wrong]
+	_answer_elapsed = 0.0
+	_progress.value = 0.0
 
 func _update_graph() -> void:
 	var points := PackedVector2Array()
@@ -155,7 +174,10 @@ func _sort(left: bool) -> void:
 
 func _leave() -> void:
 	print("CH3 CONVEYOR LEAVE completed=%s" % str(_completed))
-	close(1 if _completed else 0)
+	if not _completed:
+		_feedback.text = "Sort all twenty items first - the report needs the whole run."
+		return
+	close(1)
 
 func _nudge_bin(left: bool) -> void:
 	if _bins == null or not is_instance_valid(_bins):
@@ -180,9 +202,6 @@ func _restart_run() -> void:
 	_show_item()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		close(0)
-		return
 	if _index >= _queue.size():
 		return
 	if not (event is InputEventKey) or not event.pressed:
@@ -203,5 +222,5 @@ func _autoplay() -> void:
 		_sort(bool(item["hazard"]))
 	if _index >= _queue.size():
 		print("CH3 CONVEYOR PASS %d" % _queue.size())
-	close(1 if _index >= _queue.size() else 0)
+	_test_close(1 if _index >= _queue.size() else 0)
 

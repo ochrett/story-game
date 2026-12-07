@@ -37,6 +37,7 @@ func attach_rig(prop: Node3D) -> Ch2PascalFluidLab:
 	return self
 
 func _build() -> void:
+	closable = false
 	_a1 = PI * pow(D1 * 0.5, 2.0)
 	_a2 = PI * pow(D2 * 0.5, 2.0)
 	header("Pascal's Law - Hydraulic Lift", "Science project - connected cylinders, pressure transmitted undiminished")
@@ -156,4 +157,4 @@ func _autoplay() -> void:
 	await get_tree().process_frame
 	_answer(2)
 	await get_tree().process_frame
-	close(1)
+	_test_close(1)

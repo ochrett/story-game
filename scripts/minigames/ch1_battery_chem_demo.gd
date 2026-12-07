@@ -46,6 +46,7 @@ class CellView extends Control:
 var _cell: CellView
 
 func _build() -> void:
+	min_skip_seconds = 5.0
 	header("The Battery: A Galvanic Cell", "Chemistry: spontaneous redox reactions push electrons through the laptop while Li+ ions cross the electrolyte.")
 	_cell = CellView.new()
 	_cell.custom_minimum_size = Vector2(880, 268)

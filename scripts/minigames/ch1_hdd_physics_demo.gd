@@ -112,6 +112,7 @@ var _elapsed := 0.0
 var _done := false
 
 func _build() -> void:
+	min_skip_seconds = 5.0
 	header("Inside the Hard Drive", "Physics: a short visual explanation of magnetic storage, the head and Faraday's law.")
 	_view = HddView.new()
 	_view.custom_minimum_size = Vector2(880, 330)
@@ -160,4 +161,4 @@ func _autoplay() -> void:
 	_show_scene(SCENES.size() - 1)
 	GameState.set_flag("ch1_hdd_understood", true)
 	print("CH1 HDD CUTSCENE")
-	close(0)
+	_test_close(0)

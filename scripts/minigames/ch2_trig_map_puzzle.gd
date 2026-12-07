@@ -30,6 +30,7 @@ var _close_button: Button
 var _correct_index := 0
 
 func _build() -> void:
+	closable = false
 	_measure()
 	header("Fastest Route Home", "Mathematics - Law of Cosines and Law of Sines on the village map")
 	_canvas = Control.new()
@@ -218,5 +219,5 @@ func _autoplay() -> void:
 		await get_tree().process_frame
 		if _done:
 			break
-	close(1)
+	_test_close(1)
 
