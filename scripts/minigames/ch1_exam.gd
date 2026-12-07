@@ -21,7 +21,9 @@ var _question_label: Label
 var _choice_box: VBoxContainer
 var _drop_panel: PanelContainer
 var _reconnect: Button
+var _exit_button: Button
 var _waiting := false
+var _exam_done := false
 
 func _build() -> void:
 	closable = false
@@ -65,12 +67,12 @@ func _autoplay() -> void:
 
 func _process(delta: float) -> void:
 	_minutes += delta / 60.0
-	if _clock:
+	if _clock and not _exam_done:
 		_clock.text = "exam clock %02d:%02d" % [int(_minutes), int(fmod(_minutes, 1.0) * 60.0)]
 
 func _show_question() -> void:
 	if _question_index >= QUESTIONS.size():
-		_test_close(_correct)
+		_finish_exam()
 		return
 	var entry: Dictionary = QUESTIONS[_question_index]
 	_counter.text = "Question %d of %d" % [_question_index + 1, QUESTIONS.size()]
@@ -84,6 +86,22 @@ func _show_question() -> void:
 		var captured := i
 		button.pressed.connect(func() -> void: _answer(captured, button))
 		_choice_box.add_child(button)
+
+## The final question used to call a test-only close, so a normal run had no
+## way out: the card stayed up with no hand-in button, no Escape and no pause.
+func _finish_exam() -> void:
+	if _exam_done:
+		return
+	_exam_done = true
+	_waiting = false
+	if _drop_panel:
+		_drop_panel.visible = false
+	_counter.text = "Exam complete"
+	_question_label.text = "Your answers are recorded. Score: %d of %d." % [_correct, QUESTIONS.size()]
+	for child in _choice_box.get_children():
+		child.queue_free()
+	_exit_button = add_button("Hand in and leave", func() -> void: close(_correct), true)
+	_exit_button.grab_focus()
 
 func _answer(index: int, _button: Button) -> void:
 	if _waiting:

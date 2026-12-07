@@ -51,7 +51,9 @@ func _beacon_at(room_id: String, at: Vector3) -> void:
 		return
 	if SceneFlow.current_room != room_id:
 		return
-	QuestManager.set_objective("", "", at, "Interact")
+	# Move the marker only: blanking the title here hid the quest card exactly
+	# when the player walked into the interact zone (the science notebook step).
+	QuestManager.set_waypoint(at)
 
 func _cleanup() -> void:
 	QuestManager.clear_objective()
@@ -371,6 +373,10 @@ func _interact(prompt: String, at: Vector3, room_id: String) -> void:
 	marker.position = at
 	marker.prompt = prompt
 	marker.on_use = func(_node: Node) -> void: used[0] = true
+	# Indoor beacons stay hidden, so the use point gets its own floor ring.
+	var ring := InteractableProp.make_ring(Color("#F2C66D"), 0.52)
+	ring.position = Vector3(0.0, -at.y + 0.03, 0.0)
+	marker.add_child(ring)
 	holder.add_child(marker)
 	if GameState.test_mode:
 		marker.interact(player)

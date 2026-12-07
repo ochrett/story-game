@@ -55,7 +55,9 @@ func _beacon_at(room_id: String, at: Vector3) -> void:
 		return
 	if SceneFlow.current_room != room_id:
 		return
-	QuestManager.set_objective("", "", at, "Interact")
+	# Move the marker only: blanking the title here hid the quest card exactly
+	# when the player walked into the interact zone (the desk and delivery steps).
+	QuestManager.set_waypoint(at)
 
 func _cleanup() -> void:
 	QuestManager.clear_objective()
@@ -149,6 +151,9 @@ func _beat_3_3() -> void:
 	GameState.add_item("booklet", "Mini Science Guidebook", "icon_booklet.png")
 	await _say("newspaper_grabbed")
 	await _say("booklet_grabbed")
+	# The delivery quest used to sit on "Pick up the delivery" until the player
+	# had already walked through the door on their own; point them home now.
+	_quest("Take the newspaper and the guidebook back inside your house.", "Go back inside the house", HOME_DOOR, "Front door")
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	_spawn_prop("res://scenes/props/prop_newspaper.tscn", Vector3(0.85, 0.79, 2.24), "Prop_DeskNewspaper")
 	_spawn_prop("res://scenes/props/prop_booklet.tscn", Vector3(1.62, 0.79, 2.24), "Prop_DeskBooklet")
@@ -170,7 +175,7 @@ func _beat_3_4() -> void:
 	_quest("Ride east along Jalan Melati and submit the report at the Post Office.", "Ride to the Post Office", POST_OFFICE_GATE, "Post Office")
 	await _goto_village("Spawn_IndahHome_2")
 	_stage_bike(HOME_GATE, 90.0)
-	await _ride("Home to Post Office", HOME_GATE, POST_OFFICE_GATE, 0.0)
+	await _ride("Home to Post Office", HOME_GATE, POST_OFFICE_GATE, 20.0)
 	await _say("ride_post_office")
 	# Pak Sigit stands at the side counter from the moment the player arrives,
 	# so the order to "Talk to Pak Sigit" has someone to talk to.
@@ -204,7 +209,7 @@ func _beat_3_4() -> void:
 func _beat_3_5() -> void:
 	_stage_bike(POST_OFFICE_GATE, 90.0)
 	_quest("Ride home and pack the old laptop and the battery box for the recycling centre.", "Ride home to pack", HOME_GATE, "Home")
-	await _ride("Post Office to home", POST_OFFICE_GATE, HOME_GATE, 0.0)
+	await _ride("Post Office to home", POST_OFFICE_GATE, HOME_GATE, 20.0)
 	await _say("ride_home_pack")
 	_quest("You are home. Go inside and pack the laptop and battery box.", "Enter your house", HOME_DOOR, "Front door")
 	await _reach(HOME_DOOR, 3.0)
@@ -221,7 +226,7 @@ func _beat_3_5() -> void:
 	_quest("Ride down the Jalan Daur Ulang spur to the recycling centre.", "Ride to the recycling yard", RECYCLING_END, "Recycling yard")
 	await _goto_village("Spawn_IndahHome_2")
 	_stage_bike(HOME_GATE, 90.0)
-	await _ride("Home to recycling yard", HOME_GATE, RECYCLING_END, 0.0)
+	await _ride("Home to recycling yard", HOME_GATE, RECYCLING_END, 20.0)
 	await SceneFlow.teleport_village("Spawn_EWasteShed_2")
 	await _say("pak_joko_hello")
 	_quest("Enter the e-waste shed and meet Pak Joko.", "Enter the e-waste shed", SHED_DOOR, "E-waste shed")
@@ -231,7 +236,17 @@ func _beat_3_5() -> void:
 func _beat_3_6() -> void:
 	AudioManager.play_ambience("amb_shed.wav")
 	AudioManager.play_music("music_hope.wav", 1.0)
-	var joko := _visible("pak_joko", "Pak Joko", Vector3(-0.4, 0.0, -2.3), 0.0, "face_adult_kind.png", [])
+	var joko_at := Vector3(-0.4, 0.0, -2.3)
+	var indah_at := player.global_position if player else _spot("Spot_Conveyor")
+	var joko := _visible("pak_joko", "Pak Joko", joko_at, _yaw_to(joko_at, indah_at), "face_adult_kind.png", [])
+	# Pak Joko is in the shed for the whole workshop, so his body follows Indah
+	# around the room instead of freezing on the facing he spawned with.
+	if joko:
+		var look := NPCIdleLook.new()
+		look.notice_radius = 12.0
+		look.amplitude_degrees = 12.0
+		look.turn_speed = 2.2
+		joko.add_child(look)
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_EWasteShed"]
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
@@ -288,7 +303,7 @@ func _beat_3_6() -> void:
 	_quest("Ride home as the workshop closes for the night.", "Ride home at dusk", HOME_GATE, "Home")
 	await _goto_village("Spawn_EWasteShed_2")
 	_stage_bike(RECYCLING_END, 90.0)
-	await _ride("Recycling yard to home", RECYCLING_END, HOME_GATE, 0.0)
+	await _ride("Recycling yard to home", RECYCLING_END, HOME_GATE, 20.0)
 	_quest("You are home at dusk. Go inside and check the refurbished laptop.", "Enter your house", HOME_DOOR, "Front door")
 	await _reach(HOME_DOOR, 3.0)
 
@@ -536,6 +551,10 @@ func _interact(prompt: String, at: Vector3, room_id: String) -> void:
 	marker.position = at
 	marker.prompt = prompt
 	marker.on_use = func(_node: Node) -> void: used[0] = true
+	# Indoor beacons stay hidden, so the use point gets its own floor ring.
+	var ring := InteractableProp.make_ring(Color("#F2C66D"), 0.52)
+	ring.position = Vector3(0.0, -at.y + 0.03, 0.0)
+	marker.add_child(ring)
 	holder.add_child(marker)
 	if GameState.test_mode:
 		marker.interact(player)

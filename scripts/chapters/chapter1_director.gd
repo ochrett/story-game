@@ -28,6 +28,11 @@ func begin(from_beat: String) -> void:
 	var start := BEATS.find(beat)
 	if start < 0:
 		start = 0
+	# A Chapter Select jump has none of the earlier beats behind it, so put the
+	# player where the beat opens and give the house the props those beats
+	# would have left there.
+	if start > 0:
+		await _prepare_jump(start)
 	for index in range(start, BEATS.size()):
 		beat = BEATS[index]
 		print("CH1 BEAT " + beat)
@@ -41,13 +46,25 @@ func begin(from_beat: String) -> void:
 	finished.emit(1)
 
 ## Keeps a glowing quest beacon on the spot the player must stand, so an
-## invisible use-point is never a blind corner.
+## invisible use-point is never a blind corner. It only moves the marker: the
+## quest card keeps its title and step while the player is inside the zone.
 func _beacon_at(room_id: String, at: Vector3) -> void:
 	if room_id == "":
 		return
 	if SceneFlow.current_room != room_id:
 		return
-	QuestManager.set_objective("", "", at, "Interact")
+	QuestManager.set_waypoint(at)
+
+## Chapter Select can start the chapter at any beat, so put the player where
+## that beat opens instead of leaving them at the village spawn. The props that
+## the skipped beats would have set up (the open box and the gifted laptop) are
+## applied in GameState.BEAT_PRECONDITIONS before the scene is even built.
+func _prepare_jump(index: int) -> void:
+	match index:
+		3: # 1.4 - the walk home starts, the house is still closed and the box is unopened
+			await SceneFlow.teleport_village("Spawn_IndahHome_2")
+		4, 5, 6, 7: # 1.5 to 1.8 open at home, beside the desk
+			await SceneFlow.teleport_room("indah_home", "Spawn_IndahHome_1")
 
 func _cleanup() -> void:
 	QuestManager.clear_objective()
@@ -81,6 +98,8 @@ func _beat_1_1() -> void:
 	_quest("Follow Jalan Melati east to SMAN 1 Suka Maju.", "Walk to the school gate", GATE, "SMAN 1 Suka Maju")
 
 func _beat_1_2() -> void:
+	# Repeated here so a Chapter Select jump to 1.2 still says where to go.
+	_quest("Follow Jalan Melati east to SMAN 1 Suka Maju.", "Walk to the school gate", GATE, "SMAN 1 Suka Maju")
 	_spawn_flavour()
 	await _reach(GATE, 7.0)
 
@@ -116,6 +135,9 @@ func _beat_1_3() -> void:
 	_quest("Leave class and head home to tell Ibu Sri and Pak Darto.", "Go home through the village", HOME_DOOR, "Indah house")
 
 func _beat_1_4() -> void:
+	# Set here as well as at the end of 1.3: a Chapter Select jump to 1.4 used to
+	# leave the player with no quest telling them to go home.
+	_quest("Head home to tell Ibu Sri and Pak Darto about the exam.", "Go home through the village", HOME_DOOR, "Indah house")
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeInterior"]
@@ -159,6 +181,7 @@ func _beat_1_5() -> void:
 	_quest("Take the used laptop to your study desk and check its condition.", "Open the laptop", _spot("Spot_Laptop"), "Laptop")
 
 func _beat_1_6() -> void:
+	_quest("Check the used laptop on your study desk.", "Open the used laptop", _spot("Spot_Laptop"), "Laptop")
 	await _interact("Open the used laptop", _spot("Spot_Laptop") + Vector3(-0.6, -0.7, 0.5), "indah_home")
 	AudioManager.play_sfx("sfx_laptop_open.wav", -3.0)
 	await _say("laptop_open")
@@ -333,6 +356,11 @@ func _interact(prompt: String, at: Vector3, room_id: String) -> void:
 	marker.position = at
 	marker.prompt = prompt
 	marker.on_use = func(_node: Node) -> void: used[0] = true
+	# A floor ring under the stand-here point: the beacon is hidden indoors, so
+	# the classroom wall map and the desk props need a visible marker of their own.
+	var ring := InteractableProp.make_ring(Color("#F2C66D"), 0.52)
+	ring.position = Vector3(0.0, -at.y + 0.03, 0.0)
+	marker.add_child(ring)
 	holder.add_child(marker)
 	if GameState.test_mode:
 		marker.interact(player)

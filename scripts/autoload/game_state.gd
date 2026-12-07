@@ -56,6 +56,15 @@ const BEAT_LABELS := {
 	],
 }
 
+## Chapter Select can start in the middle of a chapter. The interiors are
+## built with the story flags already applied, so the props a skipped beat
+## would have left behind have to exist before the scene is built.
+const BEAT_PRECONDITIONS := {
+	"1.6": {"ch1_box_opened": true, "ch1_laptop_gifted": true},
+	"1.7": {"ch1_box_opened": true, "ch1_laptop_gifted": true},
+	"1.8": {"ch1_box_opened": true, "ch1_laptop_gifted": true},
+}
+
 var chapter := 0
 var beat := ""
 var flags: Dictionary = {}
@@ -77,6 +86,11 @@ func reset_progress() -> void:
 	inventory.clear()
 	inventory_changed.emit()
 	beat_changed.emit(chapter, beat)
+
+func apply_beat_preconditions(new_beat: String) -> void:
+	var required: Dictionary = BEAT_PRECONDITIONS.get(new_beat, {})
+	for key in required:
+		set_flag(String(key), required[key])
 
 func set_beat(new_chapter: int, new_beat: String) -> void:
 	chapter = new_chapter

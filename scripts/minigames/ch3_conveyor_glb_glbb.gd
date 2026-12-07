@@ -202,6 +202,11 @@ func _restart_run() -> void:
 	_show_item()
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Escape is the global skip and belongs to the base class: the belt sorting
+	# card is not allowed to swallow it just because its own keys are A and D.
+	if event.is_action_pressed("ui_cancel"):
+		super(event)
+		return
 	if _index >= _queue.size():
 		return
 	if not (event is InputEventKey) or not event.pressed:

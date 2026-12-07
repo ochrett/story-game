@@ -15,6 +15,7 @@ var closable := true
 ## Reading windows (demos and diagrams) stay up this long before a skip counts.
 var min_skip_seconds := 0.0
 var _opened_msec := 0
+var _closing := false
 var _footer_hint: Label = null
 ## Layout knobs: "center" is the reading card; "bottom" leaves the 3D world
 ## visible above the card, which the fluid lab needs to show its apparatus.
@@ -110,7 +111,12 @@ func _test_close(result := 0) -> void:
 		_close_now(result)
 
 func _close_now(result: int) -> void:
-	CreamUI.set_cursor(false)
+	if _closing:
+		return
+	_closing = true
+	# Back to free roam, where the keyboard drives everything: leave the system
+	# pointer on screen instead of hiding it behind the player's back.
+	CreamUI.set_cursor(true)
 	finished.emit(result)
 	queue_free()
 
@@ -121,15 +127,18 @@ func _build() -> void:
 func _autoplay() -> void:
 	_test_close(0)
 
+## The physical Escape key is the developer skip. It closes any quiz,
+## minigame or demo immediately, with no visible button, and it never leaks to
+## the pause menu behind the card. The task still reads as mandatory to a
+## regular player, who is never told the key exists.
 func _unhandled_input(event: InputEvent) -> void:
-	if not closable:
+	if not event.is_action_pressed("ui_cancel"):
 		return
-	if event.is_action_pressed("ui_cancel"):
-		if can_skip():
-			_request_close(0)
-		# Swallow Escape either way: an unhandled cancel must not leak to the
-		# scene behind an unskippable quiz.
-		get_viewport().set_input_as_handled()
+	if SceneFlow.is_paused():
+		# The pause overlay gets Escape: it closes the menu, not the quiz.
+		return
+	get_viewport().set_input_as_handled()
+	_close_now(0)
 
 ## Button path. Until a reading window's timer is up the press says why it
 ## cannot be dismissed yet instead of looking broken.

@@ -150,6 +150,9 @@ func register_root(new_root: Node3D) -> void:
 	QuestManager.attach_to(root)
 	CutsceneDirector.setup(player)
 	_enter_village_doors()
+	# Free roam is keyboard-driven, so the system pointer stays on screen: the
+	# old hide-while-playing switch left the cursor dead after every quiz.
+	CreamUI.set_cursor(true)
 	AudioManager.play_music("music_village", 1.2)
 	AudioManager.play_ambience("amb_village_day", 1.2)
 	gameplay_started.emit()
@@ -199,6 +202,8 @@ func continue_game() -> bool:
 func begin_chapter(chapter: int, beat: String) -> void:
 	GameState.chapter = chapter
 	GameState.beat = beat
+	# Before the scene exists: interiors are built with the flags already read.
+	GameState.apply_beat_preconditions(beat)
 	await _launch(chapter, beat)
 
 func _launch(chapter: int, beat: String) -> void:
@@ -429,7 +434,9 @@ func close_pause() -> void:
 	_pause = null
 	if get_tree().paused:
 		get_tree().paused = false
-	CreamUI.set_cursor(false)
+	# Whatever is underneath still needs the pointer (a quiz card, usually), and
+	# free roam keeps it too, so closing the menu never blanks the cursor.
+	CreamUI.set_cursor(true)
 
 func is_paused() -> bool:
 	return _pause != null and is_instance_valid(_pause)

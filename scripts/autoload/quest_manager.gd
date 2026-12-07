@@ -25,6 +25,20 @@ func set_objective(new_title: String, new_step: String = "", at: Vector3 = Vecto
 	_sync_beacon()
 	objective_changed.emit()
 
+## Moves the marker without touching the objective text. Directors park the
+## beacon on the exact stand-here spot while the top-left quest keeps telling
+## the player what they are doing; blanking the title here used to hide the
+## whole quest card the moment the player walked into an interact zone.
+func set_waypoint(new_waypoint: Vector3, label: String = "") -> void:
+	if title == "" and step == "":
+		return
+	waypoint = new_waypoint
+	if label != "":
+		waypoint_label = label
+	has_waypoint = true
+	_sync_beacon()
+	objective_changed.emit()
+
 func clear_objective() -> void:
 	title = ""
 	step = ""
