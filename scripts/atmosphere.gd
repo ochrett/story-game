@@ -596,6 +596,8 @@ func set_exterior_visible(value: bool) -> void:
 				node.visible = false
 		for s in _flash_spots:
 			s.visible = false
+		for b in _bolts:
+			b.visible = false
 		if _flare != null:
 			_flare.visible = false
 
@@ -824,10 +826,12 @@ func _breeze_tick(delta: float) -> void:
 	_breeze_pivot.rotation = Vector3(sin(t * 0.23 + 1.7) * 0.0022 * w, 0.0, cos(t * 0.31) * 0.0022 * w)
 
 func _weather_tick(delta: float) -> void:
-	if not _exterior_visible:
-		if _flash_light != null and _flash_light.visible:
-			_flash_light.visible = false
-		return
+	# Interiors keep the storm: the bolt and the rain are hidden outside the
+	# windows, but the sky flash still paints them and the thunder still
+	# arrives. Only the outdoor-only bits below are skipped.
+	var interior := not _exterior_visible
+	if interior and _flash_light != null and _flash_light.visible:
+		_flash_light.visible = false
 	# Lightning: one bolt every few seconds near the storm peak, each felt as
 	# a purple flash plus a rumble.
 	if _blend_storm > 0.55:
@@ -845,9 +849,11 @@ func _weather_tick(delta: float) -> void:
 	var flash := clampf(_flash_value, 0.0, 1.5)
 	for b in _bolts:
 		if b.visible:
-			b.visible = flash > 0.12
+			b.visible = flash > 0.12 and not interior
 	if _sky_material != null:
 		_sky_material.set_shader_parameter("flash", flash)
+	if interior:
+		return
 	if _flash_light != null:
 		_flash_light.visible = flash > 0.01
 		_flash_light.light_energy = flash * 5.5

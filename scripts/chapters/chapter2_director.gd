@@ -199,6 +199,12 @@ func _beat_2_4() -> void:
 	# The rain breaks over the walk to the church: drizzle on the way, the storm
 	# at its worst once she is inside, so the thunder rolls through the nave.
 	SceneFlow.set_sky("ch2_rain", 0.0)
+	# The shower builds into the thunderstorm on the way. The interior keeps the
+	# flash and the thunder (see Atmosphere._weather_tick), so dragging the peak
+	# back to the walk gives the player the bolts outside and then the rumble
+	# under the church roof.
+	await get_tree().create_timer(2.0).timeout
+	SceneFlow.set_sky("ch2_storm", 3.0)
 	_quest("Walk to the church at the north end of Jalan Melati.", "Enter the church", CHURCH_DOOR, "Church")
 	await _goto_room("church", "Spawn_Church_1")
 	_quest("Sit on the last pew and let the quiet settle.", "Rest at the church pew", _spot("Spot_ChurchPew"), "Church pew")
