@@ -24,6 +24,7 @@ DialogueManager="*res://scripts/autoload/dialogue_manager.gd"
 QuestManager="*res://scripts/autoload/quest_manager.gd"
 SceneFlow="*res://scripts/autoload/scene_flow.gd"
 CutsceneDirector="*res://scripts/autoload/cutscene_director.gd"
+LazarusLauncher="*res://scripts/autoload/lazarus_launcher.gd"
 
 [debug]
 

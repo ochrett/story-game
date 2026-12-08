@@ -1,0 +1,11 @@
+object MainForm: TMainForm
+  Left = 120
+  Height = 760
+  Top = 60
+  Width = 1280
+  Caption = 'RUANG 10 - Guidebook and STEM Calculator'
+  ClientHeight = 760
+  ClientWidth = 1280
+  OnCreate = FormCreate
+  Position = poScreenCenter
+end
