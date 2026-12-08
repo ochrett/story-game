@@ -25,6 +25,11 @@ var _glass_mat: Material
 func _ready() -> void:
 	set_meta("interior_root", true)
 	set_meta("room_id", room_id)
+	set_meta("curve_strength", 0.0)
+	# Loaded as the running scene an interior owns the world curve; nested inside
+	# main.tscn the exterior builder decides instead.
+	if get_parent() == get_tree().root:
+		WorldCurve.set_strength(0.0)
 	_rng.seed = hash(room_id)
 	_make_materials()
 	_build_shell()
@@ -37,6 +42,7 @@ func _ready() -> void:
 		"lab": _build_science_lab()
 		"warehouse": _build_warehouse()
 		"shed": _build_ewaste_shed()
+		"church": _build_church()
 	_build_fans_if_needed()
 	_add_door_frames()
 	_add_anchors()
@@ -65,6 +71,9 @@ func _make_materials() -> void:
 		floor_tint = Color("#BDB5A4")
 	elif kind == "bk":
 		floor_tint = Color("#CBB693")
+	elif kind == "church":
+		floor_tex = "wood_floor.png"
+		floor_tint = Color("#C9AE8A")
 	_floor_mat = K.interior_mat(floor_tex, floor_tint, Vector2(4.0, 3.0))
 	_trim_mat = K.interior_mat("door_wood.png", Color("#A98258"), Vector2(1.0, 2.0))
 	_ceiling_mat = K.interior_mat("plaster.png", Color("#EFE6D4"), Vector2(3.0, 3.0))
@@ -116,6 +125,7 @@ func _add_west_wall_with_gap(door: Dictionary) -> void:
 	if south_len > 0.02:
 		_add_wall_piece("WestWall_S", Vector3(0.18, height, south_len), Vector3(-width * 0.5 - 0.09, height * 0.5, depth * 0.5 - south_len * 0.5))
 	_add_wall_piece("WestLintel", Vector3(0.18, height - 2.2, 1.44), Vector3(-width * 0.5 - 0.09, (height + 2.2) * 0.5, gap))
+	_add_door_gap_blocker("WestDoorGap", Vector3(0.16, 2.2, 1.44), Vector3(-width * 0.5 - 0.09, 1.1, gap))
 
 func _add_north_wall_with_gap(door: Dictionary) -> void:
 	var gap := float(door["pos"].x)
@@ -127,6 +137,14 @@ func _add_north_wall_with_gap(door: Dictionary) -> void:
 	if east_len > 0.02:
 		_add_wall_piece("NorthWall_E", Vector3(east_len, height, 0.18), Vector3(width * 0.5 - east_len * 0.5, height * 0.5, -depth * 0.5 - 0.09))
 	_add_wall_piece("NorthLintel", Vector3(1.44, height - 2.2, 0.18), Vector3(gap, (height + 2.2) * 0.5, -depth * 0.5 - 0.09))
+	_add_door_gap_blocker("NorthDoorGap", Vector3(1.44, 2.2, 0.16), Vector3(gap, 1.1, -depth * 0.5 - 0.09))
+
+## The doorway is an interaction marker, not a walk-through opening. Without
+## this invisible barrier the player can walk through the gap and fall off the
+## room floor: the same bug was reported in the classroom, corridor and lab.
+func _add_door_gap_blocker(node_name: String, size: Vector3, pos: Vector3) -> void:
+	var body := K.make_static_body(self, node_name, 1, 0)
+	K.add_collision_box(body, size, pos)
 
 func _add_cutaway_south() -> void:
 	var quad := QuadMesh.new()
@@ -161,8 +179,10 @@ func _add_windows() -> void:
 			_window(windows, Vector3(2.6, 1.72, -depth * 0.5 + 0.015), Vector2(1.15, 0.95), 0.0)
 			_window(windows, Vector3(width * 0.5 - 0.015, 1.85, -2.25), Vector2(1.05, 0.85), -90.0)
 		"classroom":
-			for i in range(6):
-				_window(windows, Vector3(-4.8 + float(i) * 1.92, 2.38, -depth * 0.5 + 0.015), Vector2(1.25, 0.72), 0.0)
+			# The front wall belongs to the blackboard, map and clock, so the
+			# classroom windows sit on the east wall instead of behind them.
+			for z in [-2.35, 0.0, 2.35]:
+				_window(windows, Vector3(width * 0.5 - 0.015, 2.20, z), Vector2(1.55, 0.82), -90.0)
 		"corridor":
 			for i in range(6):
 				_window(windows, Vector3(-15.0 + float(i) * 6.0, 2.12, -depth * 0.5 + 0.015), Vector2(2.0, 0.82), 0.0)
@@ -182,6 +202,9 @@ func _add_windows() -> void:
 		"shed":
 			for x in [-3.0, 3.0]:
 				_window(windows, Vector3(x, 2.7, -depth * 0.5 + 0.015), Vector2(1.7, 0.8), 0.0)
+		"church":
+			for x in [-3.4, 3.4]:
+				_window(windows, Vector3(x, 2.25, -depth * 0.5 + 0.015), Vector2(1.05, 2.2), 0.0)
 
 func _window(parent: Node3D, pos: Vector3, size: Vector2, yaw: float) -> void:
 	var root := Node3D.new()
@@ -235,9 +258,15 @@ func _place_characters() -> void:
 			continue
 		var nm := String(spot["name"])
 		if nm == "Spot_NPC_BuRatna_Class":
-			K.place_character(self, "bu_ratna", spot["pos"], Vector3(0, 0, 0), "NPC_BuRatnaClass")
+			K.place_character(self, "bu_ratna", spot["pos"], Vector3(0, 180, 0), "NPC_BuRatnaClass", true)
 		elif nm == "Spot_NPC_Sinta_Class":
-			K.place_character(self, "sinta", spot["pos"], Vector3(0, 200, 0), "NPC_SintaClass")
+			K.place_character(self, "sinta", spot["pos"], Vector3(0, 0, 0), "NPC_SintaClass", true)
+	# Indah's parents are part of the house, not cutscene-only ghosts.
+	if room_id == "indah_home":
+		K.place_character(self, "pak_darto", Vector3(-1.90, 0.0, -2.15), Vector3(0, 170, 0), "NPC_PakDartoHome", true)
+		K.place_character(self, "ibu_sri", Vector3(0.75, 0.0, -2.25), Vector3(0, 190, 0), "NPC_IbuSriHome", true)
+	if room_id == "science_lab":
+		K.place_character(self, "pak_hendra", Vector3(-1.35, 0.0, -2.15), Vector3(0, 180, 0), "NPC_PakHendraLab", true)
 
 # ---------------------------------------------------------------------------
 # Small common builders
@@ -386,13 +415,13 @@ func _build_home() -> void:
 	K.subdivided_plane(self, Vector2(4.2, 3.0), Vector2i(2, 1), "plaster.png", Color("#D9C8B2"), Vector3(0.0, 0.012, 0.25), "LivingRug")
 	_sofa(Vector3(0.0, 0.0, 1.05), 180.0, fabric)
 	_small_table(Vector3(-1.1, 0.0, -0.7), Vector2(1.6, 0.9), 0.44, K.interior_mat("bark.png", Color("#B58E63"), Vector2(2.0, 1.0)))
-	_tv_stand(Vector3(-2.4, 0.0, -3.0))
-	# family-photo shelf and books
-	_shelf(Vector3(1.15, 0.0, -3.74), Vector2(1.7, 0.34), 2, Color("#A98258"))
+	_tv_stand(Vector3(-2.2, 0.0, -3.0))
+	# family-photo shelf and books, clear of the front door
+	_shelf(Vector3(-3.85, 0.0, -3.74), Vector2(1.7, 0.34), 2, Color("#A98258"))
 	for i in range(5):
-		K.add_box(self, "ShelfBook", Vector3(0.07, 0.24 + float(i % 3) * 0.035, 0.20), Vector3(0.55 + float(i) * 0.17, 0.38, -3.72), K.flat([Color("#C46A45"), Color("#6E8E7D"), Color("#C9A84C"), Color("#7C6FA0"), Color("#AFC2B0")][i]), Vector3(0, float(i % 2) * 8.0 - 3.0, 0), 0.0)
-	K.add_box(self, "FamilyPhoto", Vector3(0.48, 0.36, 0.035), Vector3(1.15, 1.10, -3.55), K.flat(Color("#8B6E4E")), Vector3(0, 180, 0), 0.0)
-	K.add_box(self, "FamilyPhotoInner", Vector3(0.38, 0.26, 0.012), Vector3(1.15, 1.10, -3.53), K.flat(Color("#DDE3D2")), Vector3.ZERO, 0.0)
+		K.add_box(self, "ShelfBook", Vector3(0.07, 0.24 + float(i % 3) * 0.035, 0.20), Vector3(-4.45 + float(i) * 0.17, 0.38, -3.72), K.flat([Color("#C46A45"), Color("#6E8E7D"), Color("#C9A84C"), Color("#7C6FA0"), Color("#AFC2B0")][i]), Vector3(0, float(i % 2) * 8.0 - 3.0, 0), 0.0)
+	K.add_box(self, "FamilyPhoto", Vector3(0.48, 0.36, 0.035), Vector3(-3.85, 1.10, -3.55), K.flat(Color("#8B6E4E")), Vector3(0, 180, 0), 0.0)
+	K.add_box(self, "FamilyPhotoInner", Vector3(0.38, 0.26, 0.012), Vector3(-3.85, 1.10, -3.53), K.flat(Color("#DDE3D2")), Vector3.ZERO, 0.0)
 	# card table by the east wall
 	_small_table(Vector3(1.6, 0.0, 2.35), Vector2(1.6, 1.0), 0.72, K.interior_mat("bark.png", Color("#B48B62"), Vector2(2.0, 1.0)))
 	# kitchen nook along the west wall
@@ -409,10 +438,16 @@ func _build_home() -> void:
 	K.add_box(self, "DishRack", Vector3(0.40, 0.26, 0.28), Vector3(-5.15, 1.04, 2.20), K.flat(Color("#A8AAA0")), Vector3.ZERO, 0.0)
 	for i in range(3):
 		K.add_cylinder(self, "Plate", 0.11, 0.012, Vector3(-5.15, 1.10 + float(i) * 0.04, 2.20), K.flat(Color("#F3EBD9")), Vector3.ZERO, 0.11)
-	# bedroom partition is low so the camera keeps the whole home legible
-	K.add_box(self, "BedroomPartition_X", Vector3(0.12, 1.32, 2.7), Vector3(1.5, 0.66, -2.65), _wall_mat, Vector3.ZERO, 1.0)
-	K.add_box(self, "BedroomPartition_Z", Vector3(1.35, 1.32, 0.12), Vector3(2.32, 0.66, 0.0), _wall_mat, Vector3.ZERO, 1.0)
-	K.add_box(self, "BedroomPartition_Z", Vector3(1.25, 1.32, 0.12), Vector3(4.75, 0.66, 0.0), _wall_mat, Vector3.ZERO, 1.0)
+	# The bedroom is part of the open living room. It used to be boxed in by a
+	# west wall and a south wall, and the house camera sat on the far side of
+	# them: the player's room filled the frame with plaster and the cutscene
+	# pushed into Indah's head. In a plush diorama the bed, wardrobe and desk
+	# read perfectly well as one open room, so the dividing walls are gone.
+	# wardrobe on the north wall, away from the bedroom door
+	K.add_box(self, "Wardrobe", Vector3(1.10, 2.00, 0.50), Vector3(4.55, 1.00, -3.65), K.interior_mat("bark.png", Color("#8E6A49"), Vector2(1, 2)), Vector3.ZERO, 1.0)
+	K.add_box(self, "WardrobeDoorLine", Vector3(0.015, 1.78, 0.42), Vector3(4.00, 1.02, -3.38), K.flat(Color("#6E5438")), Vector3.ZERO, 0.0)
+	var wardrobe_body := K.make_static_body(self, "WardrobeCollider", 1, 0)
+	K.add_collision_box(wardrobe_body, Vector3(1.10, 2.00, 0.50), Vector3(4.55, 1.00, -3.65))
 	var bed_mat := K.flat(Color("#E9E0D1"))
 	var blanket := K.flat(Color("#7D9A94"))
 	K.add_soft_box(self, "BedBase", Vector3(0.80, 0.17, 1.12), Vector3(2.75, 0.24, -2.75), K.flat(Color("#9C7956")), Vector3.ZERO, 0.25)
@@ -430,17 +465,29 @@ func _build_home() -> void:
 	for i in range(4):
 		K.add_box(self, "StudyBook", Vector3(0.055, 0.22, 0.18), Vector3(4.45 + float(i) * 0.17, 1.62, -2.38), K.flat([Color("#C46A45"), Color("#6E8E7D"), Color("#C9A84C"), Color("#7C6FA0")][i]), Vector3(0, 0, 0), 0.0)
 	K.add_box(self, "BedroomPoster", Vector3(0.02, 0.64, 0.48), Vector3(5.39, 1.92, -1.20), K.flat(Color("#E6C9A8")), Vector3.ZERO, 0.0)
-	K.add_cylinder(self, "BackpackHook", 0.022, 0.16, Vector3(1.72, 1.32, -0.08), K.flat(Color("#83705A")), Vector3(90, 0, 0), 0.022)
+	K.add_cylinder(self, "BackpackHook", 0.022, 0.16, Vector3(1.72, 1.32, -0.62), K.flat(Color("#83705A")), Vector3(90, 0, 0), 0.022)
 	# the requested A-owned props, each at its exact contract anchor
 	if _anchor_exists("Spot_TV"):
 		_place_at("prop_tv.tscn", "Spot_TV", 0.0, "Prop_TV")
 	if _anchor_exists("Spot_Newspaper"):
 		_place_at("prop_newspaper.tscn", "Spot_Newspaper", 12.0, "Prop_Newspaper")
-	if _anchor_exists("Spot_BoxUnmarked"):
+	if _anchor_exists("Spot_BoxUnmarked") and not bool(GameState.flag("ch1_box_opened", false)):
 		_place_at("prop_box_unmarked.tscn", "Spot_BoxUnmarked", 8.0, "Prop_BoxUnmarked")
 	if _anchor_exists("Spot_Notebook"):
 		_place_at("prop_notebook.tscn", "Spot_Notebook", -6.0, "Prop_Notebook")
-	if _anchor_exists("Spot_Laptop"):
+	# The pencil case used to be an interaction with no model, so "Pack the
+	# pencil case" pointed at bare tabletop. It is now a real prop that can be
+	# hidden once it is in the bag.
+	if _anchor_exists("Spot_PencilCase"):
+		var case_root := Node3D.new()
+		case_root.name = "Prop_PencilCase"
+		case_root.position = _anchor_pos("Spot_PencilCase")
+		case_root.rotation_degrees.y = -8.0
+		add_child(case_root)
+		K.add_soft_box(case_root, "CaseBody", Vector3(0.24, 0.055, 0.10), Vector3(0.0, 0.0275, 0.0), K.flat(Color("#C46A45")), Vector3.ZERO, 0.03)
+		K.add_box(case_root, "CaseZip", Vector3(0.245, 0.010, 0.014), Vector3(0.0, 0.056, 0.012), K.flat(Color("#6E5438")), Vector3.ZERO, 0.0)
+		K.add_box(case_root, "CasePull", Vector3(0.030, 0.008, 0.020), Vector3(0.100, 0.056, 0.020), K.flat(Color("#D9CBB2")), Vector3.ZERO, 0.0)
+	if _anchor_exists("Spot_Laptop") and (GameState.chapter > 1 or bool(GameState.flag("ch1_laptop_gifted", false))):
 		_place_at("prop_laptop_old.tscn", "Spot_Laptop", 180.0, "Prop_Laptop")
 	if _anchor_exists("Spot_HDD"):
 		_place_at("prop_hdd_exploded.tscn", "Spot_HDD", 90.0, "Prop_HDD")
@@ -453,14 +500,16 @@ func _build_home() -> void:
 
 func _build_classroom() -> void:
 	K.add_box(self, "TeacherPlatform", Vector3(6.2, 0.10, 1.45), Vector3(0.0, 0.05, -3.10), K.interior_mat("bark.png", Color("#A98B64"), Vector2(4, 1)), Vector3.ZERO, 1.0)
-	K.add_box(self, "Cupboard", Vector3(0.52, 1.85, 1.60), Vector3(5.15, 0.925, 1.80), K.interior_mat("bark.png", Color("#8E6A49"), Vector2(1, 2)), Vector3.ZERO, 1.0)
+	# Pushed tight against the east wall so the side aisle to Indah's desk is
+	# wide enough to walk through.
+	K.add_box(self, "Cupboard", Vector3(0.52, 1.85, 1.60), Vector3(5.55, 0.925, 1.80), K.interior_mat("bark.png", Color("#8E6A49"), Vector2(1, 2)), Vector3.ZERO, 1.0)
 	for i in range(2):
-		K.add_box(self, "CupboardDoor", Vector3(0.035, 1.55, 0.70), Vector3(4.88, 0.95, 1.45 + float(i) * 0.74), K.interior_mat("bark.png", Color("#A17D57"), Vector2(1, 2)), Vector3.ZERO, 0.0)
-		K.add_cylinder(self, "CupboardHandle", 0.018, 0.10, Vector3(4.84, 0.98, 1.78 + float(i) * 0.74), K.flat(Color("#C7B37A")), Vector3(90, 0, 0), 0.018)
-	K.add_box(self, "TeacherChairSeat", Vector3(0.48, 0.07, 0.46), Vector3(0.0, 0.46, -2.22), K.flat(Color("#8E9C8B")), Vector3.ZERO, 0.0)
-	K.add_box(self, "TeacherChairBack", Vector3(0.46, 0.45, 0.06), Vector3(0.0, 0.72, -1.98), K.flat(Color("#8E9C8B")), Vector3.ZERO, 0.0)
+		K.add_box(self, "CupboardDoor", Vector3(0.035, 1.55, 0.70), Vector3(5.28, 0.95, 1.45 + float(i) * 0.74), K.interior_mat("bark.png", Color("#A17D57"), Vector2(1, 2)), Vector3.ZERO, 0.0)
+		K.add_cylinder(self, "CupboardHandle", 0.018, 0.10, Vector3(5.24, 0.98, 1.78 + float(i) * 0.74), K.flat(Color("#C7B37A")), Vector3(90, 0, 0), 0.018)
+	K.add_box(self, "TeacherChairSeat", Vector3(0.48, 0.07, 0.46), Vector3(0.0, 0.46, -3.58), K.flat(Color("#8E9C8B")), Vector3.ZERO, 0.0)
+	K.add_box(self, "TeacherChairBack", Vector3(0.46, 0.45, 0.06), Vector3(0.0, 0.72, -3.82), K.flat(Color("#8E9C8B")), Vector3.ZERO, 0.0)
 	for sx in [-1.0, 1.0]:
-		K.add_box(self, "TeacherChairLeg", Vector3(0.045, 0.44, 0.045), Vector3(sx * 0.20, 0.22, -2.22), K.flat(Color("#6E6253")), Vector3.ZERO, 0.0)
+		K.add_box(self, "TeacherChairLeg", Vector3(0.045, 0.44, 0.045), Vector3(sx * 0.20, 0.22, -3.58), K.flat(Color("#6E6253")), Vector3.ZERO, 0.0)
 	# a big class-rules poster on the west wall
 	_wall_poster(Vector3(-5.88, 1.80, -1.05), 90.0, "CLASS RULES", Color("#F0E1C2"))
 	# the fans are architectural and always present
@@ -477,14 +526,12 @@ func _build_classroom() -> void:
 		_place_at("prop_shoe_rack.tscn", "Spot_ShoeRack", 90.0, "Prop_ShoeRack")
 	if _anchor_exists("Spot_Router"):
 		_place_at("prop_router.tscn", "Spot_Router", -90.0, "Prop_Router")
-	_place_prop("prop_wall_clock.tscn", Vector3(2.8, 2.28, -3.88), 0.0, "Prop_WallClock")
-	# thirty desks on the contract grid; Branch A scenes are requested only through the shim
-	var cols := [-3.875, -2.325, -0.775, 0.775, 2.325, 3.875]
-	var rows := [-2.50, -1.15, 0.20, 1.55, 2.90]
-	for r in range(rows.size()):
-		for c in range(cols.size()):
-			var x: float = cols[c]
-			var z: float = rows[r]
+	_place_prop("prop_wall_clock.tscn", Vector3(4.25, 2.35, -3.88), 0.0, "Prop_WallClock")
+	# class desks on the shared contract grid; a clear cross-aisle keeps her seat reachable
+	for r in range(L.DESK_ROWS.size()):
+		for c in range(L.DESK_COLUMNS.size()):
+			var x: float = L.DESK_COLUMNS[c]
+			var z: float = L.DESK_ROWS[r]
 			K.place_prop(self, "prop_school_desk.tscn", Vector3(x, 0.0, z), Vector3.ZERO, "Prop_SchoolDesk_R%d_C%d" % [r + 1, c + 1])
 			var anchor := Marker3D.new()
 			anchor.name = "Anchor_DeskTop_Seat_R%d_C%d" % [r + 1, c + 1]
@@ -650,18 +697,55 @@ func _stool(pos: Vector3) -> void:
 
 func _build_warehouse() -> void:
 	var wood := Color("#9B7955")
-	# heavy timber shelving along the north wall
-	for i in range(3):
-		var sx := -3.4 + float(i) * 3.35
+	# heavy timber shelving on both sides of the north exit, leaving the door clear
+	for sx: float in [-3.35, 3.35]:
 		K.add_box(self, "WarehouseShelfBack", Vector3(3.0, 2.55, 0.10), Vector3(sx, 1.275, -3.30), K.interior_mat("bark.png", wood.darkened(0.18), Vector2(2, 3)), Vector3.ZERO, 2.0)
 		for level in range(4):
 			K.add_box(self, "WarehouseShelfPlank", Vector3(3.0, 0.08, 0.90), Vector3(sx, 0.35 + float(level) * 0.72, -2.88), K.interior_mat("bark.png", wood, Vector2(2, 1)), Vector3.ZERO, 1.0)
 		for side in [-1.0, 1.0]:
 			K.add_box(self, "WarehouseShelfUpright", Vector3(0.09, 2.55, 0.90), Vector3(sx + side * 1.50, 1.275, -2.88), K.interior_mat("bark.png", wood.darkened(0.22), Vector2(1, 3)), Vector3.ZERO, 0.0)
+	var exit_sign := K.sign_label(self, "EXIT", Vector3(0.0, 2.58, -3.37), 0.0, Vector2(1.85, 0.46), Color("#8CF0A8"), "WarehouseExitSign")
+	var exit_label := exit_sign.get_node_or_null("Label") as Label3D
+	if exit_label:
+		exit_label.font_size = 72
+	var exit_light := OmniLight3D.new()
+	exit_light.name = "WarehouseExitLight"
+	exit_light.position = Vector3(0.0, 2.3, -2.65)
+	exit_light.light_color = Color("#B8FFC8")
+	exit_light.light_energy = 0.75
+	exit_light.omni_range = 2.6
+	self.add_child(exit_light)
+	# Painted workshop mat: the chapter sends the class to this spot, so it has
+	# to be visible from the doorway rather than an empty patch of floor. The
+	# top sits 4 cm up so it reads as a mat on the floor, z-fighting free.
+	Style.add_mesh(self, Style.cylinder(0.80, 0.80, 0.012, 24), K.flat(Color("#C7AE72")), Vector3(0.4, 0.038, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopMat")
+	Style.add_mesh(self, Style.cylinder(0.86, 0.86, 0.008, 24), K.flat(Color("#7E6A46")), Vector3(0.4, 0.026, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopMatBacking")
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.82
+	ring.outer_radius = 0.92
+	ring.rings = 28
+	ring.ring_segments = 8
+	Style.add_mesh(self, ring, K.flat(Color("#D8AE55")), Vector3(0.4, 0.046, -1.6), Vector3.ZERO, Vector3.ONE, "WorkshopRing")
+	var mat_label := Label3D.new()
+	mat_label.text = "WORKSHOP"
+	mat_label.font_size = 64
+	mat_label.pixel_size = 0.004
+	mat_label.modulate = Color("#F2DFA8")
+	mat_label.rotation_degrees.x = -90.0
+	mat_label.position = Vector3(0.4, 0.052, -1.6)
+	add_child(mat_label)
+	# A soft light above the mat so it stays readable in the shed's shade.
+	var mat_light := OmniLight3D.new()
+	mat_light.name = "WorkshopMatLight"
+	mat_light.light_color = Color("#FFD79B")
+	mat_light.light_energy = 1.1
+	mat_light.omni_range = 3.2
+	mat_light.position = Vector3(0.4, 2.1, -1.6)
+	add_child(mat_light)
 	# crates and rolled banners, requested from Branch A where they exist
 	K.place_prop(self, "prop_crate.tscn", Vector3(-4.2, 0.0, -2.55), Vector3(0, 8, 0), "Prop_Crate_A")
 	K.place_prop(self, "prop_crate.tscn", Vector3(-2.6, 0.0, -2.55), Vector3(0, -12, 0), "Prop_Crate_B")
-	K.place_prop(self, "prop_crate.tscn", Vector3(1.1, 0.0, -2.40), Vector3(0, 20, 0), "Prop_Crate_C")
+	K.place_prop(self, "prop_crate.tscn", Vector3(2.25, 0.0, -2.40), Vector3(0, 20, 0), "Prop_Crate_C")
 	K.place_prop(self, "prop_old_chair.tscn", Vector3(2.0, 0.0, 1.00), Vector3(0, 40, 0), "Prop_OldChair_A")
 	K.place_prop(self, "prop_old_chair.tscn", Vector3(2.6, 0.0, 0.55), Vector3(0, -55, 0), "Prop_OldChair_B")
 	for i in range(3):
@@ -713,8 +797,8 @@ func _build_ewaste_shed() -> void:
 			K.add_box(self, "MicroscopeTableLeg", Vector3(0.055, 0.77, 0.055), Vector3(3.4 + sx * 0.66, 0.385, 0.0 + sz * 0.28), K.flat(Color("#6B5B48")), Vector3.ZERO, 0.0)
 	_stool(Vector3(3.4, 0.0, 0.86))
 	# damp pallet and fungus boards
-	K.add_box(self, "DampPallet", Vector3(1.6, 0.12, 1.0), Vector3(2.1, 0.06, -2.95), K.interior_mat("bark.png", Color("#8C7558"), Vector2(2, 1)), Vector3.ZERO, 0.0)
-	K.place_prop(self, "prop_fungus_rhizopus.tscn", Vector3(2.1, 0.12, -2.95), Vector3(0, 8, 0), "Prop_ShedFungus")
+	K.add_box(self, "DampPallet", Vector3(1.6, 0.12, 1.0), Vector3(-2.8, 0.06, -3.35), K.interior_mat("bark.png", Color("#8C7558"), Vector2(2, 1)), Vector3.ZERO, 0.0)
+	K.place_prop(self, "prop_fungus_rhizopus.tscn", Vector3(-2.8, 0.12, -3.35), Vector3(0, 8, 0), "Prop_ShedFungus")
 	# sorting diagram, drawn as simple labelled geometry
 	# Tucked between the west window (right edge -2.4) and the door casing (-0.72).
 	K.add_box(self, "SortingDiagram", Vector3(1.5, 1.20, 0.05), Vector3(-1.62, 1.55, -depth * 0.5 + 0.035), K.flat(Color("#455B4D")), Vector3.ZERO, 0.0)
@@ -740,4 +824,75 @@ func _build_ewaste_shed() -> void:
 		_place_at("prop_crate.tscn", "Spot_ComponentCrates", 0.0, "Prop_ShedCrates")
 	if _anchor_exists("Spot_SortingTub"):
 		_place_at("prop_sorting_tub.tscn", "Spot_SortingTub", 0.0, "Prop_SortingTub")
-	_place_prop("prop_ewaste_pile.tscn", Vector3(-2.4, 0.0, -2.4), 20.0, "Prop_EWastePile")
+	_place_prop("prop_ewaste_pile.tscn", Vector3(-4.95, 0.0, -3.65), 20.0, "Prop_EWastePile")
+
+# ---------------------------------------------------------------------------
+# Church — the quiet place Indah retreats to
+# ---------------------------------------------------------------------------
+
+func _build_church() -> void:
+	var pew_wood := K.interior_mat("wood_desk.png", Color("#C9A87E"), Vector2(1.0, 1.0))
+	var pew_dark := K.interior_mat("wood_desk.png", Color("#A5825C"), Vector2(1.0, 1.0))
+	var candle_wax := K.interior_mat("plaster.png", Color("#F4E8CE"), Vector2(1.0, 1.0))
+	var brass := K.flat(Color("#C2A15C"))
+	var flame := K.interior_mat("plaster.png", Color("#FFE9B8"), Vector2(1.0, 1.0))
+	# central aisle runner
+	K.subdivided_plane(self, Vector2(2.0, 9.4), Vector2i(1, 4), "fabric_navy.png", Color("#AAB4C4"), Vector3(0.0, 0.012, 0.6), "ChurchAisle")
+	# raised chancel and altar
+	K.add_box(self, "ChancelStep", Vector3(6.6, 0.20, 2.4), Vector3(0.0, 0.10, -depth * 0.5 + 1.35), pew_dark, Vector3.ZERO, 0.0)
+	K.add_box(self, "ChancelTop", Vector3(5.2, 0.10, 1.6), Vector3(0.0, 0.25, -depth * 0.5 + 1.15), K.interior_mat("wood_floor.png", Color("#CBAE86"), Vector2(2.0, 1.0)), Vector3.ZERO, 0.0)
+	K.add_box(self, "AltarTable", Vector3(2.2, 0.72, 0.72), Vector3(0.0, 0.66, -depth * 0.5 + 1.35), pew_wood, Vector3.ZERO, 0.0)
+	K.add_box(self, "AltarCloth", Vector3(2.32, 0.06, 0.80), Vector3(0.0, 1.04, -depth * 0.5 + 1.35), K.interior_mat("plaster.png", Color("#F5EEDC"), Vector2(1.0, 1.0)), Vector3.ZERO, 0.0)
+	# a soft wooden cross above the altar
+	K.add_box(self, "CrossPost", Vector3(0.16, 1.50, 0.10), Vector3(0.0, 2.25, -depth * 0.5 + 0.14), pew_wood, Vector3.ZERO, 0.0)
+	K.add_box(self, "CrossArm", Vector3(0.86, 0.16, 0.10), Vector3(0.0, 2.62, -depth * 0.5 + 0.14), pew_wood, Vector3.ZERO, 0.0)
+	# two brass candlesticks on the altar
+	for side in [-1.0, 1.0]:
+		var cx: float = side * 0.78
+		K.add_cylinder(self, "CandleStand", 0.07, 0.10, Vector3(cx, 1.09, -depth * 0.5 + 1.35), brass, Vector3.ZERO, 0.10)
+		K.add_cylinder(self, "Candle", 0.035, 0.28, Vector3(cx, 1.28, -depth * 0.5 + 1.35), candle_wax, Vector3.ZERO, 0.035)
+		Style.add_mesh(self, Style.sphere(0.038, 0.10, 10, 6), flame, Vector3(cx, 1.46, -depth * 0.5 + 1.35), Vector3.ZERO, Vector3.ONE, "Flame")
+		var glow := OmniLight3D.new()
+		glow.name = "CandleGlow"
+		glow.position = Vector3(cx, 1.48, -depth * 0.5 + 1.45)
+		glow.light_color = Color("#FFD79A")
+		glow.light_energy = 0.55
+		glow.omni_range = 2.1
+		glow.shadow_enabled = false
+		add_child(glow)
+	# lectern
+	K.add_box(self, "LecternPost", Vector3(0.10, 0.86, 0.10), Vector3(1.85, 0.68, -depth * 0.5 + 2.35), pew_dark, Vector3.ZERO, 0.0)
+	K.add_box(self, "LecternTop", Vector3(0.56, 0.05, 0.40), Vector3(1.85, 1.13, -depth * 0.5 + 2.35), pew_wood, Vector3(-16, 0, 0), 0.0)
+	K.add_box(self, "LecternBook", Vector3(0.40, 0.03, 0.30), Vector3(1.85, 1.17, -depth * 0.5 + 2.35), K.interior_mat("book_cover.png", Color("#EADFC6"), Vector2(1.0, 1.0)), Vector3(-16, 0, 0), 0.0)
+	# pew banks: three rows on each side of the aisle
+	for sign_side in [-1.0, 1.0]:
+		for row in range(3):
+			var px: float = sign_side * 2.55
+			var pz := 0.4 + float(row) * 1.9
+			K.add_box(self, "PewSeat", Vector3(2.9, 0.08, 0.42), Vector3(px, 0.46, pz), pew_wood, Vector3.ZERO, 0.0)
+			K.add_box(self, "PewBack", Vector3(2.9, 0.52, 0.07), Vector3(px, 0.74, pz + 0.24), pew_wood, Vector3(-6, 0, 0), 0.0)
+			K.add_box(self, "PewKneeler", Vector3(2.9, 0.05, 0.20), Vector3(px, 0.14, pz - 0.30), pew_dark, Vector3.ZERO, 0.0)
+			for leg_side in [-1.0, 1.0]:
+				K.add_box(self, "PewLeg", Vector3(0.09, 0.44, 0.40), Vector3(px + leg_side * 1.32, 0.22, pz), pew_dark, Vector3.ZERO, 0.0)
+	# warm stained-glass panels over the two north windows
+	for i in range(2):
+		var gx := -3.4 + float(i) * 6.8
+		var cols := [Color("#E4B76A"), Color("#8FB9C4"), Color("#C99BA0"), Color("#A9C08B")]
+		for pane in range(4):
+			var py := 1.45 + float(pane) * 0.52
+			K.add_box(self, "StainedGlass", Vector3(0.46, 0.46, 0.02), Vector3(gx + (0.24 if pane % 2 == 0 else -0.24), py + 0.24, -depth * 0.5 + 0.055), K.interior_mat("plaster.png", cols[pane], Vector2(1.0, 1.0)), Vector3.ZERO, 0.0)
+	# ceiling beams
+	var beam := K.interior_mat("wood_floor.png", Color("#B08B62"), Vector2(3.0, 1.0))
+	for i in range(6):
+		var bz := -4.6 + float(i) * 1.9
+		K.add_box(self, "CeilingBeam", Vector3(width - 0.3, 0.13, 0.14), Vector3(0.0, height - 0.22, bz), beam, Vector3.ZERO, 0.0)
+	# wall sconces down both side walls: plate, arm, cup, candle, flame
+	for side in [-1.0, 1.0]:
+		for i in range(2):
+			var sz := -2.6 + float(i) * 3.4
+			var sx: float = side * (width * 0.5 - 0.035)
+			K.add_box(self, "SconcePlate", Vector3(0.05, 0.34, 0.16), Vector3(sx, 2.30, sz), brass, Vector3.ZERO, 0.0)
+			K.add_box(self, "SconceArm", Vector3(0.20, 0.05, 0.05), Vector3(side * (width * 0.5 - 0.14), 2.30, sz), brass, Vector3.ZERO, 0.0)
+			K.add_cylinder(self, "SconceCup", 0.075, 0.055, Vector3(side * (width * 0.5 - 0.25), 2.33, sz), brass, Vector3.ZERO, 0.05)
+			K.add_cylinder(self, "SconceCandle", 0.032, 0.17, Vector3(side * (width * 0.5 - 0.25), 2.43, sz), candle_wax, Vector3.ZERO, 0.032)
+			Style.add_mesh(self, Style.sphere(0.036, 0.095, 10, 6), flame, Vector3(side * (width * 0.5 - 0.25), 2.54, sz), Vector3.ZERO, Vector3.ONE, "SconceFlame")

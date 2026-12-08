@@ -97,12 +97,24 @@ Flat cream card, dark 1.5 px outline, single object, no text:
 `icon_newspaper`, `icon_notebook`, `icon_pencil_case`, `icon_bag`, `icon_bottle`, `icon_board`,
 `icon_fungus`.
 
-## 5. Audio (31 new, `audio/`, 44.1 kHz 16-bit mono WAV, 51.1 MB)
+Chapter 2 consumes three of them outside the backpack: `icon_phone` labels the group-chat
+posts drawn by `scripts/ui/chat_overlay.gd`, `icon_evidence` is stamped on the screenshot
+card built by `scripts/ui/evidence_capture.gd` and added to the backpack as `chat_evidence`,
+and `icon_notebook` marks the science-project reminder.
+
+## 5. Audio (34 new, `audio/`, 44.1 kHz 16-bit mono WAV, 58.9 MB)
+
+`ambience_rain`, `sfx_thunder` and `sfx_thunder_distant` are made by `tools/make_weather_audio.py`;
+the rain bed is played by `Atmosphere` and fades with the rain amount, the two thunder cues are
+fired 0.7–1.9 s after a lightning strike so the sound lags the flash.
 
 Loops are sample-accurate: the generator writes an exact number of periods and fades the seam, so
-the last sample joins the first without a click. **Loop flags are not stored in the `.wav` file** — set
-`Loop Mode = Forward` in the Import dock (or `loop_mode` on the `AudioStreamWAV`) for the cues marked
-*loop* below. Loop lengths are 0.06–0.09 s under the scripted length because of the 10 ms seam fade.
+the last sample joins the first without a click. The `.wav` format itself stores no loop flag, so Task 2
+set `edit/loop_mode=1` in the `.import` file of all thirteen cues marked *loop* below, and
+`AudioManager.stream()` forces `LOOP_FORWARD` with a real `loop_end` as a second line of defence.
+`godot --headless --path . scenes/debug/audio_loop_check.tscn` prints `AUDIO LOOP OK` only when every
+one of the thirteen arrives looping. Loop lengths are 0.06–0.09 s under the scripted length because of
+the 10 ms seam fade.
 
 | Cue | Length | Kind | Intent |
 |---|---|---|---|
@@ -137,13 +149,16 @@ the last sample joins the first without a click. **Loop flags are not stored in 
 | `sfx_ui_blip` | 0.14 s | one-shot | menu move |
 | `sfx_ui_confirm` | 0.38 s | one-shot | menu confirm, two steps |
 | `sfx_water_pour` | 1.60 s | one-shot | water into a jar |
+| `ambience_rain` | 5.00 s | loop | rain on roofs and leaves, weather bed |
+| `sfx_thunder` | 3.40 s | one-shot | close thunder, rolling tail |
+| `sfx_thunder_distant` | 4.20 s | one-shot | far rumble, low-pass |
 
 Note on weight: 51.1 MB of uncompressed WAV is the mandated delivery format. If the repository grows
 uncomfortable, the same cues can be re-exported as Ogg Vorbis without touching any path.
 
 ---
 
-## 6. Prop scenes (58, `scenes/props/prop_<name>.tscn`)
+## 6. Prop scenes (64, `scenes/props/prop_<name>.tscn`)
 
 Root is a `Node3D` named `Prop_<Name>`. Children in **bold** are the animation/gameplay contract —
 names are frozen; do not rename or reparent them.
@@ -224,6 +239,37 @@ names are frozen; do not rename or reparent them.
 `prop_school_bag` is the `Prop_Bag` path from §10.4 and `prop_school_gate` is `Prop_Gate`; both
 extend existing references rather than introducing new names.
 
+### 6.4 Merge-gap props (6, added in session 2)
+
+`docs/MAP_MANIFEST.md` §8 has requested these six scenes since session 1, but they were never
+written: `VillageKit.place_prop()` logged `prop scene missing` for every one of them. They are now
+procedural `Node3D` scenes driven by `scripts/prop_extra.gd`, one `kind` export each, so the shapes
+stay editable without a modelling pass. Same contract rules as §6.1-6.3.
+
+| Scene | Contract children |
+|---|---|
+| `prop_papaya_tree` | `Trunk`, `Leaf`, `Fruit`, `FruitTip` |
+| `prop_plastic_chair` | `Seat`, `SeatLip`, `Back`, `LegFront`, `LegBack`, `Arm` |
+| `prop_bicycle_rack` | `Rail`, `BaseRail`, `HopperFront`, `HopperBack`, `HopperLoop`, `CapA`, `CapB`, `Foot` |
+| `prop_bench` | `SeatSlat`, `BackSlat`, `Leg`, `BackPost` |
+| `prop_potted_plant` | `Pot`, `PotRim`, `Soil`, `Leaf`, `LeafUpright` |
+| `prop_sign` | `Post`, `PostCap`, `Board`, `SignPlate`, `BoardTrim` |
+
+All six are checked by `scenes/debug/prop_gallery.tscn -- --validate`, which instantiates each scene
+before walking its contract children, so a missing child fails the run instead of passing empty.
+
+### 6.5 New interior scene: village church
+
+`scenes/world/interiors/church.tscn` (`ChurchInterior`, `room_id = "church"`, `kind = "church"`,
+10 x 12 x 4.0 m) is built by `scripts/interior_room.gd::_build_church()` from the shared interior
+kit, so it inherits the cutaway south wall on collision layer 2, the two soft `OmniLight3D`s, dust
+motes and `curve_strength = 0.0`. Named children Chapter 2 binds to: `ChurchAisle`,
+`ChancelStep`, `ChancelTop`, `AltarTable`, `AltarCloth`, `CrossPost`, `CrossArm`, `LecternPost`,
+`LecternTop`, `LecternBook`, `CandleStand`, `Candle`, `Flame`, `CandleGlow` (an `OmniLight3D`),
+two banks of `PewSeat` / `PewBack` / `PewKneeler` / `PewLeg`, four `StainedGlass` panels and six
+`CeilingBeam`s. The `Spot_ChurchPew` and `Spot_ChurchAltar` anchors are added by the world builder
+next to the room, not inside the scene, so the room stays placeable on its own.
+
 ---
 
 ## 7. Character scenes (18, `scenes/characters/<id>.tscn`)
@@ -272,7 +318,9 @@ bag `#33507F`, patch `#C0503E`.
 1. the `3_visual` node's `script` now points at `res://scripts/indah_visual.gd`;
 2. root `collision_mask` is `3` (was 1) so the player collides with Branch B's interior layer 2.
 
-The original wizard player scene is preserved byte-for-byte at `scenes/legacy/player_wizard.tscn`.
+The original wizard player scene is preserved at `scenes/legacy/player_wizard.tscn`. It kept the UID
+of `scenes/player.tscn` until Task 2, which made `--import` warn about a duplicate; it now carries its
+own UID and the geometry is untouched.
 
 ## 9. Tooling
 
@@ -282,6 +330,9 @@ The original wizard player scene is preserved byte-for-byte at `scenes/legacy/pl
 | `scripts/indah_visual.gd` | Indah's re-dress |
 | `scripts/debug/prop_gallery.gd` | gallery + validator (`--validate`, `--only=<id>`, `--scene=<path>`, `--cols=N`) |
 | `scenes/debug/prop_gallery.tscn` | entry point for the gallery, never referenced by `main.tscn` |
+| `scenes/debug/audio_loop_check.tscn` | proves the thirteen looping cues load with `LOOP_FORWARD`; prints `AUDIO LOOP OK` |
+| `scripts/ui/cream_ui.gd` | the cream palette and every widget the interface uses |
+| `scripts/ui/minimap.gd` | corner map drawn from `VillageLayout.ZONES` |
 
 The gallery instantiates all 76 deliverable assets (58 props + 18 characters) on a lit cement apron,
 labels each with its id, and validates every contract child name plus character part names. It is the

@@ -8,6 +8,7 @@ extends RefCounted
 ## to one warning instead of an error.
 
 const L = preload("res://scripts/village_layout.gd")
+const NPC_IDLE_LOOK := preload("res://scripts/systems/npc_idle_look.gd")
 const PROP_PATH := "res://scenes/props/"
 const CHAR_PATH := "res://scenes/characters/"
 const TEX_PATH := "res://textures/"
@@ -55,7 +56,7 @@ static func foliage_material(tex_name: String, tint: Color = Color.WHITE, uv_sca
 		return Style.flat_lit(tint)
 	return Style.foliage_material(path.get_file(), tint, uv_scale, alpha_cut)
 
-static func flat(tint: Color) -> StandardMaterial3D:
+static func flat(tint: Color) -> Material:
 	return Style.flat_lit(tint)
 
 # ---------------------------------------------------------------------------
@@ -189,7 +190,12 @@ static func sign_label(parent: Node, text: String, pos: Vector3, yaw: float = 0.
 	label.name = "Label"
 	label.text = text
 	label.font_size = 64 if plate_size.x >= 2.0 else 48
-	label.pixel_size = 0.004
+	# Shrink long captions so they never run off the plate. "ASK FOR HELP" and
+	# "SORTING DIAGRAM" used to spill past their frames.
+	var glyph_px := float(label.font_size) * 0.56 * 0.004
+	var needed := float(text.length()) * glyph_px
+	var fit := minf(1.0, (plate_size.x * 0.90) / maxf(needed, 0.001))
+	label.pixel_size = 0.004 * fit
 	label.position = Vector3(0.0, 0.0, 0.005)
 	label.modulate = Color("#F8EDD6")
 	label.outline_size = 6
@@ -262,7 +268,7 @@ static func place_prop(parent: Node, prop_name: String, pos: Vector3, rot_deg: V
 	parent.add_child(n)
 	return n
 
-static func place_character(parent: Node, char_name: String, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO, node_name: String = "") -> Node3D:
+static func place_character(parent: Node, char_name: String, pos: Vector3, rot_deg: Vector3 = Vector3.ZERO, node_name: String = "", idle: bool = false) -> Node3D:
 	var scene := character_scene(char_name)
 	if scene == null:
 		return null
@@ -275,6 +281,12 @@ static func place_character(parent: Node, char_name: String, pos: Vector3, rot_d
 	n.rotation_degrees = rot_deg
 	n.set_meta("character_id", char_name)
 	parent.add_child(n)
+	# The baked character scenes carry a flat Sprite3D face; give it the same
+	# diorama curve as the body so it stays on the head away from the camera.
+	for node in n.find_children("*", "Sprite3D", true, false):
+		Style.apply_face_material(node as Sprite3D)
+	if idle:
+		n.add_child(NPC_IDLE_LOOK.new())
 	return n
 
 static func audio(stream_name: String) -> AudioStream:
@@ -371,6 +383,12 @@ static func build_building(parent: Node, spec: Dictionary) -> Node3D:
 	var door_spawn := String(spec.get("target_spawn", ""))
 	var door_name := String(spec.get("door_name", ""))
 	build_door_frame(root, "Door", Vector3(door_x, 0.0, size.y * 0.5 + 0.012), door_size.x, door_size.y, 0.0, door_target, door_spawn, door_name)
+	if open_front:
+		# An open-front shed has no front wall behind its door leaf, so the
+		# closed panel used to be walk-through. Doors in this game are
+		# interaction markers: block the opening and leave the marker.
+		var door_block := make_static_body(root, "DoorBlocker", 1, 0)
+		add_collision_box(door_block, Vector3(door_size.x, door_size.y, 0.14), Vector3(door_x, door_size.y * 0.5, size.y * 0.5 + 0.04))
 	var extras: Array = spec.get("extra_doors", [])
 	for j in range(extras.size()):
 		var e: Dictionary = extras[j]
@@ -379,7 +397,8 @@ static func build_building(parent: Node, spec: Dictionary) -> Node3D:
 	var roof := Node3D.new()
 	roof.name = "Roof"
 	root.add_child(roof)
-	_build_roof(roof, size, h, rise, String(spec.get("roof", "gable")), mat(roof_tex, roof_tint, Vector2(maxf(1.0, size.x / 3.0), maxf(1.0, size.y / 3.0))), trim_mat)
+	var roof_mat := mat(roof_tex, roof_tint, Vector2(maxf(1.0, size.x / 3.0), maxf(1.0, size.y / 3.0)))
+	_build_roof(roof, size, h, rise, String(spec.get("roof", "gable")), roof_mat, trim_mat)
 
 	var sign_text := String(spec.get("sign", ""))
 	if sign_text != "":
@@ -390,8 +409,35 @@ static func build_building(parent: Node, spec: Dictionary) -> Node3D:
 			# A porch awning hides a flush wall board; hang the board from its fascia.
 			sign_y = 2.0
 			sign_z = size.y * 0.5 + float(spec.get("porch_depth", 1.1)) + 0.34
+		var sign_forward := float(spec.get("sign_forward", 0.0))
+		if sign_forward > 0.0:
+			# Deep eaves (the warung canopy) can hide a flush board from a low
+			# camera. Cantilever it forward on two short brackets instead of
+			# raising it into the roof or dropping it over the door.
+			sign_z += sign_forward
+			for sx in [-1.0, 1.0]:
+				_add_box(root, "SignBracket", Vector3(0.055, 0.055, sign_forward),
+					Vector3(door_x + sx * sw * 0.34, sign_y - 0.14, size.y * 0.5 + sign_forward * 0.5),
+					Style.flat_lit(Color("#3B2C1E")))
 		sign_label(root, sign_text, Vector3(door_x, sign_y, sign_z), 0.0, Vector2(sw, 0.42), Color("#F7F0DC"), "NameBoard")
 
+	if bool(spec.get("steeple", false)):
+		var st := Node3D.new()
+		st.name = "Steeple"
+		st.position = spec.get("steeple_pos", Vector3(0.0, 0.0, 2.0))
+		root.add_child(st)
+		var sy := h + rise * 0.55
+		_add_box(st, "Drum", Vector3(1.2, 1.3, 1.2), Vector3(0.0, sy + 0.65, 0.0), wall_mat, Vector3.ZERO, 0.0)
+		_add_box(st, "DrumBand", Vector3(1.34, 0.09, 1.34), Vector3(0.0, sy + 1.34, 0.0), trim_mat, Vector3.ZERO, 0.0)
+		for i in range(4):
+			var a := float(i) * 90.0
+			var dir := Vector3(sin(deg_to_rad(a)), 0.0, cos(deg_to_rad(a)))
+			_add_box(st, "Louvre", Vector3(0.62, 0.68, 0.05), Vector3(0.0, sy + 0.74, 0.0) + dir * 0.605, dark_trim, Vector3(0.0, a, 0.0), 0.0)
+		Style.add_mesh(st, Style.cylinder(0.10, 0.26, 0.30, 16), mat("metal_brushed.png", Color("#C9AC74"), Vector2(1, 1)), Vector3(0.0, sy + 0.98, 0.0), Vector3.ZERO, Vector3.ONE, "Bell")
+		Style.add_mesh(st, Style.sphere(0.055, -1.0, 12, 8), dark_trim, Vector3(0.0, sy + 0.80, 0.0), Vector3.ZERO, Vector3.ONE, "BellClapper")
+		Style.add_mesh(st, Style.sphere(0.86, 0.42, 18, 10), roof_mat, Vector3(0.0, sy + 1.44, 0.0), Vector3.ZERO, Vector3(1.0, 1.0, 1.0), "Cap")
+		_add_box(st, "CrossPost", Vector3(0.09, 0.66, 0.09), Vector3(0.0, sy + 2.14, 0.0), dark_trim, Vector3.ZERO, 0.0)
+		_add_box(st, "CrossArm", Vector3(0.36, 0.09, 0.09), Vector3(0.0, sy + 2.26, 0.0), dark_trim, Vector3.ZERO, 0.0)
 	# Shadows follow the footprint: a plain disc on a 40 m wing reads as a black
 	# hole in a plan view, so scale the blob into the building's rectangle.
 	var long_axis := maxf(size.x, size.y)
@@ -419,7 +465,7 @@ static func _build_window(parent: Node, index: int, wdata: Vector2, bsize: Vecto
 	_add_box(w, "Mullion", Vector3(0.035, 1.02, 0.05), Vector3(0.0, 0.0, 0.025), trim_mat, Vector3.ZERO, 0.0)
 	_add_box(w, "Sill", Vector3(1.46, 0.08, 0.22), Vector3(0.0, -0.62, 0.07), trim_mat, Vector3.ZERO, 0.0)
 	if shutters:
-		var shutter_mat := mat("door_wood.png", Color("#4E8FB3"), Vector2(1.5, 2.0))
+		var shutter_mat := mat("wood_desk.png", Color("#6FA2C4"), Vector2(1.0, 1.0))
 		for side in [-1.0, 1.0]:
 			_add_box(w, "Shutter", Vector3(0.42, 1.10, 0.05), Vector3(side * 0.93, 0.0, 0.035), shutter_mat, Vector3(0.0, side * -14.0, 0.0), 0.0)
 	return w
@@ -564,7 +610,9 @@ static func build_door_frame(parent: Node, node_name: String, pos: Vector3, widt
 	_add_box(root, "PostL", Vector3(0.10, height + 0.10, 0.20), Vector3(-width * 0.5 - 0.05, (height + 0.10) * 0.5, 0.0), frame_mat, Vector3.ZERO, 0.0)
 	_add_box(root, "PostR", Vector3(0.10, height + 0.10, 0.20), Vector3(width * 0.5 + 0.05, (height + 0.10) * 0.5, 0.0), frame_mat, Vector3.ZERO, 0.0)
 	_add_box(root, "Lintel", Vector3(width + 0.24, 0.12, 0.22), Vector3(0.0, height + 0.06, 0.0), frame_mat, Vector3.ZERO, 0.0)
-	_add_box(root, "Panel", Vector3(width - 0.035, height - 0.025, 0.045), Vector3(0.0, height * 0.5 - 0.0125, -0.055), panel_mat, Vector3.ZERO, 0.0)
+	# The panel sits proud of the wall plane (the frame root is 0.012 m in front
+	# of the facade) otherwise the building shell swallows it.
+	_add_box(root, "Panel", Vector3(width - 0.035, height - 0.025, 0.05), Vector3(0.0, height * 0.5 - 0.0125, 0.042), panel_mat, Vector3.ZERO, 0.0)
 	_add_box(root, "Step", Vector3(width, 0.06, 0.46), Vector3(0.0, 0.03, 0.11), mat("cement_floor.png", Color("#D0C8B8"), Vector2(1, 1)), Vector3.ZERO, 0.0)
 	_add_cylinder(root, "Handle", 0.035, 0.035, Vector3(width * 0.5 - 0.22, height * 0.52, 0.03), mat("metal_brushed.png", Color("#C7B37A")), Vector3.ZERO, 0.035)
 	var body := make_static_body(root, "FrameCollider", 1, 0)

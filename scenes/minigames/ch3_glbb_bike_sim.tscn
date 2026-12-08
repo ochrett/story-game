@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/minigames/ch3_glbb_bike_sim.gd" id="1_ch3_glbb_bike_sim"]
+
+[node name="GlbbBikeSim" type="CanvasLayer"]
+layer = 40
+script = ExtResource("1_ch3_glbb_bike_sim")

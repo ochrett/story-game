@@ -298,6 +298,9 @@ static func build_flowers(parent: Node3D, pos: Vector3, tex: String = "flower_re
 		s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Sprite3D has no world vertex shader, so give it the curved foliage
+		# material: the petal quad bends with the lawn instead of floating flat.
+		s.material_override = Style.foliage_material(tex, Color.WHITE, Vector2.ONE, 0.5)
 		root.add_child(s)
 	return root
 

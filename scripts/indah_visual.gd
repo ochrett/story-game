@@ -21,6 +21,8 @@ var _blink_timer := 3.0
 var _shadow_timer := 0.0
 var _ground_y := 0.0
 var _height := 1.66
+var riding := false
+var _ride_phase := 0.0
 
 const SKIN := Color("#F3D3B0")
 const HAIR := Color("#2B2320")
@@ -154,10 +156,19 @@ func _create_shadow() -> void:
 		_shadow.visible = false
 	_shadow.scale = Vector3(1, 1, 1)
 
+func set_riding(value: bool) -> void:
+	riding = value
+	if not riding:
+		_model.position.y = 0.0
+		_model.rotation.x = 0.0
+
 func _process(delta: float) -> void:
 	_time += delta
 	var p := get_parent() as CharacterBody3D
 	if p == null:
+		return
+	if riding:
+		_ride_pose(p, delta)
 		return
 	var speed := Vector2(p.velocity.x, p.velocity.z).length()
 	var grounded := p.is_on_floor()
@@ -195,11 +206,32 @@ func _process(delta: float) -> void:
 	if _blink_timer <= 0.0:
 		_blink_timer = randf_range(2.5, 5.5)
 		if _face:
-			_face.texture = Style.texture("face_blink.png")
+			Style.set_face_texture(_face, "face_blink.png")
 		await get_tree().create_timer(0.14).timeout
 		if _face:
-			_face.texture = Style.texture(_face_tex)
+			Style.set_face_texture(_face, _face_tex)
 
+	_update_shadow(p, delta)
+
+## Seated on the saddle with hands out on the bars. The legs share one pedal
+## phase so the knees alternate as the wheels turn, and the whole body rides a
+## few centimetres above the feet so it sits on the saddle instead of in it.
+func _ride_pose(p: CharacterBody3D, delta: float) -> void:
+	var speed := absf(float(p.get("ride_speed")))
+	_ride_phase += delta * (4.2 + speed * 1.45)
+	var pedal := sin(_ride_phase)
+	_leg_l.rotation.x = 0.92 + pedal * 0.30
+	_leg_r.rotation.x = 0.92 - pedal * 0.30
+	_leg_l.rotation.z = 0.04
+	_leg_r.rotation.z = -0.04
+	_arm_l.rotation.x = 1.18
+	_arm_r.rotation.x = 1.18
+	_arm_l.rotation.z = 0.08
+	_arm_r.rotation.z = -0.08
+	_model.position.y = 0.18 + absf(pedal) * 0.006
+	_model.rotation.x = lerp(_model.rotation.x, -0.055, 1.0 - exp(-6.0 * delta))
+	_head.rotation.x = -0.05
+	_head.rotation.z = 0.0
 	_update_shadow(p, delta)
 
 func _update_shadow(p: CharacterBody3D, delta: float) -> void:
@@ -236,4 +268,4 @@ func set_expression(kind: String) -> void:
 		"blink":
 			tex = "face_blink.png"
 	_face_tex = tex
-	_face.texture = Style.texture(tex)
+	Style.set_face_texture(_face, tex)

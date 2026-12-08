@@ -79,7 +79,9 @@ reserved for characters and small props. No neon lime, no pure black, no muddy g
   outcrop is 15 m long so its end stays outside the cliff close-up.
 - Raised northern terrace at `y = 2.2`, with a striped cliff face, grass lip and a ramp.
 - The camera is a fixed third-person rig: distance **6.1 m**, pitch **−12°**, FOV **40°**,
-  damped follow, collision ray, and a **Tab** overview pull-back.
+  follow height **1.35 m**, damped follow, collision ray, and a **Tab** overview pull-back.
+  The player stays visible from head to feet. A cutscene hand-off clears the camera's
+  local look-at rotation and cancels overview before third-person play resumes.
 - Frame the player **lower-center**, the cottage left, and the plaza/bench right. Keep the
   horizon around 25–30% of screen height.
 
@@ -100,7 +102,8 @@ reserved for characters and small props. No neon lime, no pure black, no muddy g
 - Cream rounded panels (`#FBF4E4`), soft brown text (`#5B4636`), thin tan borders,
   generous padding, no pixel fonts and no hard drop shadows.
 - Prompts are small floating pills; dialogue is a larger bottom panel with a name tag.
-- The cursor is a cream glove pointing hand, hidden while the mouse is captured.
+- Menus use the operating system pointer; free roam hides it while the mouse is captured.
+  No custom cursor texture is drawn, so the visible hotspot always matches the real pointer.
 - Tool chip, prompts and dialogue must stay legible at 1440×810 and on a phone-width
   window; no fixed pixel layouts that clip.
 

@@ -150,10 +150,10 @@ func _process(delta: float) -> void:
 	if _blink_timer <= 0.0:
 		_blink_timer = randf_range(2.5, 5.5)
 		if _face:
-			_face.texture = Style.texture("face_blink.png")
+			Style.set_face_texture(_face, "face_blink.png")
 		await get_tree().create_timer(0.14).timeout
 		if _face:
-			_face.texture = Style.texture("face_neutral.png")
+			Style.set_face_texture(_face, "face_neutral.png")
 
 	_animate_tools(delta)
 	_update_shadow(p, delta)
@@ -184,7 +184,7 @@ func set_expression(kind: String) -> void:
 		tex = "face_surprised.png"
 	elif kind == "blink":
 		tex = "face_blink.png"
-	_face.texture = Style.texture(tex)
+	Style.set_face_texture(_face, tex)
 # --------------------------------------------------------------------------
 # Held tools: props strapped to the right hand, switched with Q or 1-5.
 # The umbrella is mounted over the shoulder so it clears the tall hat.

@@ -6,22 +6,29 @@ extends Node3D
 
 const L = preload("res://scripts/village_layout.gd")
 const K = preload("res://scripts/village_kit.gd")
+const Atmosphere = preload("res://scripts/atmosphere.gd")
+
+## A weather moment starts its particles on the frame it is applied, so a shot
+## taken immediately shows an empty sky. Waiting lets the rain fill in; when a
+## strike is requested the bolt is fired a few frames before the capture, so it
+## is still at full brightness.
+const SHOT_WARMUP := 50
 
 var _world: Node3D
 var _interiors: Node3D
 var _hud: CanvasLayer
 var _rooms: Dictionary = {}
 var _buildings: Dictionary = {}
+## Painted cloud slabs were retired in favour of the sky shader's clouds; the
+## field stays because debug tooling and old scenes still address it.
 var _clouds: Node3D
 var _rain: GPUParticles3D
 var _env: Environment
-var _sky_material: ProceduralSkyMaterial
+var _atmosphere: Atmosphere
 var _sun: DirectionalLight3D
 var _fill: DirectionalLight3D
-var _rain_enabled := false
 var _view := "default"
 var _interior_room := ""
-var _cloud_drift := 0.0
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -39,7 +46,6 @@ func _ready() -> void:
 	_build_post_office_yard()
 	_build_recycling_yard()
 	_build_village_green()
-	_build_horizon()
 	_build_street_furniture()
 	_build_markers()
 	_build_camshots()
@@ -52,10 +58,29 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--layout-check"):
 		get_tree().quit(0)
 		return
+	add_to_group("gameplay_root")
 	_apply_view(_read_view())
+	var shot_view := _read_cli_value("--view=")
+	if shot_view != "":
+		_apply_view(shot_view)
 	var shot_path := _read_cli_value("--shot=")
+	var shot_moment := _read_cli_value("--moment=")
+	if shot_moment != "":
+		set_sky(shot_moment, 0.0)
 	if shot_path != "":
+		var strike := _read_cli_value("--strike=")
 		_capture_shot.call_deferred(shot_path)
+		if strike != "":
+			_strike_for_shot.call_deferred(float(strike))
+	# Phase 2: the boot flow asks for gameplay, so hand the staged scene to
+	# SceneFlow instead of staying inside the Phase 1 screenshot contract.
+	if SceneFlow.wants_gameplay:
+		_set_hud_visible(false)
+		SceneFlow.register_root(self)
+
+func _set_hud_visible(value: bool) -> void:
+	if _hud != null and is_instance_valid(_hud):
+		_hud.visible = value
 
 func _read_cli_value(prefix: String) -> String:
 	for arg in OS.get_cmdline_user_args():
@@ -63,10 +88,18 @@ func _read_cli_value(prefix: String) -> String:
 			return String(arg).substr(prefix.length())
 	return ""
 
+func _strike_for_shot(strength: float) -> void:
+	for _i in SHOT_WARMUP - 4:
+		await get_tree().process_frame
+	if _atmosphere != null:
+		_atmosphere.strike(strength)
+
 func _capture_shot(path: String) -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	# A strike taken during the first frames is still queued behind the frame
+	# that is already in flight, and would otherwise miss the shot.
+	for _i in SHOT_WARMUP:
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -78,69 +111,41 @@ func _capture_shot(path: String) -> void:
 	print("SCREENSHOT %s err=%d" % [path, err])
 	get_tree().quit(0 if err == OK else 1)
 
+## Time of day and weather, called by SceneFlow.set_sky() when a chapter asks
+## for a story moment ("ch1_morning", "ch2_church_storm", ...). The old day /
+## dusk / night names still work: the atmosphere maps them to moments.
+func set_sky(mode: String, seconds: float = 2.0) -> void:
+	if _atmosphere == null:
+		return
+	_atmosphere.set_moment(mode, seconds)
+
+func atmosphere_moment() -> String:
+	return _atmosphere.moment if _atmosphere != null else ""
+
+func set_low_quality(value: bool) -> void:
+	if _atmosphere != null:
+		_atmosphere.set_low_quality(value)
+
 func _process(delta: float) -> void:
 	# G4: every exterior material bends around the active camera. Interiors and
 	# plan views opt out so their geometry stays square.
 	var active_cam := get_viewport().get_camera_3d()
 	if active_cam:
-		RenderingServer.global_shader_parameter_set("curve_camera_position", active_cam.global_position)
+		WorldCurve.set_camera_position(active_cam.global_position)
 	var flat_view := _view == "topdown" or _view == "village_overview" or _interior_room != ""
-	RenderingServer.global_shader_parameter_set("curve_strength", 0.0 if flat_view else 0.0007)
-	if _clouds and _clouds.visible:
-		_cloud_drift += delta
-		_clouds.position.x = fposmod(_cloud_drift * 0.55, 150.0) - 75.0
+	WorldCurve.set_strength(0.0 if flat_view else WorldCurve.DEFAULT_STRENGTH)
 
 # ---------------------------------------------------------------------------
 # Sky, light and atmosphere
 # ---------------------------------------------------------------------------
 
 func _build_environment() -> void:
+	# The Environment, the sky shader, the moon, rain, lightning and the sun
+	# flare all live in the Atmosphere node; the builder only owns the ground
+	# furniture (painted clouds) and the fill light.
 	_env = Environment.new()
-	_env.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	_sky_material = ProceduralSkyMaterial.new()
-	_sky_material.sky_top_color = Color("#174CC2")
-	_sky_material.sky_horizon_color = Color("#A8D8F4")
-	_sky_material.sky_curve = 0.10
-	_sky_material.sky_energy_multiplier = 1.0
-	_sky_material.ground_bottom_color = Color("#5B9AC2")
-	_sky_material.ground_horizon_color = Color("#BFE3F2")
-	_sky_material.ground_curve = 0.05
-	_sky_material.sun_angle_max = 8.0
-	_sky_material.sun_curve = 0.08
-	sky.sky_material = _sky_material
-	_env.sky = sky
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_color = Color("#E6EEDD")
-	_env.ambient_light_energy = 0.75
-	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_env.tonemap_exposure = 0.9
-	_env.tonemap_white = 6.0
-	_env.adjustment_enabled = true
-	_env.adjustment_brightness = 1.0
-	_env.adjustment_contrast = 1.05
-	_env.adjustment_saturation = 1.0
-	_env.glow_enabled = true
-	_env.glow_intensity = 0.3
-	_env.glow_strength = 1.0
-	_env.glow_bloom = 0.08
-	_env.glow_hdr_threshold = 1.0
-	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	_env.ssao_enabled = false
-	_env.ssil_enabled = false
-	_env.ssr_enabled = false
-	_env.sdfgi_enabled = false
-	_env.volumetric_fog_enabled = false
-	_env.fog_enabled = true
-	_env.fog_mode = Environment.FOG_MODE_DEPTH
-	_env.fog_light_color = Color("#D9EFFB")
-	_env.fog_light_energy = 0.95
-	_env.fog_density = 0.30
-	_env.fog_depth_begin = 48.0
-	_env.fog_depth_end = 230.0
-	_env.fog_aerial_perspective = 0.12
-	_env.fog_sky_affect = 0.28
-	_env.fog_depth_curve = 1.2
+	# The sky, sun, moon, rain, lightning and flare all live in the Atmosphere
+	# node; the builder only owns the ground furniture below.
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = _env
@@ -151,6 +156,12 @@ func _build_environment() -> void:
 	_sun.light_energy = 0.98
 	_sun.rotation_degrees = Vector3(-52, -32, 0)
 	_sun.shadow_enabled = false
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_max_distance = 70.0
+	_sun.shadow_bias = 0.06
+	# The sky shader paints its own disc, but it still needs the light to be
+	# registered as a sky light: LIGHT0_DIRECTION only exists for lights with
+	# SKY_MODE_LIGHT_AND_SKY.
 	_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 	_world.add_child(_sun)
 	_fill = DirectionalLight3D.new()
@@ -161,57 +172,11 @@ func _build_environment() -> void:
 	_fill.shadow_enabled = false
 	_fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	_world.add_child(_fill)
-	_build_clouds()
-	_build_rain()
+	_atmosphere = Atmosphere.new()
+	_atmosphere.name = "Atmosphere"
+	_world.add_child(_atmosphere)
+	_atmosphere.setup(_world, _env, _sun)
 
-func _build_clouds() -> void:
-	_clouds = Node3D.new()
-	_clouds.name = "Clouds"
-	_world.add_child(_clouds)
-	var mat_top := K.world_material("plaster.png", Color("#FFFDF5"), Vector2(1.4, 1.1))
-	var mat_low := K.world_material("plaster.png", Color("#E3EDF7"), Vector2(1.4, 1.1))
-	for c in [Vector3(-44, 22, -98), Vector3(38, 24, -112), Vector3(98, 21, -72),
-			Vector3(-78, 20, 76), Vector3(22, 19, 108), Vector3(86, 23, 122)]:
-		var cluster := Node3D.new()
-		cluster.position = c
-		_clouds.add_child(cluster)
-		for o in [[Vector3(0, 0.3, 0), 4.6, true], [Vector3(4.7, 0.0, 0.5), 3.6, true],
-				[Vector3(-4.6, -0.1, -0.4), 3.4, false], [Vector3(1.4, 2.6, -0.8), 3.0, true],
-				[Vector3(-2.1, 2.1, 0.7), 2.7, true], [Vector3(7.4, -0.4, -0.2), 2.4, false]]:
-			var blob := MeshInstance3D.new()
-			blob.mesh = Style.sphere(o[1], o[1] * 1.35, 20, 12)
-			blob.material_override = mat_top if o[2] else mat_low
-			blob.position = o[0]
-			blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			cluster.add_child(blob)
-
-func _build_rain() -> void:
-	_rain = GPUParticles3D.new()
-	_rain.name = "Rain"
-	_rain.amount = 1600
-	_rain.lifetime = 1.9
-	_rain.visibility_aabb = AABB(Vector3(-34, -16, -34), Vector3(68, 34, 68))
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(26, 2, 26)
-	pm.direction = Vector3(0.18, -1, 0.05)
-	pm.spread = 3.0
-	pm.initial_velocity_min = 17.0
-	pm.initial_velocity_max = 22.0
-	pm.gravity = Vector3(0, -9, 0)
-	_rain.process_material = pm
-	var q := QuadMesh.new()
-	q.size = Vector2(0.075, 0.85)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_texture = Style.texture("rain_streak.png")
-	m.albedo_color = Color(0.90, 0.95, 1.0, 0.85)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	q.material = m
-	_rain.draw_pass_1 = q
-	_rain.emitting = false
-	_world.add_child(_rain)
 
 # ---------------------------------------------------------------------------
 # Terrain: flat walkable deck, clipped cliffs, rounded lips, boundary colliders
@@ -350,6 +315,8 @@ func _build_fence_segment(parent: Node3D, a: Vector3, b: Vector3, mat: Material,
 	var length := Vector2(delta.x, delta.z).length()
 	var yaw := rad_to_deg(atan2(delta.x, delta.z))
 	K.add_box(parent, "FenceRail", Vector3(0.08, height * 0.5, length), mid + Vector3(0, height * 0.65, 0), mat, Vector3(0, yaw, 0), 1.0)
+	var body := K.make_static_body(parent, "FenceCollider", 1, 0)
+	K.add_collision_box(body, Vector3(0.16, height, length), mid + Vector3(0, height * 0.5, 0), yaw)
 	var count := maxi(2, int(ceil(length / 1.4)) + 1)
 	for i in range(count):
 		var t := float(i) / float(count - 1)
@@ -381,6 +348,10 @@ func _build_terraces() -> void:
 	ramp_body.rotation_degrees.x = ramp_angle
 	var water_mat := K.world_material("caustic.png", Color("#74B7A8"), Vector2(3, 2))
 	var bund_mat := K.world_material("plaster.png", Color("#8E7756"), Vector2(4, 2))
+	# Standing water alone read as an unfinished farm; three planting rows per
+	# plot give the terraces something actually growing in them.
+	var crop_a := Style.foliage_material("leaf.png", Color("#8FB05F"), Vector2(3, 1))
+	var crop_b := Style.foliage_material("leaf.png", Color("#A9BE6A"), Vector2(3, 1))
 	# Lower paddies at y=0, upper paddies at y=0.45. Individual quads are <= 9x12 m.
 	for level in [0, 1]:
 		var base_y := 0.0 if level == 0 else upper_h
@@ -395,6 +366,9 @@ func _build_terraces() -> void:
 				water.subdivide_depth = 2
 				var mi := Style.add_mesh(_world, water, water_mat, Vector3(x, base_y + 0.042, z), Vector3.ZERO, Vector3.ONE, "PaddyWater")
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				for crop_row in range(3):
+					var cz := z - 1.15 + float(crop_row) * 1.15
+					K.add_soft_box(_world, "PaddyCrop", Vector3(7.2, 0.34, 0.55), Vector3(x, base_y + 0.20, cz), crop_a if crop_row % 2 == 0 else crop_b, Vector3(0, float(col % 2) * 6.0, 0), 0.55)
 			# transverse and lengthwise bunds; no collider so the walkway is never blocked
 			if row < 2:
 				K.add_box(_world, "PaddyBund", Vector3(35.2, 0.25, 0.42), Vector3(-26.0, base_y + 0.125, z - 2.9), bund_mat, Vector3.ZERO, 2.0)
@@ -449,7 +423,7 @@ func _build_school_gate() -> void:
 		var body := K.make_static_body(gate, "GatePillarCollider", 1, 0)
 		K.add_collision_box(body, Vector3(0.52, 2.45, 0.52), Vector3(px, 1.225, 4.0))
 	# low flanking walls
-	for seg in [[Vector3(20.4, 0, 4.0), Vector3(27.9, 0, 4.0)], [Vector3(32.1, 0, 4.0), Vector3(39.6, 0, 4.0)]]:
+	for seg in [[Vector3(6.0, 0, 4.0), Vector3(27.9, 0, 4.0)], [Vector3(32.1, 0, 4.0), Vector3(54.0, 0, 4.0)]]:
 		var mid: Vector3 = (seg[0] + seg[1]) * 0.5
 		K.add_box(gate, "GateWall", Vector3(absf(seg[1].x - seg[0].x), 0.72, 0.20), mid + Vector3(0, 0.36, 0), plaster, Vector3.ZERO, 2.0)
 		var body := K.make_static_body(gate, "GateWallCollider", 1, 0)
@@ -490,11 +464,17 @@ func _build_school_corridor() -> void:
 	var cz := -16.4
 	# floor
 	K.subdivided_plane(corridor, Vector2(w, d), Vector2i(20, 2), "cement_floor.png", Color("#D9D2C1"), Vector3(cx, 0.024, cz), "CorridorFloor")
-	# back wall with six high windows
-	K.add_box(corridor, "BackWall", Vector3(w, h, 0.20), Vector3(cx, h * 0.5, cz - d * 0.5), K.world_material("school_plaster.png", Color("#F4ECDD"), Vector2(12, 3)), Vector3.ZERO, 2.0)
+	# back wall with six high windows and a real opening for the Classroom X-4
+	# door. The wall used to be one solid slab laid over Wing A's own door, so
+	# the classroom entrance was buried: the player only found it by walking
+	# through the wall from the yard.
+	var back_mat := K.world_material("school_plaster.png", Color("#F4ECDD"), Vector2(12, 3))
+	K.add_box(corridor, "BackWall_W", Vector3(4.725, h, 0.20), Vector3(8.3625, h * 0.5, cz - d * 0.5), back_mat, Vector3.ZERO, 2.0)
+	K.add_box(corridor, "BackWall_E", Vector3(33.725, h, 0.20), Vector3(29.1375, h * 0.5, cz - d * 0.5), back_mat, Vector3.ZERO, 2.0)
+	K.add_box(corridor, "BackWall_Lintel", Vector3(1.55, h - 2.2, 0.20), Vector3(11.5, (h + 2.2) * 0.5, cz - d * 0.5), back_mat, Vector3.ZERO, 2.0)
 	var win_mat := K.world_material("plaster.png", Color("#BBD9E4"), Vector2(1, 1), Color("#2C5D7A") * 0.20)
 	for i in range(6):
-		var wx := 9.0 + float(i) * 6.4
+		var wx := 12.2 + float(i) * 6.4
 		K.add_box(corridor, "CorridorWindow", Vector3(1.8, 0.85, 0.05), Vector3(wx, 1.95, cz - d * 0.5 + 0.11), win_mat, Vector3.ZERO, 0.0)
 		K.add_box(corridor, "CorridorWindowFrame", Vector3(2.0, 0.95, 0.05), Vector3(wx, 1.95, cz - d * 0.5 + 0.09), Style.flat_lit(Color("#E8DCC4")), Vector3.ZERO, 0.0)
 	# open colonnade on the south face
@@ -504,22 +484,50 @@ func _build_school_corridor() -> void:
 		K.add_box(corridor, "CorridorPillar", Vector3(0.20, h, 0.20), Vector3(px, h * 0.5, cz + d * 0.5 - 0.18), K.world_material("school_plaster.png", Color("#F7EFE0"), Vector2(1, 3)), Vector3.ZERO, 0.0)
 		var body := K.make_static_body(corridor, "PillarCollider", 1, 0)
 		K.add_collision_box(body, Vector3(0.20, h, 0.20), Vector3(px, h * 0.5, cz + d * 0.5 - 0.18))
+	# Low white balustrade between the colonnade pillars. This is the front
+	# wall the classroom was missing: the yard no longer opens straight onto
+	# the classroom door. The gate and the two Wing B links stay open.
+	var balustrade := K.world_material("school_plaster.png", Color("#F7EFE0"), Vector2(8, 1))
+	var cap_mat := K.world_material("plaster.png", Color("#EFE5CE"), Vector2(4, 1))
+	for seg in [[9.2, 28.7], [31.3, 42.8]]:
+		var x0: float = seg[0]
+		var x1: float = seg[1]
+		var mid_x := (x0 + x1) * 0.5
+		var seg_w := x1 - x0
+		K.add_box(corridor, "CorridorFrontWall", Vector3(seg_w, 1.05, 0.18), Vector3(mid_x, 0.525, cz + d * 0.5 - 0.10), balustrade, Vector3.ZERO, 1.0)
+		K.add_box(corridor, "CorridorFrontCap", Vector3(seg_w + 0.12, 0.08, 0.26), Vector3(mid_x, 1.09, cz + d * 0.5 - 0.10), cap_mat, Vector3.ZERO, 0.0)
+		var wall_body := K.make_static_body(corridor, "CorridorFrontCollider", 1, 0)
+		K.add_collision_box(wall_body, Vector3(seg_w, 1.05, 0.18), Vector3(mid_x, 0.525, cz + d * 0.5 - 0.10))
 	# roof and fascia, segmented along its length
 	for i in range(10):
 		var sx := 6.0 + float(i) * 4.0 + 2.0
 		K.add_box(corridor, "CorridorRoof", Vector3(4.08, 0.13, d + 0.8), Vector3(sx, h + 0.115, cz), K.world_material("roof_terracotta.png", Color("#B97452"), Vector2(2, 1)), Vector3.ZERO, 1.0)
 	K.add_box(corridor, "CorridorFascia", Vector3(w, 0.13, 0.10), Vector3(cx, h + 0.03, cz + d * 0.5 + 0.38), K.world_material("plaster.png", Color("#E4D6BA"), Vector2(8, 1)), Vector3.ZERO, 2.0)
-	# west end wall with the contract door
+	# Solid west end wall, so the walkway reads as one closed covered passage.
 	var wall_mat := K.world_material("school_plaster.png", Color("#F4ECDD"), Vector2(2, 3))
-	for side: float in [-1.0, 1.0]:
-		var sz: float = cz + side * (d * 0.5 - 0.41)
-		K.add_box(corridor, "WestWall", Vector3(0.18, h, 0.82), Vector3(cx - w * 0.5 + 0.09, h * 0.5, sz), wall_mat, Vector3.ZERO, 0.0)
-	K.add_box(corridor, "WestLintel", Vector3(0.18, h - 2.2, 1.4), Vector3(cx - w * 0.5 + 0.09, (h + 2.2) * 0.5, cz), wall_mat, Vector3.ZERO, 0.0)
-	K.build_door_frame(corridor, "CorridorWestDoor", Vector3(cx - w * 0.5 + 0.18, 0, cz), 1.4, 2.2, 90.0, "res://scenes/world/interiors/school_corridor.tscn", "Spawn_Corridor_1", "Door_Village_to_Corridor")
-	# floor and back-wall collision
+	K.add_box(corridor, "WestWall", Vector3(0.18, h, d), Vector3(cx - w * 0.5 + 0.09, h * 0.5, cz), wall_mat, Vector3.ZERO, 0.0)
+	# The way back out to the school yard, set into the back wall between the
+	# classroom entrance and the first window. VillageLayout.DOORS owns the
+	# interaction marker, so the frame and sign are built on that same spot:
+	# a closed door the player can find, never a walk-through hole.
+	for spec in L.DOORS:
+		if String(spec["name"]) != "Door_Village_to_Corridor":
+			continue
+		var dp: Vector3 = spec["pos"]
+		var dy := float(spec["yaw"])
+		K.build_door_frame(corridor, "CorridorDoorFrame", Vector3(dp.x, 0.0, dp.z + 0.13), float(spec["width"]), float(spec["height"]), dy, String(spec["to"]), String(spec["spawn"]), String(spec["name"]))
+		K.sign_label(corridor, "SCHOOL CORRIDOR", Vector3(dp.x, 2.60, dp.z + 0.30), dy, Vector2(2.6, 0.52), Color("#F7F0DC"), "CorridorDoorSign")
+	# floor and back-wall collision, split around the classroom doorway
 	var body := K.make_static_body(corridor, "Collider", 1, 0)
 	K.add_collision_box(body, Vector3(w, 0.08, d), Vector3(cx, 0.0, cz))
-	K.add_collision_box(body, Vector3(w, h, 0.20), Vector3(cx, h * 0.5, cz - d * 0.5))
+	K.add_collision_box(body, Vector3(4.725, h, 0.20), Vector3(8.3625, h * 0.5, cz - d * 0.5))
+	K.add_collision_box(body, Vector3(33.725, h, 0.20), Vector3(29.1375, h * 0.5, cz - d * 0.5))
+	K.add_collision_box(body, Vector3(1.55, h - 2.2, 0.20), Vector3(11.5, (h + 2.2) * 0.5, cz - d * 0.5))
+	K.add_collision_box(body, Vector3(0.18, h, d), Vector3(cx - w * 0.5 + 0.09, h * 0.5, cz))
+	# Doorways in this project are interaction markers, never walk-through
+	# holes, so the reveal into the wing is closed with a thin blocker.
+	var class_block := K.make_static_body(corridor, "ClassroomDoorBlocker", 1, 0)
+	K.add_collision_box(class_block, Vector3(1.4, 2.2, 0.14), Vector3(11.5, 1.1, cz - d * 0.5 + 0.03))
 	# fixed drinking-water station
 	var tank := K.world_material("roof_blue.png", Color("#7FA6B8"), Vector2(1, 2))
 	K.add_cylinder(corridor, "WaterStationTank", 0.36, 0.80, Vector3(36.0, 1.35, cz - 0.92), tank, Vector3.ZERO, 0.30)
@@ -566,11 +574,14 @@ func _build_school_sports_corner() -> void:
 	# basketball hoop at the east end of the yard
 	var metal := K.world_material("metal_brushed.png", Color("#7D8583"), Vector2(1, 3))
 	K.add_cylinder(sports, "HoopPole", 0.09, 3.0, Vector3(44.0, 1.5, -8.8), metal, Vector3.ZERO, 0.07)
-	K.add_box(sports, "Backboard", Vector3(0.08, 0.82, 1.25), Vector3(43.9, 2.68, -8.8), K.world_material("plaster.png", Color("#ECE6D8"), Vector2(1, 1)), Vector3.ZERO, 0.0)
+	# The whole hoop faces the yard (+Z): the board is thin in Z and the rim is
+	# horizontal again instead of standing on edge.
+	K.add_box(sports, "Backboard", Vector3(1.25, 0.82, 0.08), Vector3(44.0, 2.68, -8.72), K.world_material("plaster.png", Color("#ECE6D8"), Vector2(1, 1)), Vector3.ZERO, 0.0)
 	var rim := TorusMesh.new()
 	rim.inner_radius = 0.23
 	rim.outer_radius = 0.30
-	var rim_mi := Style.add_mesh(sports, rim, Style.flat_lit(Color("#C46A45")), Vector3(43.55, 2.55, -8.8), Vector3(90, 0, 0), Vector3.ONE, "Rim")
+	var rim_mi := Style.add_mesh(sports, rim, Style.flat_lit(Color("#C46A45")), Vector3(44.0, 2.55, -8.45), Vector3.ZERO, Vector3.ONE, "Rim")
+	K.add_box(sports, "RimArm", Vector3(0.07, 0.07, 0.30), Vector3(44.0, 2.55, -8.62), Style.flat_lit(Color("#B85F3C")), Vector3.ZERO, 0.0)
 	# two wooden football goals
 	for gx in [34.0, 42.0]:
 		K.add_box(sports, "GoalPost", Vector3(0.10, 1.8, 0.10), Vector3(gx - 1.6, 0.9, -4.6), K.world_material("door_wood.png", Color("#E4DAC2"), Vector2(1, 2)), Vector3.ZERO, 0.0)
@@ -605,9 +616,16 @@ func _build_post_office_yard() -> void:
 	var yard := Node3D.new()
 	yard.name = "PostOfficeYard"
 	_world.add_child(yard)
-	# service counter glimpsed through the front window
-	K.add_box(yard, "Counter", Vector3(2.6, 0.10, 0.62), Vector3(80.0, 1.02, -3.42), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
-	K.add_box(yard, "CounterFront", Vector3(2.6, 0.92, 0.12), Vector3(80.0, 0.52, -3.72), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	# Service counter on the east side of the building: its back stands clear
+	# of the wall so Pak Sigit works behind it instead of standing in the
+	# plaster, and the canopy leans off the same wall.
+	K.add_box(yard, "Counter", Vector3(0.56, 0.10, 2.20), Vector3(85.60, 1.02, -6.0), K.world_material("door_wood.png", Color("#C7A66F"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "CounterFront", Vector3(0.12, 0.92, 2.20), Vector3(85.88, 0.52, -6.0), K.world_material("door_wood.png", Color("#A98258"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "CounterBase", Vector3(0.56, 0.92, 2.20), Vector3(85.60, 0.48, -6.0), K.world_material("door_wood.png", Color("#8F6F4C"), Vector2(2, 1)), Vector3.ZERO, 1.0)
+	K.add_box(yard, "CounterCanopy", Vector3(1.70, 0.07, 2.60), Vector3(85.45, 2.34, -6.0), K.world_material("roof_terracotta.png", Color("#AC7457"), Vector2(2, 2)), Vector3.ZERO, 1.0)
+	var counter_post := K.world_material("door_wood.png", Color("#BB9A6C"), Vector2(1, 2))
+	for cz in [-7.22, -4.78]:
+		K.add_box(yard, "CounterPost", Vector3(0.09, 2.34, 0.09), Vector3(86.22, 1.17, cz), counter_post, Vector3.ZERO, 0.0)
 	# red post box, a built fixture at the exact PostBox anchor
 	var post := Node3D.new()
 	post.name = "PostBox"
@@ -636,8 +654,12 @@ func _build_recycling_yard() -> void:
 	# open gate and low corrugated fence
 	var metal := K.world_material("metal_brushed.png", Color("#6E7C7A"), Vector2(1, 3))
 	var corr := K.world_material("roof_weathered_blue.png", Color("#859590"), Vector2(2, 2))
+	# The two brick runs flanking the apron read as walls, so they must stop the
+	# player too; the old version was mesh-only and walked straight through.
+	var wall_body := K.make_static_body(yard, "YardWallCollider", 1, 0)
 	for side in [-1.0, 1.0]:
 		K.add_box(yard, "YardFence", Vector3(0.12, 1.25, 4.0), Vector3(79.0 + side * 6.0, 0.625, 30.0), corr, Vector3.ZERO, 2.0)
+		K.add_collision_box(wall_body, Vector3(0.12, 1.25, 4.0), Vector3(79.0 + side * 6.0, 0.625, 30.0))
 		K.add_box(yard, "GatePillar", Vector3(0.24, 2.2, 0.24), Vector3(79.0 + side * 2.0, 1.1, 27.0), metal, Vector3.ZERO, 0.0)
 	K.add_box(yard, "RecyclingGateBeam", Vector3(4.0, 0.14, 0.18), Vector3(79.0, 2.28, 27.0), metal, Vector3.ZERO, 1.0)
 	# The board hangs between the two pillars so it is never a floating plate.
@@ -645,7 +667,12 @@ func _build_recycling_yard() -> void:
 	K.sign_label(yard, "SORTING YARD", Vector3(79.0, 1.98, 27.12), 0.0, Vector2(3.9, 0.44), Color("#F3EAD7"), "RecyclingSign")
 	# weighbridge beside the spur
 	K.add_box(yard, "Weighbridge", Vector3(3.4, 0.10, 1.7), Vector3(64.8, 0.05, 23.0), K.world_material("metal_brushed.png", Color("#8C928D"), Vector2(2, 1)), Vector3.ZERO, 2.0)
-	K.sign_label(yard, "WEIGHBRIDGE", Vector3(64.8, 1.1, 23.0), 90.0, Vector2(1.8, 0.34), Color("#E7DDC7"), "WeighbridgeSign")
+	# The plate faces the yard approach (+Z) and stands on two short posts so it
+	# is not a floating label turned edge-on to everyone walking in.
+	K.sign_label(yard, "WEIGHBRIDGE", Vector3(64.8, 1.42, 23.0), 0.0, Vector2(1.8, 0.34), Color("#E7DDC7"), "WeighbridgeSign")
+	var weigh_post := K.world_material("metal_brushed.png", Color("#6E7674"), Vector2(1, 2))
+	for sx in [-0.86, 0.86]:
+		K.add_box(yard, "WeighbridgePost", Vector3(0.07, 1.32, 0.07), Vector3(64.8 + sx, 0.76, 22.94), weigh_post, Vector3.ZERO, 0.0)
 	# material yard beside the school garden, at the exact ScrapPile anchor
 	K.subdivided_plane(yard, Vector2(12.0, 8.0), Vector2i(4, 3), "dirt.png", Color("#AFA58F"), Vector3(56.0, 0.026, -31.0), "ScrapYard")
 	K.place_prop(_world, "prop_ewaste_pile.tscn", Vector3(56.0, 0, -32.0), Vector3(0, 15, 0), "Prop_ScrapPile")
@@ -678,7 +705,20 @@ func _build_village_green() -> void:
 	K.place_prop(_world, "prop_bench.tscn", Vector3(-56.0, 0, 20.0), Vector3(0, 270, 0), "Prop_Bench_GreenA")
 	K.place_prop(_world, "prop_bench.tscn", Vector3(-36.0, 0, 24.0), Vector3(0, 250, 0), "Prop_Bench_GreenB")
 	K.place_prop(_world, "prop_compost_bin.tscn", Vector3(-70.0, 0, 31.0), Vector3(0, 30, 0), "Prop_CompostBin")
-	K.sign_label(_world, "Desa Suka Maju", Vector3(-72.0, 1.25, 14.1), 0.0, Vector2(2.8, 0.55), Color("#F5EBD8"), "VillageGreenSign")
+	# The green sign hangs off two posts; without them the plate floated in air.
+	var green_post := K.world_material("bark.png", Color("#A57F55"), Vector2(1, 2))
+	for sx in [-1.15, 1.15]:
+		K.add_cylinder(_world, "VillageSignPost", 0.075, 2.20, Vector3(-72.0 + sx, 1.10, 13.98), green_post, Vector3.ZERO, 0.09)
+	K.add_box(_world, "VillageSignRail", Vector3(2.60, 0.10, 0.08), Vector3(-72.0, 2.10, 13.98), green_post, Vector3.ZERO, 0.0)
+	K.sign_label(_world, "Desa Suka Maju", Vector3(-72.0, 1.86, 14.10), 0.0, Vector2(2.8, 0.55), Color("#F5EBD8"), "VillageGreenSign")
+	# gravel approach to the church porch, plus a small apron
+	# The church fronts south, so its path leaves the street and curves around the
+	# west gable to reach the porch instead of cutting through the nave.
+	K.ribbon(_world, PackedVector3Array([Vector3(6.0, 0, 13.6), Vector3(6.0, 0, 28.0), Vector3(7.4, 0, 34.6), Vector3(10.6, 0, 37.0)]), 2.1, "gravel.png", Color("#E3D6B9"), "ChurchPath", Vector2(1.0, 1.0), 0.034)
+	K.subdivided_plane(_world, Vector2(6.4, 3.2), Vector2i(3, 1), "gravel.png", Color("#DFD2B6"), Vector3(14.0, 0.03, 36.6), "ChurchApron")
+	K.place_prop(_world, "prop_papaya_tree.tscn", Vector3(24.6, 0, 31.0), Vector3(0, 60, 0), "Prop_ChurchPapaya")
+	K.place_prop(_world, "prop_potted_plant.tscn", Vector3(10.2, 0, 35.0), Vector3.ZERO, "Prop_ChurchPotA")
+	K.place_prop(_world, "prop_potted_plant.tscn", Vector3(17.8, 0, 35.0), Vector3.ZERO, "Prop_ChurchPotB")
 
 func _build_banana_clump(pos: Vector3) -> void:
 	var trunk := K.world_material("bark.png", Color("#A79B6C"), Vector2(1, 2))
@@ -692,37 +732,11 @@ func _build_banana_clump(pos: Vector3) -> void:
 		mi.rotation_degrees.z = -20.0
 
 # ---------------------------------------------------------------------------
-# Horizon: layered hills and a distant city grid without the global curve
+# Horizon
 # ---------------------------------------------------------------------------
-
-func _horizon_material(tex_name: String, tint: Color, uv: Vector2) -> ShaderMaterial:
-	var base := K.world_material(tex_name, tint, uv)
-	var m := base.duplicate() as ShaderMaterial
-	m.set_shader_parameter("use_curve", false)
-	return m
-
-func _build_horizon() -> void:
-	var far := Node3D.new()
-	far.name = "Horizon"
-	_world.add_child(far)
-	var hill_cols := [Color("#8FB78B"), Color("#A3C4A2"), Color("#B7D2B2")]
-	var hills := [[Vector3(-42, 0, -205), 48.0, 13.0, 34.0], [Vector3(42, 0, -232), 58.0, 15.0, 42.0], [Vector3(136, 0, -190), 44.0, 11.0, 30.0]]
-	for i in range(hills.size()):
-		var h: Array = hills[i]
-		var p: Vector3 = h[0]
-		Style.add_mesh(far, Style.superellipsoid(Vector3(h[1], h[2], h[3]), 0.56, 32, 16), _horizon_material("plaster.png", hill_cols[i], Vector2(10, 5)), Vector3(p.x, h[2] * 0.26, p.z), Vector3.ZERO, Vector3.ONE, "BackdropHill")
-	# distant city grid on the east horizon
-	var city_mat := _horizon_material("plaster.png", Color("#BCCAD0"), Vector2(2, 6))
-	var city := Node3D.new()
-	city.name = "CitySkyline"
-	far.add_child(city)
-	for i in range(14):
-		var bx := 138.0 + float(i % 7) * 7.0
-		var bz := -50.0 + float(i / 7) * 9.0
-		var bh := 10.0 + float((i * 5) % 19)
-		Style.add_mesh(city, K.box_mesh(Vector3(4.4, bh, 5.0), 4.0), city_mat, Vector3(bx, bh * 0.5, bz), Vector3.ZERO, Vector3.ONE, "CityBlock")
-	# The hills sit directly in the sky; no haze plane, so the map reads as a
-	# clean floating diorama rather than a second slab in the distance.
+# The distant hills are painted by the sky shader from the moment's own
+# horizon colour (see shaders/sky.gdshader), so there is no geometry to place
+# and nothing to re-tint when the time of day changes.
 
 # ---------------------------------------------------------------------------
 # Street furniture (Branch A shims)
@@ -785,6 +799,7 @@ func _build_interiors() -> void:
 		inst.set_meta("interior_root", true)
 		inst.set_meta("room_id", String(id))
 		inst.visible = false
+		inst.position = PARKED_STAGE_OFFSET
 		_interiors.add_child(inst)
 		_rooms[String(id)] = inst
 
@@ -795,33 +810,14 @@ func _build_hud_and_audio() -> void:
 		if _hud:
 			_hud.name = "HUD"
 			add_child(_hud)
-			var overlay := Control.new()
-			overlay.name = "Overlay"
-			overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-			overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_hud.add_child(overlay)
-			var controls := Label.new()
-			controls.name = "Controls"
-			controls.text = "WASD  move     Space  jump     E  interact     M  overview"
-			controls.add_theme_font_size_override("font_size", 18)
-			controls.add_theme_color_override("font_color", Color("#5B4636"))
-			controls.add_theme_color_override("font_outline_color", Color(1, 0.99, 0.95, 0.85))
-			controls.add_theme_constant_override("outline_size", 4)
-			controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-			controls.position = Vector2(24, -48)
-			overlay.add_child(controls)
-			var chapter := Label.new()
-			chapter.name = "Chapter"
-			chapter.text = "Chapter 1"
-			chapter.add_theme_font_size_override("font_size", 24)
-			chapter.add_theme_color_override("font_color", Color("#5B4636"))
-			chapter.add_theme_color_override("font_outline_color", Color(1, 0.99, 0.95, 0.85))
-			chapter.add_theme_constant_override("outline_size", 4)
-			chapter.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-			chapter.position = Vector2(-190, -52)
-			overlay.add_child(chapter)
+			# Phase 1 ships no HUD on purpose: the staging views are UI-free and the
+			# real cream HUD arrives with the core systems in Task 2.
+			_hud.visible = false
 	# audio, all guarded by the shim
-	for spec in [["music_day.wav", -16.0], ["ambience_waves.wav", -13.0]]:
+	var cue_list := [["music_village.wav", -20.0], ["amb_village_day.wav", -16.0]]
+	if SceneFlow.wants_gameplay:
+		cue_list = []
+	for spec in cue_list:
 		var stream := K.audio(String(spec[0]))
 		if stream == null:
 			continue
@@ -845,7 +841,6 @@ const NPC_CHARS := {
 	"Spot_NPC_Rizki_Yard": "rizki",
 	"Spot_NPC_NeighbourA_Lane": "neighbour_a",
 	"Spot_NPC_NeighbourB_Lane": "neighbour_b",
-	"Spot_NPC_PakSigit_Counter": "pak_sigit",
 	"Spot_NPC_PakJoko_Shed": "pak_joko",
 }
 
@@ -854,7 +849,9 @@ func _build_npcs() -> void:
 		var spot_name := String(spot["name"])
 		if not NPC_CHARS.has(spot_name):
 			continue
-		K.place_character(_world, String(NPC_CHARS[spot_name]), spot["pos"], spot.get("yaw", Vector3.ZERO), "NPC_" + String(NPC_CHARS[spot_name]).to_pascal_case())
+		var yaw_value: Variant = spot.get("yaw", 0.0)
+		var rot: Vector3 = yaw_value if yaw_value is Vector3 else Vector3(0.0, float(yaw_value), 0.0)
+		K.place_character(_world, String(NPC_CHARS[spot_name]), spot["pos"], rot, "NPC_" + String(NPC_CHARS[spot_name]).to_pascal_case(), true)
 
 func _read_view() -> String:
 	for arg in OS.get_cmdline_user_args():
@@ -886,13 +883,14 @@ func _apply_view(requested: String) -> void:
 		"lab": ["science_lab", "CamShot_ScienceLab"],
 		"warehouse": ["school_warehouse", "CamShot_Warehouse"],
 		"ewaste_shed": ["ewaste_shed", "CamShot_EWasteShed"],
+		"church_int": ["church", "CamShot_Church"],
 	}
 	if interior_views.has(_view):
 		var pair: Array = interior_views[_view]
 		_stage_interior(String(pair[0]), String(pair[1]))
 		return
 	_restore_exterior()
-	_hud.visible = _view == "default"
+	_set_hud_visible(_view == "default")
 	var player := get_node_or_null("Player") as CharacterBody3D
 	if player and player.has_node("CameraPivot"):
 		var rig := player.get_node("CameraPivot")
@@ -918,6 +916,10 @@ func _apply_view(requested: String) -> void:
 			rig.debug_frame(shot["pos"], shot["look"], float(shot["fov"]))
 			return
 		match _view:
+			"menu":
+				# The title screen's own camera, so a CLI capture frames the
+				# same backdrop the player sees behind the menu.
+				rig.debug_frame(Vector3(-4.0, 62.0, 96.0), Vector3(2.0, 2.0, -2.0), 58.0)
 			"village_overview":
 				rig.debug_frame(Vector3(-6.0, 86.0, 122.0), Vector3(0.0, 0.0, 5.0), 56.0)
 			"topdown":
@@ -932,6 +934,8 @@ func _apply_view(requested: String) -> void:
 				rig.debug_frame(Vector3(80.0, 3.9, 10.5), Vector3(80.0, 1.4, -3.0), 42.0)
 			"recycling":
 				rig.debug_frame(Vector3(79.0, 6.6, 41.0), Vector3(79.0, 1.0, 20.0), 44.0)
+			"church":
+				rig.debug_frame(Vector3(14.0, 5.6, 48.0), Vector3(14.0, 2.0, 27.0), 42.0)
 			"school_gate":
 				rig.debug_frame(Vector3(30.0, 7.0, 27.0), Vector3(30.0, 2.0, 3.0), 46.0)
 			"school_yard":
@@ -955,8 +959,13 @@ func _stage_interior(room_id: String, cam_key: String) -> void:
 	_world.visible = false
 	_interiors.visible = true
 	for id in _rooms:
-		(_rooms[id] as Node3D).visible = id == room_id
-	_hud.visible = false
+		var shown := _rooms[id] as Node3D
+		if shown == null or not is_instance_valid(shown):
+			continue
+		shown.visible = id == room_id
+		if id != room_id:
+			shown.position = PARKED_STAGE_OFFSET
+	_set_hud_visible(false)
 	var room := _rooms[room_id] as Node3D
 	room.position = Vector3.ZERO
 	var player := get_node_or_null("Player") as CharacterBody3D
@@ -968,21 +977,7 @@ func _stage_interior(room_id: String, cam_key: String) -> void:
 				spawn_name = String(spot["name"])
 				player.global_position = spot["pos"] + Vector3(0.0, 0.07, 0.0)
 				break
-	_env.background_mode = Environment.BG_COLOR
-	_env.background_color = Color("#F4EBDD")
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_color = Color("#F4EBDD")
-	_env.ambient_light_energy = 0.95
-	_env.fog_enabled = false
-	_env.volumetric_fog_enabled = false
-	_env.glow_enabled = false
-	_env.adjustment_enabled = true
-	_env.adjustment_brightness = 1.0
-	_env.adjustment_contrast = 1.0
-	_env.adjustment_saturation = 1.0
-	_sun.visible = false
-	_fill.visible = false
-	_rain.visible = false
+	_set_interior_environment()
 	var shot: Dictionary = L.CAMS[cam_key]
 	if player and player.has_node("CameraPivot"):
 		var rig := player.get_node("CameraPivot")
@@ -1011,22 +1006,133 @@ func _first_spawn_for(room_id: String) -> String:
 			return String(spot["name"])
 	return ""
 
+func _set_interior_environment() -> void:
+	_env.background_mode = Environment.BG_COLOR
+	_env.background_color = Color("#F4EBDD")
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.ambient_light_color = Color("#F4EBDD")
+	_env.ambient_light_energy = 0.95
+	_env.fog_enabled = false
+	_env.volumetric_fog_enabled = false
+	_env.glow_enabled = false
+	_env.adjustment_enabled = true
+	_env.adjustment_brightness = 1.0
+	_env.adjustment_contrast = 1.0
+	_env.adjustment_saturation = 1.0
+	_sun.visible = false
+	_fill.visible = false
+	# Weather, lightning and the ground ripple layer belong to the exterior.
+	if _atmosphere != null:
+		_atmosphere.set_exterior_visible(false)
+
+# ---------------------------------------------------------------------------
+# Gameplay staging (Phase 2)
+# ---------------------------------------------------------------------------
+
+## Parked height for anything that must not collide with the active stage.
+## Rooms and the exterior are moved instead of detached: a detached subtree is
+## orphaned when the gameplay scene unloads and leaks at exit.
+const PARKED_STAGE_OFFSET := Vector3(0.0, -600.0, 0.0)
+
+## Moves the exterior out of the way, so no street collider is left behind at
+## the origin, and keeps exactly one interior at ZERO.
+func enter_room(room_id: String) -> Node3D:
+	if not _rooms.has(room_id):
+		push_warning("Village: no interior named " + room_id)
+		return null
+	_world.visible = false
+	_world.position = PARKED_STAGE_OFFSET
+	for id in _rooms:
+		var other := _rooms[id] as Node3D
+		if other == null or not is_instance_valid(other):
+			continue
+		if id == room_id:
+			other.position = Vector3.ZERO
+			other.visible = true
+		else:
+			other.position = PARKED_STAGE_OFFSET
+			other.visible = false
+	_interiors.visible = true
+	_interior_room = room_id
+	_set_hud_visible(false)
+	_set_interior_environment()
+	WorldCurve.set_strength(0.0)
+	return _rooms[room_id] as Node3D
+
+func exit_room() -> void:
+	for id in _rooms:
+		var room := _rooms[id] as Node3D
+		if room == null or not is_instance_valid(room):
+			continue
+		room.visible = false
+		room.position = PARKED_STAGE_OFFSET
+	_restore_exterior()
+
+func current_room() -> String:
+	return _interior_room
+
+func player_node() -> CharacterBody3D:
+	return get_node_or_null("Player") as CharacterBody3D
+
+## Teleports the player to a layout anchor. Interior roots sit at ZERO, so the
+## anchor coordinates work directly in both worlds.
+func place_player_at_spot(spot_name: String, room_id: String = "") -> bool:
+	for spot in L.SPOTS:
+		if String(spot["name"]) != spot_name:
+			continue
+		if room_id != "" and String(spot["room"]) != room_id:
+			continue
+		return place_player(spot["pos"], float(spot.get("yaw", 0.0)))
+	push_warning("Village: no spawn named " + spot_name)
+	return false
+
+func place_player(local_pos: Vector3, yaw_deg: float = 0.0) -> bool:
+	var player := player_node()
+	if player == null:
+		return false
+	player.global_position = local_pos + Vector3(0.0, 0.07, 0.0)
+	player.rotation = Vector3(0.0, deg_to_rad(yaw_deg), 0.0)
+	player.velocity = Vector3.ZERO
+	player.visible = true
+	if player.has_node("CameraPivot"):
+		var rig := player.get_node("CameraPivot")
+		rig.debug_freeze = false
+		rig.reset()
+	return true
+
+## Slow orbit behind the title card: the village keeps its diorama curve and
+## the player stays parked off screen.
+func show_menu_backdrop() -> void:
+	_view = "menu"
+	_interior_room = ""
+	var player := player_node()
+	if player == null:
+		return
+	player.visible = false
+	player.global_position = Vector3(-79.0, 0.07, 2.0)
+	if player.has_node("CameraPivot"):
+		var menu_rig := player.get_node("CameraPivot")
+		menu_rig.debug_frame(Vector3(-4.0, 62.0, 96.0), Vector3(2.0, 2.0, -2.0), 58.0)
+
 func _restore_exterior() -> void:
 	_world.visible = true
+	_world.position = Vector3.ZERO
 	_interiors.visible = false
 	_interior_room = ""
 	for id in _rooms:
-		(_rooms[id] as Node3D).visible = false
+		var parked := _rooms[id] as Node3D
+		if parked == null or not is_instance_valid(parked):
+			continue
+		parked.visible = false
+		parked.position = PARKED_STAGE_OFFSET
 	_env.background_mode = Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_color = Color("#E6EEDD")
-	_env.ambient_light_energy = 0.75
 	_env.fog_enabled = true
 	_env.glow_enabled = true
 	_env.adjustment_enabled = true
 	_env.adjustment_brightness = 1.0
-	_env.adjustment_contrast = 1.05
-	_env.adjustment_saturation = 1.0
-	_sun.visible = true
 	_fill.visible = true
-	_rain.visible = true
+	# Hands the sky back to the story: the current moment repaints the sun,
+	# ambient, fog and weather instead of a fixed daylight default.
+	if _atmosphere != null:
+		_atmosphere.set_exterior_visible(true)

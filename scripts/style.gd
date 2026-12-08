@@ -17,15 +17,44 @@ static func texture(tex_name: String) -> Texture2D:
 	_cache[key] = t
 	return t
 
-static func flat_lit(tint: Color) -> StandardMaterial3D:
+## Untextured lit colour. Routes through the same curve and half-Lambert wrap
+## as the textured world materials, so flat props bend with the town.
+static func flat_lit(tint: Color) -> ShaderMaterial:
 	var key := "flatlit|" + tint.to_html()
 	if _cache.has(key):
 		return _cache[key]
-	var m := StandardMaterial3D.new()
-	m.albedo_color = tint
-	m.roughness = 1.0
-	m.metallic_specular = 0.05
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/flat.gdshader")
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("use_curve", true)
+	_cache[key] = m
+	return m
+
+## Untextured metallic colour (the buried axe, small hardware).
+static func metal(tint: Color, metallic: float, roughness: float) -> ShaderMaterial:
+	var key := "metal|%s|%s|%s" % [tint.to_html(), str(metallic), str(roughness)]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/flat.gdshader")
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("metallic_value", metallic)
+	m.set_shader_parameter("roughness_value", roughness)
+	m.set_shader_parameter("use_curve", true)
+	_cache[key] = m
+	return m
+
+## Flat glowing marker (quest ring, interactable rings). Unshaded so it reads at
+## a glance, but still follows the world curve instead of hovering.
+static func flat_glow(color: Color, opacity: float = 1.0) -> ShaderMaterial:
+	var key := "glow|%s|%s" % [color.to_html(), str(opacity)]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/glow.gdshader")
+	m.set_shader_parameter("tint", color)
+	m.set_shader_parameter("opacity", opacity)
+	m.set_shader_parameter("use_curve", true)
 	_cache[key] = m
 	return m
 
@@ -211,6 +240,28 @@ static func ground_quad(parent: Node, tex_name: String, pos: Vector3, size: Vect
 	parent.add_child(mi)
 	return mi
 
+## The face quad follows the same diorama curve as the body meshes. A plain
+## Sprite3D does not, so the head bends away from the camera while the face
+## stays behind and ends up floating above the skull at distance.
+static func face_material(tex: Texture2D) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/face_sprite.gdshader") as Shader
+	m.set_shader_parameter("albedo_tex", tex)
+	return m
+
+static func apply_face_material(sprite: Sprite3D) -> void:
+	if sprite == null:
+		return
+	sprite.material_override = face_material(sprite.texture)
+
+static func set_face_texture(sprite: Sprite3D, tex_name: String) -> void:
+	if sprite == null:
+		return
+	sprite.texture = texture(tex_name)
+	var m := sprite.material_override as ShaderMaterial
+	if m != null:
+		m.set_shader_parameter("albedo_tex", sprite.texture)
+
 static func face_sprite(parent: Node, tex_name: String, pos: Vector3, size: float, node_name: String = "Face") -> Sprite3D:
 	var s := Sprite3D.new()
 	s.name = node_name
@@ -224,6 +275,7 @@ static func face_sprite(parent: Node, tex_name: String, pos: Vector3, size: floa
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	s.no_depth_test = false
 	parent.add_child(s)
+	apply_face_material(s)
 	return s
 
 static func flat_label(parent: Node, text: String, pos: Vector3, size: int = 48, color: Color = Color.WHITE) -> Label3D:
