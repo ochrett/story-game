@@ -25,6 +25,7 @@ QuestManager="*res://scripts/autoload/quest_manager.gd"
 SceneFlow="*res://scripts/autoload/scene_flow.gd"
 CutsceneDirector="*res://scripts/autoload/cutscene_director.gd"
 LazarusLauncher="*res://scripts/autoload/lazarus_launcher.gd"
+DebugOverlay="*res://scripts/debug/debug_overlay.gd"
 
 [debug]
 
