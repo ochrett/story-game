@@ -1155,54 +1155,77 @@ end;
 
 type
   TElem = record
-    Sym: string;
+    Sym, Name: string;
     Z: Integer;
     Conf: string;
-    Val, Grp, Per: Integer;
+    Val: Integer;
+    Grp, Per, Radius, Ionization, Electronegativity: string;
     Note: string;
   end;
 
   TComp = record
-    Formula, Name, Bond, ElA, ElB, Note: string;
+    Formula, Name, Bond, Product, ElA, ElB, Note: string;
   end;
 
 const
-  Elements: array[0..7] of TElem = (
-    (Sym: 'Li'; Z: 3; Conf: '2, 1'; Val: 1; Grp: 1; Per: 2;
-      Note: 'Soft metal, loses one electron easily. The anode in a lithium cell.'),
-    (Sym: 'F'; Z: 9; Conf: '2, 7'; Val: 7; Grp: 17; Per: 2;
-      Note: 'Most reactive non-metal. Pulls one electron from almost anything.'),
-    (Sym: 'O'; Z: 8; Conf: '2, 6'; Val: 6; Grp: 16; Per: 2;
-      Note: 'Gains two electrons, or shares two. Every fire here wants oxygen.'),
-    (Sym: 'C'; Z: 6; Conf: '2, 4'; Val: 4; Grp: 14; Per: 2;
-      Note: 'Forms four bonds, which is why carbon is in every fuel and every board.'),
-    (Sym: 'H'; Z: 1; Conf: '1'; Val: 1; Grp: 1; Per: 1;
-      Note: 'One electron, one bond. Half of every fuel molecule.'),
-    (Sym: 'Si'; Z: 14; Conf: '2, 8, 4'; Val: 4; Grp: 14; Per: 3;
-      Note: 'Metalloid backbone of every chip and most glass.'),
-    (Sym: 'Na'; Z: 11; Conf: '2, 8, 1'; Val: 1; Grp: 1; Per: 3;
-      Note: 'Gives away its outer electron. The other half of table salt.'),
-    (Sym: 'Cl'; Z: 17; Conf: '2, 8, 7'; Val: 7; Grp: 17; Per: 3;
-      Note: 'Reacts with most metals, and with the organics in old capacitors.')
+  Elements: array[0..11] of TElem = (
+    (Sym: 'H'; Name: 'Hydrogen'; Z: 1; Conf: '1 (1s1)'; Val: 1; Grp: '1 (IA)'; Per: '1';
+      Radius: '53 pm'; Ionization: '1312 kJ/mol'; Electronegativity: '2.20';
+      Note: 'One valence electron; shares 1 pair in covalent bonds (H2O, CH4).'),
+    (Sym: 'Li'; Name: 'Lithium'; Z: 3; Conf: '2, 1 (1s2 2s1)'; Val: 1; Grp: '1 (IA)'; Per: '2';
+      Radius: '167 pm'; Ionization: '520 kJ/mol'; Electronegativity: '0.98';
+      Note: 'Soft alkali metal; loses 1 electron easily in battery cells (LiF, Li2O, Li2CO3).'),
+    (Sym: 'C'; Name: 'Carbon'; Z: 6; Conf: '2, 4 (1s2 2s2 2p2)'; Val: 4; Grp: '14 (IVA)'; Per: '2';
+      Radius: '67 pm'; Ionization: '1086 kJ/mol'; Electronegativity: '2.55';
+      Note: 'Forms 4 covalent bonds; backbone of fuels (CH4) and circuit plastics.'),
+    (Sym: 'N'; Name: 'Nitrogen'; Z: 7; Conf: '2, 5 (1s2 2s2 2p3)'; Val: 5; Grp: '15 (VA)'; Per: '2';
+      Radius: '56 pm'; Ionization: '1402 kJ/mol'; Electronegativity: '3.04';
+      Note: 'Shares 3 electrons to reach an octet; major component of air.'),
+    (Sym: 'O'; Name: 'Oxygen'; Z: 8; Conf: '2, 6 (1s2 2s2 2p4)'; Val: 6; Grp: '16 (VIA)'; Per: '2';
+      Radius: '48 pm'; Ionization: '1314 kJ/mol'; Electronegativity: '3.44';
+      Note: 'Needs 2 electrons; forms ionic oxides (Li2O) and covalent water/silica (H2O, SiO2).'),
+    (Sym: 'F'; Name: 'Fluorine'; Z: 9; Conf: '2, 7 (1s2 2s2 2p5)'; Val: 7; Grp: '17 (VIIA)'; Per: '2';
+      Radius: '42 pm'; Ionization: '1681 kJ/mol'; Electronegativity: '3.98';
+      Note: 'Highest electronegativity; pulls 1 electron from metals to form ionic fluorides (LiF).'),
+    (Sym: 'Na'; Name: 'Sodium'; Z: 11; Conf: '2, 8, 1 ([Ne] 3s1)'; Val: 1; Grp: '1 (IA)'; Per: '3';
+      Radius: '190 pm'; Ionization: '496 kJ/mol'; Electronegativity: '0.93';
+      Note: 'Alkali metal; donates 1 valence electron to chlorine to make table salt (NaCl).'),
+    (Sym: 'Mg'; Name: 'Magnesium'; Z: 12; Conf: '2, 8, 2 ([Ne] 3s2)'; Val: 2; Grp: '2 (IIA)'; Per: '3';
+      Radius: '145 pm'; Ionization: '738 kJ/mol'; Electronegativity: '1.31';
+      Note: 'Loses 2 valence electrons to form Mg2+ ions in alloys and antacids.'),
+    (Sym: 'Si'; Name: 'Silicon'; Z: 14; Conf: '2, 8, 4 ([Ne] 3s2 3p2)'; Val: 4; Grp: '14 (IVA)'; Per: '3';
+      Radius: '111 pm'; Ionization: '786 kJ/mol'; Electronegativity: '1.90';
+      Note: 'Metalloid backbone of microchips and silica glass (SiO2).'),
+    (Sym: 'P'; Name: 'Phosphorus'; Z: 15; Conf: '2, 8, 5 ([Ne] 3s2 3p3)'; Val: 5; Grp: '15 (VA)'; Per: '3';
+      Radius: '98 pm'; Ionization: '1012 kJ/mol'; Electronegativity: '2.19';
+      Note: 'Shares 3 electrons in covalent compounds; used in matchboxes and fertilizers.'),
+    (Sym: 'S'; Name: 'Sulfur'; Z: 16; Conf: '2, 8, 6 ([Ne] 3s2 3p4)'; Val: 6; Grp: '16 (VIA)'; Per: '3';
+      Radius: '88 pm'; Ionization: '1000 kJ/mol'; Electronegativity: '2.58';
+      Note: 'Gains or shares 2 electrons; used in vulcanized rubber and batteries.'),
+    (Sym: 'Cl'; Name: 'Chlorine'; Z: 17; Conf: '2, 8, 7 ([Ne] 3s2 3p5)'; Val: 7; Grp: '17 (VIIA)'; Per: '3';
+      Radius: '79 pm'; Ionization: '1251 kJ/mol'; Electronegativity: '3.16';
+      Note: 'Halogen with 7 valence electrons; gains 1 electron from Na to form table salt (NaCl).')
   );
 
   { Alphabetical by formula on purpose (never sorted by hazard). The notes only
-    describe the structure; whether a compound is a hazard is for the player to decide. }
-  Compounds: array[0..6] of TComp = (
-    (Formula: 'CH4'; Name: 'Methane'; Bond: 'covalent'; ElA: 'C'; ElB: 'H';
-      Note: 'One carbon atom bonded to four hydrogen atoms. A gas at room temperature.'),
-    (Formula: 'CO2'; Name: 'Carbon dioxide'; Bond: 'covalent'; ElA: 'C'; ElB: 'O';
-      Note: 'One carbon atom double-bonded to two oxygen atoms. A gas at room temperature.'),
-    (Formula: 'H2O'; Name: 'Water'; Bond: 'covalent'; ElA: 'H'; ElB: 'O';
-      Note: 'Two hydrogen atoms bonded to one oxygen atom. A liquid at room temperature.'),
-    (Formula: 'Li2O'; Name: 'Lithium oxide'; Bond: 'ionic'; ElA: 'Li'; ElB: 'O';
-      Note: 'Two lithium atoms each give one electron to one oxygen atom. A white solid.'),
-    (Formula: 'LiF'; Name: 'Lithium fluoride'; Bond: 'ionic'; ElA: 'F'; ElB: 'Li';
-      Note: 'Lithium gives one electron to fluorine. A solid salt.'),
-    (Formula: 'NaCl'; Name: 'Sodium chloride'; Bond: 'ionic'; ElA: 'Cl'; ElB: 'Na';
-      Note: 'Sodium gives one electron to chlorine. Crystals of table salt.'),
-    (Formula: 'SiO2'; Name: 'Silicon dioxide'; Bond: 'covalent'; ElA: 'O'; ElB: 'Si';
-      Note: 'Each silicon atom bonds to oxygen atoms in a hard network. The main compound in sand and glass.')
+    describe the structure and everyday product; whether a compound is a hazard is for the player to decide. }
+  Compounds: array[0..7] of TComp = (
+    (Formula: 'CH4'; Name: 'Methane'; Bond: 'covalent'; Product: 'Household cooking fuel / biogas'; ElA: 'C'; ElB: 'H';
+      Note: 'Carbon shares 4 electron pairs with 4 hydrogen atoms to complete its octet.'),
+    (Formula: 'CO2'; Name: 'Carbon dioxide'; Bond: 'covalent'; Product: 'Fire extinguisher & soda'; ElA: 'C'; ElB: 'O';
+      Note: 'Linear covalent molecule; already oxidized carbon.'),
+    (Formula: 'H2O'; Name: 'Water'; Bond: 'covalent'; Product: 'Drinking water & household tap water'; ElA: 'H'; ElB: 'O';
+      Note: 'Oxygen shares 1 electron pair with each hydrogen atom, leaving 2 lone pairs on O.'),
+    (Formula: 'Li2CO3'; Name: 'Lithium carbonate'; Bond: 'ionic'; Product: 'Lithium battery material'; ElA: 'Li'; ElB: 'O';
+      Note: 'Ionic salt containing Li+ ions and carbonate (CO3^2-) ions.'),
+    (Formula: 'Li2O'; Name: 'Lithium oxide'; Bond: 'ionic'; Product: 'Damaged lithium battery residue'; ElA: 'Li'; ElB: 'O';
+      Note: 'Two Li atoms each transfer 1 electron to O (valence 6), forming 2[Li]+ and [:O:]2- ions.'),
+    (Formula: 'LiF'; Name: 'Lithium fluoride'; Bond: 'ionic'; Product: 'Lithium battery electrolyte salt'; ElA: 'F'; ElB: 'Li';
+      Note: 'Li transfers 1 electron to F, forming [Li]+ and [:F:]- ions.'),
+    (Formula: 'NaCl'; Name: 'Sodium chloride'; Bond: 'ionic'; Product: 'Kitchen table salt'; ElA: 'Cl'; ElB: 'Na';
+      Note: 'Na transfers 1 electron to Cl, forming [Na]+ and [:Cl:]- ions.'),
+    (Formula: 'SiO2'; Name: 'Silicon dioxide'; Bond: 'covalent'; Product: 'Glass & microchips'; ElA: 'O'; ElB: 'Si';
+      Note: 'Silicon shares 2 electron pairs (double bond) with each oxygen atom (O = Si = O).')
   );
 
 function NormSym(const S: string; out Sym: string): Boolean;
@@ -1248,10 +1271,13 @@ end;
 function ElemText(Index: Integer): string;
 begin
   with Elements[Index] do
-    Result := Sym + '  (Z = ' + IntToStr(Z) + ')' + LineEnding +
-      '  Electron configuration: ' + Conf + LineEnding +
-      '  Valence electrons: ' + IntToStr(Val) + LineEnding +
-      '  Group ' + IntToStr(Grp) + ', period ' + IntToStr(Per) + LineEnding +
+    Result := Name + ' (' + Sym + ')  -  1. Atomic Number: ' + IntToStr(Z) + LineEnding +
+      '  2. Electron Configuration: ' + Conf + LineEnding +
+      '  3. Valence Electrons: ' + IntToStr(Val) + LineEnding +
+      '  4. Group: ' + Grp + LineEnding +
+      '  5. Period: ' + Per + LineEnding +
+      '  6. Periodic Properties: Radius ' + Radius + ' | Ionization ' + Ionization +
+      ' | Electronegativity ' + Electronegativity + LineEnding +
       '  ' + Note + LineEnding;
 end;
 
@@ -1290,6 +1316,7 @@ begin
     AddLine(Res, 'Compound : ' + Name);
     AddLine(Res, 'Formula  : ' + Formula);
     AddLine(Res, 'Bond type: ' + Bond);
+    AddLine(Res, 'Product  : ' + Product);
     AddLine(Res, 'Note     : ' + Note);
     Ia := FindElem(ElA);
     Ib := FindElem(ElB);
@@ -1530,19 +1557,19 @@ begin
     @SolveC3);
 
   AddTool('C4', 'Triangle Solver (Cosines + Sines)',
-    'Used in: Chapter 2, subchapter 2.5 (Fastest Route Home).',
-    'Law of Cosines: BC² = AB² + AC² - 2·AB·AC·cos A     Law of Sines: sin B / AC = sin A / BC' + LineEnding +
-    'Mode A needs AB, AC and the angle A between them. Mode B needs AB, AC and BC. ' +
+    'Used in: Chapter 2, subchapter 2.5 (Fastest Route Home: Church (A), School Gate (B), Home (C)).',
+    'Law of Cosines: BC = √(AB² + AC² - 2 × AB × AC × cos(A))     Law of Sines: sin(B) / AC = sin(A) / BC' + LineEnding +
+    'Mode A needs AB, AC and Angle A between them. Mode B needs AB, AC and BC. ' +
     'Fields that your mode does not use are ignored.',
-    [Cmb('Mode', 'A: two sides + included angle|B: three sides'),
+    [Cmb('Mode', 'A: two sides + Angle A|B: three sides'),
      Fld('Side AB', 'm', 'e.g. 5.0'),
      Fld('Side AC', 'm', 'e.g. 7.0'),
-     Fld('Included angle A (Mode A)', 'degrees', 'e.g. 60'),
+     Fld('Angle A (Mode A)', 'degrees', 'e.g. 60'),
      Fld('Side BC (Mode B only)', 'm', 'e.g. 6.24')],
     @SolveC4);
 
   AddTool('C5', '3D Slant, Floor and Manhattan Distance',
-    'Used in: Chapter 2, subchapter 2.5 (final step: how far does the router beam travel?).',
+    'General 3D geometry helper (straight-line, floor plan, and grid distance).',
     'Formulas: slant = √(dx² + dy² + dz²)   floor = √(dx² + dz²)   Manhattan = |dx| + |dy| + |dz|',
     [Fld('dx (floor plan)', 'm', 'e.g. 2.0'),
      Fld('dy (height difference)', 'm', 'e.g. 1.5'),
@@ -1559,9 +1586,9 @@ begin
     @SolveC6);
 
   AddTool('C7', 'GLB / GLBB Braking Distance',
-    'Used in: Chapter 3, subchapters 3.1, 3.4, 3.5 and 3.6 (Bike ride).',
-    'Formulas: s = v0² / (2a)   t = v0 / a   v(t) = v0 - a·t   s(t) = v0·t - ½·a·t²' + LineEnding +
-    'GLB = constant speed while cruising. GLBB = speed falls steadily while braking.',
+    'Used in: Chapter 3, subchapters 3.1, 3.4, 3.5 and 3.6 (Bike ride GLBB demo).',
+    'Formulas: s = s0 + v0·t + ½·a·t²   braking s = v0² / (2a)   t = v0 / a   v(t) = v0 - a·t' + LineEnding +
+    'GLB = constant speed while coasting. GLBB = speed rises while pedalling or falls steadily while braking.',
     [Fld('Cruise speed v0', 'm/s', 'e.g. 10'),
      Fld('Braking deceleration a (size)', 'm/s²', 'e.g. 2.5'),
      Fld('Route length (optional)', 'm', 'e.g. 109'),

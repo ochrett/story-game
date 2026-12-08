@@ -163,8 +163,8 @@ begin
     'Quest (seat): Take your seat in the back row, window side. / Sit at desk R4-C6 / Your seat|' +
     'Quest (home): Leave class and head home to tell Ibu Sri and Pak Darto. / Leave through the classroom ' +
     'door → Go home through the village / Indah house at (-79, -8.45)||' +
-    'Navigation tip: The wall map hangs above the front-left cupboard; the floor marker under it is the ' +
-    'interaction point. Desk R4-C6 is the back row nearest the window; the seat marker is on the floor ' +
+    'Navigation tip: The wall map hangs above the front-left cupboard; a gold floor ring marks the ' +
+    'interaction point under it. Desk R4-C6 is the back row nearest the window; the seat marker is on the floor ' +
     'between the desk and the wall. The classroom’s only exit is the door on the west wall.',
     'Mini-game: “Geography - Rural and Urban Space”. Three reading pins, then one check question with three ' +
     'options. A wrong click only prints feedback and the options stay live, so the window cannot be failed. ' +
@@ -210,11 +210,12 @@ begin
     'and stall. The Battery and Maths tab plots runtime against performance, prints the model dR/dp < 0, and ' +
     'offers four modes: Turbo 100%, Balanced 75%, Eco 55%, Power Saver 30%. Apply mode only unlocks the ' +
     'Close diagnosis button when the chosen mode clears both the 90-minute runtime and the 55 % performance floor.|' +
-    '2. “Inside the Hard Drive” - a four-caption animated cutaway (A stack of spinning platters; Writing a bit ' +
-    'with an electromagnet; Reading with Faraday’s law; Why this drive clicks), seven seconds per caption, ' +
-    'Watch again available.|' +
-    '3. “The Battery: A Galvanic Cell” - a diagram window on the lithium-ion cell: anode, cathode, electrolyte, ' +
-    'separator and the electron path, with the redox half-reactions written out.',
+    '2. “Inside the Hard Drive” - a four-caption animated cutaway on magnetic storage and electromagnetic ' +
+    'induction (A stack of spinning platters; Writing a bit with an electromagnet; Reading with Faraday’s law; ' +
+    'Why this drive clicks vs SSD), seven seconds per caption, Watch again available.|' +
+    '3. “The Battery: A Galvanic Cell” - an animated diagram of the lithium-ion cell: anode (-), cathode (+), ' +
+    'electrolyte, separator, Li+ ions crossing the cell, and electrons flowing through the external laptop ' +
+    'circuit, with redox half-reactions and an “I understand the cell” button.',
     '1. At the desk, press E at “Open the used laptop”.|' +
     '2. In the laptop window: open the Storage tab, press Run drive test, read the report; open Battery and ' +
     'Maths, select a mode, press Apply mode, then Close diagnosis.|' +
@@ -258,7 +259,7 @@ begin
     'players who walk to the door early are sent back by the bag prompt. On the walk, the gate ring is the ' +
     'same one from 1.2.',
     'Mini-game: “Digital Exam - Class X-4”, three multiple-choice questions, no time limit, no failure state; ' +
-    'the clock counts up. Two Wi-Fi drops are scripted.|' +
+    'the clock counts up. Two Wi-Fi drops are scripted; after Question 3, press “Hand in and leave” to finish.|' +
     'Calculator: “Storage Capacity Check” (C3) helps with question 1, “Percentage Loss Over Time” (C2) with ' +
     'question 2, and the Battery tools (C1) cover the runtime model behind the exam.');
 
@@ -304,8 +305,8 @@ begin
     'Route (world metres): X-4 → corridor → yard → church (14, 34.012) → dusk walk home (-79, -8.45) → science ' +
     'lab (38, -30.95) → corridor (9, -17.975) → BK room (24.5, -30.95) → next day: school gate → staff room ' +
     '(12.5, -30.95).|' +
-    'Calculator help: 2.5 uses Triangle Route Solver and 3D Distance; 2.6 and 2.7 use the Hydraulic Press.|' +
-    'Note: the source lists nine documented beats for this chapter (2.1 to 2.9).');
+    'Calculator help: 2.5 uses Triangle Solver (Cosines + Sines); 2.6 and 2.7 use the Hydraulic Press.|' +
+    'Note: the chapter has ten documented beats (2.1 to 2.10).');
   SetLength(GSubs[2], 0);
 
   AddSub(2, '2.1', 'Classroom X-4: the mockery starts',
@@ -382,26 +383,29 @@ begin
 
   AddSub(2, '2.5', 'The village triangle: fastest route',
     'The village triangle: the fastest route home',
-    'Indah treats the village as a triangle: church door, school gate, home door. The window “Fastest Route ' +
-    'Home” draws the three measured sides and the router on the classroom wall, then walks the player ' +
-    'through five steps: which rule applies to two sides and the included angle, the length of the missing ' +
-    'side, which measurement the Law of Sines needs, the angle at the school gate, and finally the length of ' +
-    'the router beam to desk R4-C6. A wrong click prints a method hint and keeps the same step; there is no ' +
-    'penalty and no failure state.',
+    'Indah treats the village landmarks as a triangle: Church (A), School Gate (B), and Home (C). The window ' +
+    '“Fastest Route Home” displays the formula BC Formula = √(AB² + AC² - 2 × AB × AC × cos(A)) across all ' +
+    'five steps. Steps 1–3 use a clean triangle (AB, AC, Angle A, with BC = ?) to pick the right rule for two ' +
+    'sides and the included angle, calculate BC, and identify which side pairs with Angle A in the Law of Sines ' +
+    'to find Angle B at School Gate (B). Steps 4–5 use isosceles 120°–30°–30° map triangles (with Church (A) at ' +
+    '120° and equal sides AB and AC) to estimate BC opposite the widest angle. A wrong click prints a method ' +
+    'hint and keeps the same step; there is no penalty and no failure state.',
     '1. After the map objective appears, read Indah’s line and wait for the window.|' +
-    '2. Work the five steps in order - the calculator in this companion app does the arithmetic.|' +
-    '3. Close the window and walk home; the objective turns into a three-metre reach at the front door.||' +
+    '2. Work the five steps in order - use the Triangle Solver in this companion app if you want to check the ' +
+    'Law of Cosines and Law of Sines arithmetic.|' +
+    '3. Press “Use this route home” to close the window and walk home; the objective turns into a three-metre ' +
+    'reach at the front door.||' +
     'Quest: Take the calculated route home before dark.|' +
     'Step: Walk home through Desa Suka Maju|' +
     'Waypoint: Indah house at (-79, -8.45)||' +
     'Navigation tip: The triangle’s corners are the real doors: church at (14, 34.012), school gate at ' +
     '(30, 4), home door at (-79, -8.45). The short route is south-west across the green and the yard, not ' +
     'back along Jalan Melati.',
-    'Mini-game: “Fastest Route Home” - five multiple-choice steps in order (rule choice, value of BC, the ' +
-    'measurement the Law of Sines needs, the angle at the school gate, the router slant). The options are ' +
-    'shuffled at runtime, so match on the text, not on the position.|' +
-    'Calculator: “Triangle Route Solver” (C4) for the Law of Cosines and Law of Sines, and “3D Slant, Floor ' +
-    'and Manhattan Distance” (C5) for the router beam.');
+    'Mini-game: “Fastest Route Home” - five multiple-choice steps in order (1: rule for two sides + included ' +
+    'angle; 2: finding BC with the BC Formula; 3: pairing the opposite side with Angle A in the Law of Sines; ' +
+    '4 & 5: distance and angle estimation on 120°–30°–30° isosceles map triangles). Remember: in any triangle, ' +
+    'the longest side is opposite the widest angle.|' +
+    'Calculator: “Triangle Solver (Cosines + Sines)” (C4) for checking BC and Angle B.');
 
   AddSub(2, '2.6', 'Home: the Pascal’s Law notebook',
     'Home: the Pascal’s Law notebook',
@@ -461,21 +465,20 @@ begin
     'Mini-game: evidence capture overlay - one button, no question. It is the only timed-in-story input in ' +
     'the chapter.|Calculator: none.');
 
-  AddSub(2, '2.9', 'BK room, mediation and chapter close',
-    'BK room, the mediation morning and the chapter close',
-    'Bu Sari hears the report, praises Indah for not retaliating and for keeping clear evidence, and asks ' +
-    'her to return after class tomorrow. A “Next Day...” card teleports the player back to the school gate. ' +
-    'In the staff room, Bu Ratna, Bu Sari, Dimas and Rizki are already seated at the mediation table. The ' +
-    'session opens with context and the group-chat post, and then the “The Story of the Week” card asks which ' +
-    'part of a recount names the cause of the conflict. Dimas denies it was more than a joke; Bu Sari’s ' +
-    'gentle reply, and Indah’s account of the sleepless nights, turn the denial into two apologies. The ' +
-    'chapter ends with the card FIN - CHAPTER 2 / Words That Spread and a Moral Value card about pressure in ' +
-    'closed groups.',
+  AddSub(2, '2.9', 'BK room and the mediation morning',
+    'BK room and the mediation morning',
+    'Bu Sari is already waiting inside the BK room when the door opens. She hears the report, praises Indah for ' +
+    'not retaliating and for keeping clear evidence, and asks her to return after class tomorrow. A “Next ' +
+    'Day...” card teleports the player back to the school gate. In the staff room, Bu Ratna, Bu Sari, Dimas ' +
+    'and Rizki are already seated at the mediation table. The session opens with context and the group-chat ' +
+    'post, and then the “The Story of the Week” card asks which part of a recount names the cause of the ' +
+    'conflict. Dimas denies it was more than a joke; Bu Sari’s gentle reply, and Indah’s account of the ' +
+    'sleepless nights, turn the denial into two apologies.',
     '1. In the BK room, walk to the chairs and wait for the scene with Bu Sari.|' +
     '2. The next day, walk from the school gate to the staff-room door and enter (“Enter the staff room”).|' +
     '3. Inside, walk to the mediation table (the beacon is on the table itself) and wait for the walk-in.|' +
     '4. Answer the recount question in “The Story of the Week”, then press Close the card.|' +
-    '5. Read the apologies and the closing speech; then read the Moral Value card and continue.||' +
+    '5. Read the apologies and the closing resolution.||' +
     'Quest (BK): Sit with Bu Sari and report what happened. / Take a seat in the counselling room / BK room|' +
     'Quest (return): Return after class tomorrow for the mediation session. / Meet Bu Ratna and Bu Sari in the staff room / Staff room at (12.5, -30.95)|' +
     'Quest (mediation): Go to the staff room for the mediation session. / Walk to the staff room / Staff room|' +
@@ -487,6 +490,16 @@ begin
     'paragraphs, and one question: “Check: which part names the cause of the conflict?” A wrong option prints ' +
     'a hint and can be retried; Close the card unlocks only after the correct answer. Re-read the three ' +
     'paragraphs and ask what each one does.|Calculator: none.');
+
+  AddSub(2, '2.10', 'Closing reflection and moral card',
+    'Closing reflection and the moral card',
+    'In the staff room, Indah reflects on the mediation and the chapter’s lesson. The card FIN - CHAPTER 2 / ' +
+    'Words That Spread closes the chapter, followed by a Moral Value card about pressure in closed groups.',
+    '1. Listen to the closing thoughts in the staff room.|' +
+    '2. Read the Moral Value card and press Continue to proceed to Chapter 3.||' +
+    'Quest: Reflect on the mediation in the staff room. / Listen to the closing thoughts / Staff room||' +
+    'Navigation tip: Nothing to navigate; this beat plays in place after the mediation.',
+    'Mini-game: “Moral Value” card only - one Continue button, no question.|Calculator: none.');
 end;
 
 { ------------------------------------------------------------------ }
@@ -531,18 +544,19 @@ begin
     'demo about braking distance, and the window is explicit that it cannot be failed.',
     '1. Walk to the bicycle rack at (33, 0.5) - the rack is on the school forecourt, just inside the gate.|' +
     '2. Press E at “Take the bicycle”.|' +
-    '3. In the Bike ride window, press Start riding, then press Brake when the hint says roughly the stopping ' +
-    'distance remains, then Finish.|' +
+    '3. In the Bike ride window, adjust the four GLBB sliders (Initial position s0, Acceleration a, Velocity ' +
+    'limit v_max, Acceleration time t), press Start riding, and slide Acceleration into the negative braking ' +
+    'half once it unlocks near the stop line. Press Finish once stopped.|' +
     '4. The ride ends at the home gate; walk to the front door and press E at “Enter home”.||' +
     'Quest (rack): Go to the school bicycle rack and ride your bicycle home. / Take the bicycle from the rack / Bicycle rack at (33, 0.5)|' +
     'Quest (home): Walk inside and put your bag down. / Enter your house / Front door at (-79, -8.45)||' +
     'Navigation tip: The rack is beside the school gate, not inside Wing A. After the ride the player is ' +
     'dropped beside the bicycle at the home gate (-79, 6.5), so the house is straight north along the path.',
-    'Mini-game: “Bike ride” - route School gate to home, 109 m. Controls: Start riding, one Brake press, ' +
-    'Finish. A readout shows distance left, speed and stop line. Overshooting prints how far you rolled past ' +
-    'the line, but story progress does not depend on this demo.|' +
-    'Calculator: “GLB / GLBB Braking Distance” (C7). Enter the speed, the braking strength and the route length ' +
-    'to see where to press Brake.');
+    'Mini-game: “Bike ride” (GLBB Physics Demo) - route School gate to home, 109 m. Four sliders control ' +
+    's = s0 + v0·t + ½·a·t²: pedal for t seconds, then coast, and brake using the negative half of the ' +
+    'Acceleration slider when it unlocks near the STOP LINE (target: within ±3 m). Missing resets to 0 m; ' +
+    'story progress does not depend on this demo.|' +
+    'Calculator: “GLB / GLBB Braking Distance” (C7) to estimate stopping distance and braking time.');
 
   AddSub(3, '3.2', 'Home: the swollen battery and news',
     'Home: the swollen battery and the news report',
@@ -567,25 +581,37 @@ begin
     'Two paper props glow on the path - the newspaper and the mini science guidebook. The player has a ' +
     '600-second window to pick them up. Wander more than 26 m away and Indah complains (“I need to grab the ' +
     'newspaper first!”); let the timer run out and a news alert says the fire has spread overnight, the run ' +
-    'resets to the home scene and the porch delivery is offered again. Once collected, Indah takes them ' +
-    'inside and lays them on the desk. The “Household Chemistry” window opens with three household scenarios:|' +
-    '1. A phone battery is swelling in the e-waste box: which compound is the hazardous one?|' +
-    '2. Which gas can turn a small spark in a damaged device into a moving fire?|' +
-    '3. Which dust from crushed circuit boards is harmful to breathe?|' +
+    'resets to the home scene and the porch delivery is offered again. Once collected, both props and their ' +
+    'gold rings are removed and the quest updates immediately to take them inside. At the study desk, the ' +
+    '“Chemistry Interactive Lab” opens with three tabs:|' +
+    '1. Periodic Table & Properties: explore Periods 1–3 main-group elements; the Element Inspector shows all ' +
+    '6 required attributes (Atomic Number, Electron Configuration, Valence Electrons, Group, Period, and ' +
+    'Periodic Properties: Atomic Radius, Ionization Energy, Electronegativity).|' +
+    '2. Ionic & Covalent Bonds (Lewis): simulate electron transfer in ionic bonds (NaCl, LiF, Li2O) and ' +
+    'shared electron pairs in covalent bonds (H2O, CH4, SiO2), switching between Step 1 (Valence Atoms) and ' +
+    'Step 2 (Lewis Bond Structure).|' +
+    '3. Everyday Products & Fire Check: inspect everyday-life product compounds (table salt, drinking water, ' +
+    'glass & microchips, lithium battery material, household cooking fuel, fire extinguisher & soda) and ' +
+    'complete the three household fire-hazard questions.|' +
     'A wrong pick prints “Not that one. Read the household clue again and try another answer.” and keeps the ' +
     'question open.',
     '1. Step off the porch and press E at “Pick up the newspaper and guidebook” before the ten minutes are gone.|' +
     '2. Walk back inside to the study desk and press E at “Open the newspaper and guidebook”.|' +
-    '3. Answer the three chemistry checks, pressing Next question between them and Close report at the end.||' +
+    '3. Explore Tab 1 (Periodic Table & Properties) and Tab 2 (simulate at least one Ionic and one Covalent ' +
+    'bond with Lewis structures).|' +
+    '4. Open Tab 3, review the everyday-life product compounds, answer the three fire-hazard checks (Next ' +
+    'question between them), and press Close report at the end.||' +
     'Quest (porch): Collect the delivered newspaper and Mini Science Guidebook from the porch. / Pick up the delivery / Porch at (-78.4, -4.7)|' +
+    'Quest (return): Take the newspaper and the guidebook back inside your house. / Go back inside the house / Front door at (-79, -8.45)|' +
     'Quest (desk): Analyze the fire compounds at your study desk. / Open the newspaper and the guidebook / Study desk at (3.98, -2.13)||' +
     'Navigation tip: The two items sit on the path just south of the porch, side by side, each with a soft ' +
     'gold ring. The timer stops when you pick up; nothing else in the chapter is time-limited in this way. ' +
     'The study desk is the same one from Chapters 1 and 2, east wall of the living room.',
-    'Mini-game: “Household Chemistry” - three multiple-choice questions with three options each. A wrong ' +
-    'answer does not advance; a correct answer disables the options and reveals the reason.|' +
-    'Calculator: “Element & Compound Reference” (C11) lets you look up each compound’s elements and bond ' +
-    'type. It describes structure only; you decide which compound is the household hazard.');
+    'Mini-game: “Chemistry Interactive Lab” - Periodic Table explorer, Ionic & Covalent Lewis bond simulator, ' +
+    'everyday-life product compounds, and three multiple-choice fire checks. A wrong answer does not advance; ' +
+    'a correct answer disables the options and reveals the reason.|' +
+    'Calculator: “Element & Compound Reference” (C11) lets you look up each element’s 6 properties and each ' +
+    'compound’s bond type and everyday product. Deciding which compound is the household hazard is your job.');
 
   AddSub(3, '3.4', 'The Post Office and the ticket',
     'The Post Office and the ticket',
@@ -596,7 +622,7 @@ begin
     'digits, the lengths in order. At the sorting tub she works the ticket: two quadratic models, ' +
     'x(x - 3) = 10 and x(x - 1) = 12, a choice of root pair for each, and four digit pickers for P1 length, ' +
     'P1 width, P2 length, P2 width. Check code compares the four digits and both root pairs.',
-    '1. Ride to the Post Office (Start riding / Brake / Finish), then walk to the counter and press E at ' +
+    '1. Ride to the Post Office (4-slider GLBB Bike ride), then walk to the counter and press E at ' +
     '“Submit the report to Pak Sigit”.|' +
     '2. After the scene, walk to the sorting tub at (86, 0) and wait for the ticket window.|' +
     '3. Pick the correct root pair for Problem 1 and Problem 2 (option 0 in each list is “Choose a root ' +
@@ -660,7 +686,8 @@ begin
     'Quest (enter): You are home at dusk. Go inside and check the refurbished laptop. / Enter your house / Front door||' +
     'Navigation tip: The conveyor is the long bench in the middle of the shed with the two bins on its right ' +
     '(5.35, 0.2); the microscope is the bench on the east wall; the rebuilt case sits on the west workbench. ' +
-    'All three are in the same room, so do not leave the shed between them.',
+    'All three are inside the e-waste shed with Pak Joko (who turns to follow Indah around the room), so do ' +
+    'not leave the shed between them.',
     'Mini-game: three graded windows - “Belt sorting”, “Damp boards and dead machines”, and the bike ride. ' +
     'Use the household chemistry you learned in 3.3 when sorting.|' +
     'Calculator: “Belt Speed and Position Graph” (C8) for the belt motor graph, “GLB / GLBB Braking Distance” ' +
@@ -679,8 +706,8 @@ begin
     'answer in a row steps back one challenge.|' +
     '3. Click the pipeline stages in order.|' +
     '4. Choose the boot password from the dropdown and press Enter password.|' +
-    '5. After the desktop loads, read the closing lines and the title card “Monday Morning” / “Back to ' +
-    'school”.||' +
+    '5. After the desktop loads, read the closing lines, step outside if indoors, and read the title card ' +
+    '“Monday Morning” / “Back to school”.||' +
     'Quest (laptop): Open the refurbished laptop on your desk. / Press the power button / Study desk at (3.9, -2.4)|' +
     'Quest (Monday): Monday morning. Bring the refurbished laptop back to your classroom. / Go to school / School at (30, 6.5)||' +
     'Navigation tip: This is the last scene in the house. The next objective is the school gate at (30, 6.5); ' +
@@ -701,7 +728,8 @@ begin
     '1. Walk to the school gate, into the classroom and to your seat (the same seat as Chapters 1 and 2).|' +
     '2. Walk to the warehouse door at (56, -38.45) and press E at “Enter the warehouse”.|' +
     '3. Walk onto the workshop mat at (0.4, -1.6 in the warehouse) and wait for the circle scene; talk to ' +
-    'Ayu, Dimas, Rizki or Sinta afterwards with E if you want the extra lines.|' +
+    'Ayu, Dimas, Rizki or Sinta afterwards with E if you want the extra lines (they turn toward Indah when ' +
+    'you approach).|' +
     '4. Leave the warehouse and walk to the scrap pile at (56, -32).||' +
     'Quest (class): Monday morning. Bring the refurbished laptop back to your classroom. / Sit at your desk / Classroom - then Enter Classroom X-4 / Classroom X-4 at (11.5, -17.95)|' +
     'Quest (warehouse): Take the class to the school warehouse for the workshop. / Enter the school warehouse / Warehouse at (56, -38.45)|' +
