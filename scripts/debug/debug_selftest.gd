@@ -136,6 +136,52 @@ func _run() -> void:
 	await get_tree().physics_frame
 	_check(_player.is_physics_processing(), "fly false restores physics before the console test")
 
+	# Recovery, story-navigation and display commands ----------------------
+	var ops: Node = _overlay.get("_operations")
+	_check(ops != null, "debug operations module is attached")
+
+	GameState.chapter = 2
+	GameState.beat = "2.3"
+	_overlay.call("_on_command", "/freecam true")
+	await get_tree().physics_frame
+	_overlay.call("_on_command", "/recover")
+	await get_tree().physics_frame
+	_check(not bool(_overlay.get("_freecam")), "/recover clears movement modes")
+	_check(_player.is_physics_processing(), "/recover restores player physics")
+	_check(GameState.chapter == 2 and GameState.beat == "2.3", "/recover leaves story progress untouched")
+
+	if ops != null:
+		ops.set("_has_safe_position", true)
+		ops.set("_safe_location", String(ops.call("_location_key")))
+		ops.set("_safe_position", Vector3(2.0, 1.0, 3.0))
+		ops.set("_safe_rotation_y", 0.5)
+		_player.global_position = Vector3(-4.0, 1.0, -4.0)
+		_overlay.call("_on_command", "/unstuck")
+		_check(_player.global_position.is_equal_approx(Vector3(2.0, 1.0, 3.0)), "/unstuck returns to the last safe position")
+		ops.set("_has_safe_position", false)
+
+	var viewport := _overlay.get_viewport()
+	var scale_before: float = viewport.scaling_3d_scale
+	var msaa_before := viewport.msaa_3d
+	var aa_before := viewport.screen_space_aa
+	var taa_before: bool = viewport.use_taa
+	_overlay.call("_on_command", "/perf low")
+	_check(viewport.scaling_3d_scale < scale_before and viewport.msaa_3d == Viewport.MSAA_DISABLED, "/perf low applies the emergency preset")
+	_overlay.call("_on_command", "/perf high")
+	_check(is_equal_approx(viewport.scaling_3d_scale, scale_before) and viewport.msaa_3d == msaa_before and viewport.screen_space_aa == aa_before and viewport.use_taa == taa_before, "/perf high restores the previous settings")
+
+	var mode_before := DisplayServer.window_get_mode()
+	_overlay.call("_on_command", "/fullscreen")
+	_check(DisplayServer.window_get_mode() == mode_before, "/fullscreen is a safe no-op on a headless display")
+
+	_overlay.call("_on_command", "/restart")
+	await get_tree().process_frame
+	_overlay.call("_on_command", "/next")
+	await get_tree().process_frame
+	_check(ops == null or not bool(ops.get("_transitioning")), "/restart and /next stay idle without a running chapter")
+	GameState.chapter = 0
+	GameState.beat = ""
+
 	_press_key(KEY_SLASH, 47)
 	await get_tree().process_frame
 	var console: Node = _overlay.get("_console") as Node

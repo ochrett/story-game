@@ -95,6 +95,9 @@ func _cleanup() -> void:
 func _beat_1_1() -> void:
 	await SceneFlow.show_title_card("CHAPTER 1", "The Technological Divide", 2.0)
 	await SceneFlow.teleport_village("Spawn_IndahHome_2")
+	# Early morning: the sun is just up over the rice fields, so the walk to
+	# school keeps the long low light and the flare in the corner of the eye.
+	SceneFlow.set_sky("ch1_morning", 0.0)
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_HomeRemote"]
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
@@ -147,6 +150,9 @@ func _beat_1_3() -> void:
 	_quest("Leave class and head home to tell Ibu Sri and Pak Darto.", "Go home through the village", HOME_DOOR, "Indah house")
 
 func _beat_1_4() -> void:
+	# Late afternoon by the time the walk home is done, so the classroom doubt
+	# lands in a warmer, longer light than the morning it started in.
+	SceneFlow.set_sky("ch1_afternoon", 3.0)
 	# Set here as well as at the end of 1.3: a Chapter Select jump to 1.4 used to
 	# leave the player with no quest telling them to go home.
 	_quest("Head home to tell Ibu Sri and Pak Darto about the exam.", "Go home through the village", HOME_DOOR, "Indah house")
@@ -226,6 +232,7 @@ func _beat_1_6() -> void:
 func _beat_1_7() -> void:
 	await SceneFlow.show_title_card("Exam Day", "", 1.9)
 	await SceneFlow.teleport_room("indah_home", "Spawn_IndahHome_1")
+	SceneFlow.set_sky("ch1_dawn", 0.0)
 	_quest("Pack your notebook, pencil case and laptop into your school bag.", "Pack everything on the desk", _spot("Spot_Notebook"), "Desk")
 	await _pack_items()
 	await _walk_to_classroom("Walk to Classroom X-4 with your bag.")
@@ -249,6 +256,7 @@ func _beat_1_7() -> void:
 	await _reach(GATE, 7.0)
 
 func _beat_1_8() -> void:
+	SceneFlow.set_sky("ch1_late_morning", 0.0)
 	await SceneFlow.show_title_card("Next Day", "", 1.9)
 	await SceneFlow.teleport_room("indah_home", "Spawn_IndahHome_1")
 	await _walk_to_classroom("Return to Classroom X-4 for the exam results.", "Sit at desk R4-C6 again")

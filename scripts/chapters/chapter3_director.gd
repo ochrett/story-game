@@ -81,6 +81,10 @@ func _after_jump(index: int) -> void:
 			await get_tree().create_timer(1.0).timeout
 
 func _cleanup() -> void:
+	# A chapter jump or a quit during the ride must not leave the bicycle
+	# parented to a player who is about to walk indoors.
+	if player and bool(player.get("riding")):
+		_dismount_bike(player.get_node("Visual").get_node_or_null("Prop_Bicycle"))
 	QuestManager.clear_objective()
 	DialogueManager.clear_bubbles()
 	for node in _extras:
@@ -116,7 +120,9 @@ func _beat_3_1() -> void:
 	await SceneFlow.show_title_card("CHAPTER 3", "What We Throw Away", 2.0)
 	AudioManager.play_music("music_village.wav", 1.0)
 	AudioManager.play_ambience("amb_village_day.wav")
-	SceneFlow.set_sky("day", 1.2)
+	# Midday heat: a hard white sun, so the ride home is the hottest part of
+	# the day and the walk to the recycling yard feels like work.
+	SceneFlow.set_sky("ch3_heat_haze", 1.2)
 	_stage_bike(SCHOOL_RACK + Vector3(0.0, 0.0, 1.35), 90.0)
 	_quest("Take the bicycle from the school rack.", "Take the bicycle from the rack", SCHOOL_RACK, "Bicycle rack")
 	await _reach(SCHOOL_RACK, 2.6)
@@ -128,7 +134,7 @@ func _beat_3_1() -> void:
 	await _say("bike_quest")
 	await _say("bike_mount")
 	CutsceneDirector.end()
-	await _ride("School gate to home", SCHOOL_GATE, HOME_GATE, 20.0)
+	await _ride("School gate to home", SCHOOL_GATE, HOME_GATE, 20.0, true)
 	await _say("bike_ok")
 	_quest("Walk inside and put your bag down.", "Enter your house", HOME_DOOR, "Front door")
 	await _reach(HOME_DOOR, 3.0)
@@ -224,6 +230,9 @@ func _beat_3_3() -> void:
 	GameState.remove_item("newspaper")
 
 func _beat_3_4() -> void:
+	# The afternoon burns down toward evening while she rides across the
+	# village, so the light is already going gold at the counter.
+	SceneFlow.set_sky("ch3_smoke_afternoon", 6.0)
 	_quest("Ride east along Jalan Melati and submit the report at the Post Office.", "Ride to the Post Office", POST_OFFICE_GATE, "Post Office")
 	await _goto_village("Spawn_IndahHome_2")
 	_stage_bike(HOME_GATE, 90.0)
@@ -263,6 +272,8 @@ func _beat_3_5() -> void:
 	_quest("Ride home and pack the old laptop and the battery box for the recycling centre.", "Ride home to pack", HOME_GATE, "Home")
 	await _ride("Post Office to home", POST_OFFICE_GATE, HOME_GATE, 20.0)
 	await _say("ride_home_pack")
+	# The sun drops behind the roofs while she packs.
+	SceneFlow.set_sky("ch3_smoke_evening", 10.0)
 	_quest("You are home. Go inside and pack the laptop and battery box.", "Enter your house", HOME_DOOR, "Front door")
 	await _reach(HOME_DOOR, 3.0)
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
@@ -356,7 +367,7 @@ func _beat_3_6() -> void:
 	GameState.remove_item("ticket")
 	if joko and is_instance_valid(joko):
 		_set_face(joko, "face_adult_kind.png")
-	SceneFlow.set_sky("dusk", 2.4)
+	SceneFlow.set_sky("ch3_smoke_sunset", 2.4)
 	await _say("ride_home_dusk")
 	_quest("Ride home as the workshop closes for the night.", "Ride home at dusk", HOME_GATE, "Home")
 	await _goto_village("Spawn_EWasteShed_2")
@@ -397,9 +408,9 @@ func _beat_3_7() -> void:
 	await _say("desktop")
 	GameState.add_item("notebook_log", "Recovery notebook log", "icon_notebook.png")
 	await _say("sleep")
-	SceneFlow.set_sky("night", 2.0)
+	SceneFlow.set_sky("ch3_night", 2.0)
 	await _wait(1.4)
-	SceneFlow.set_sky("day", 2.0)
+	SceneFlow.set_sky("ch3_clean_morning", 2.0)
 	await _wait(0.6)
 	# Morning comes in wherever the night ran: back outside the front door for
 	# a full run (as before), or right where a Chapter Select jump left her.
@@ -411,6 +422,8 @@ func _beat_3_7() -> void:
 	_quest("Monday morning. Take the refurbished laptop to school.", "Go to school", SCHOOL_GATE, "School")
 
 func _beat_3_8() -> void:
+	# A clean Monday: the sky is washed blue again, the smoke is gone.
+	SceneFlow.set_sky("ch3_clear_morning", 0.0)
 	AudioManager.play_music("music_school.wav", 1.0)
 	AudioManager.play_ambience("amb_classroom.wav")
 	# Monday morning begins at home. Walk to the school, then the quest changes
@@ -505,7 +518,7 @@ func _beat_3_9() -> void:
 
 # --- helpers -------------------------------------------------------------
 
-func _ride(route_name: String, start: Vector3, end: Vector3, s0_max: float) -> int:
+func _ride(route_name: String, start: Vector3, end: Vector3, s0_max: float, ride_home := false) -> int:
 	var sim := Ch3GlbbBikeSim.new()
 	sim.setup(route_name, start, end, s0_max)
 	var bike := _prop_node("Prop_Bicycle")
@@ -518,6 +531,11 @@ func _ride(route_name: String, start: Vector3, end: Vector3, s0_max: float) -> i
 	# frame sticks over the interior that follows.
 	CutsceneDirector.end()
 	print("CH3 RIDE %s RESULT %d" % [route_name, result])
+	if ride_home:
+		# 3.1 closes the teaching window by putting the player on the bicycle at
+		# the school gate instead of beside it at home. The ride itself is real.
+		await _ride_home_leg(bike, start, end)
+		return result
 	if bike:
 		bike.global_position = end
 	if player == null or not is_instance_valid(player):
@@ -527,6 +545,86 @@ func _ride(route_name: String, start: Vector3, end: Vector3, s0_max: float) -> i
 		player.global_position = end + Vector3(0.85, 0.07, 0.0)
 		player.velocity = Vector3.ZERO
 	return result
+
+## Mounts the bicycle under Indah's visual, starts the throttle-driven ride and
+## parks the bicycle again once she reaches the gate. Every route later in the
+## chapter still uses the GLBB teaching window and its instant arrival.
+func _ride_home_leg(bike: Node3D, start: Vector3, end: Vector3) -> void:
+	if player == null or not is_instance_valid(player):
+		player = SceneFlow.player
+	if player == null:
+		if bike:
+			bike.global_position = end
+		return
+	if GameState.test_mode:
+		if bike:
+			bike.global_position = end
+		player.global_position = end + Vector3(0.85, 0.07, 0.0)
+		player.velocity = Vector3.ZERO
+		return
+	player.global_position = start + Vector3(0.0, 0.07, 0.0)
+	var delta := end - start
+	player.rotation.y = atan2(-delta.x, -delta.z)
+	player.velocity = Vector3.ZERO
+	_mount_bike(bike)
+	var rig := player.get_node_or_null("CameraPivot")
+	if rig:
+		rig.set("auto_yaw", true)
+		rig.call("reset")
+	player.call("start_ride", end, 4.0)
+	_quest("Ride the bicycle home along the road.", "Ride home", end, "Home")
+	AudioManager.play_sfx("sfx_bike_freewheel.wav", -10.0)
+	var ui := get_tree().get_first_node_in_group("ui")
+	if ui and ui.has_method("toast"):
+		ui.call("toast", "W pedal  ·  A/D steer  ·  S brake", 6.0)
+	while is_instance_valid(player) and not bool(player.get("ride_arrived")):
+		await get_tree().process_frame
+	_dismount_bike(bike)
+	if rig:
+		rig.set("auto_yaw", false)
+	if ui and ui.has_method("toast"):
+		ui.call("toast", "Home. Park the bike and head inside.", 4.0)
+
+func _mount_bike(bike: Node3D) -> void:
+	if bike == null or player == null:
+		return
+	var visual := player.get_node_or_null("Visual") as Node3D
+	if visual == null:
+		return
+	var collider := bike.get_node_or_null("Collider") as CollisionObject3D
+	if collider:
+		bike.set_meta("ride_collision_layer", collider.collision_layer)
+		collider.collision_layer = 0
+	var shadow := bike.get_node_or_null("BlobShadow") as Node3D
+	if shadow:
+		bike.set_meta("ride_shadow_visible", shadow.visible)
+		shadow.visible = false
+	bike.reparent(visual, false)
+	bike.position = Vector3.ZERO
+	bike.rotation = Vector3(0.0, PI, 0.0)
+	if visual.has_method("set_riding"):
+		visual.call("set_riding", true)
+
+func _dismount_bike(bike: Node3D) -> void:
+	var visual := player.get_node_or_null("Visual") if player else null
+	if bike != null and is_instance_valid(bike):
+		var spot := player.global_position + player.global_transform.basis.x * 0.9
+		if bike.get_parent() == visual:
+			bike.reparent(_holder(), true)
+		bike.global_position = Vector3(spot.x, player.global_position.y, spot.z)
+		bike.rotation = Vector3(0.0, player.rotation.y + PI, 0.0)
+		var collider := bike.get_node_or_null("Collider") as CollisionObject3D
+		if collider and bike.has_meta("ride_collision_layer"):
+			collider.collision_layer = int(bike.get_meta("ride_collision_layer"))
+		var shadow := bike.get_node_or_null("BlobShadow") as Node3D
+		if shadow:
+			shadow.visible = bool(bike.get_meta("ride_shadow_visible", true))
+		bike.remove_meta("ride_collision_layer")
+		bike.remove_meta("ride_shadow_visible")
+	if visual and visual.has_method("set_riding"):
+		visual.call("set_riding", false)
+	if player:
+		player.call("stop_ride")
 
 func _say(key: String) -> void:
 	var entry := Chapter3Dialogue.line(key)

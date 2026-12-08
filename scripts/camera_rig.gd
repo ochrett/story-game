@@ -14,10 +14,16 @@ extends Node3D
 @export var overview_pitch := -53.0
 @export var debug_freeze := false
 
+## Bicycle chases swing behind the rider. Off, the camera returns to the fixed
+## village framing used while walking.
+@export var auto_yaw := false
+@export var auto_yaw_speed := 2.0
+
 var camera: Camera3D
 var _smooth_target := Vector3.ZERO
 var _overview_blend := 0.0
 var _initialized := false
+var _yaw := 0.0
 
 func _ready() -> void:
 	top_level = true
@@ -35,6 +41,7 @@ func reset() -> void:
 	global_position = _smooth_target
 	_initialized = true
 	_overview_blend = 1.0 if overview else 0.0
+	_yaw = p.rotation.y if auto_yaw else 0.0
 	_apply_camera(0.0, true)
 
 ## Called before a scripted shot. Overview must not survive the shot, otherwise
@@ -78,6 +85,8 @@ func _process(delta: float) -> void:
 	var t := 1.0 - exp(-follow_speed * delta)
 	_smooth_target = _smooth_target.lerp(target, t)
 	global_position = _smooth_target
+	var yaw_goal := p.rotation.y if auto_yaw else 0.0
+	_yaw = lerp_angle(_yaw, yaw_goal, 1.0 - exp(-auto_yaw_speed * delta))
 	var goal := 1.0 if overview else 0.0
 	_overview_blend = lerp(_overview_blend, goal, 1.0 - exp(-3.5 * delta))
 	_apply_camera(delta, false)
@@ -87,7 +96,7 @@ func _apply_camera(_delta: float, snap: bool) -> void:
 		return
 	var blend := smoothstep(0.0, 1.0, _overview_blend)
 	var pitch: float = lerp(pitch_deg, overview_pitch, blend)
-	rotation = Vector3(deg_to_rad(pitch), 0.0, 0.0)
+	rotation = Vector3(deg_to_rad(pitch), _yaw, 0.0)
 	var wanted: float = lerp(distance, overview_distance, blend)
 	var actual: float = wanted
 	var p := get_parent() as CollisionObject3D

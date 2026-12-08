@@ -61,9 +61,8 @@ func _read_view() -> String:
 func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam:
-		RenderingServer.global_shader_parameter_set("curve_camera_position", cam.global_position)
-	if _flat_world:
-		RenderingServer.global_shader_parameter_set("curve_strength", 0.0)
+		WorldCurve.set_camera_position(cam.global_position)
+		WorldCurve.set_strength(0.0 if _flat_world else WorldCurve.DEFAULT_STRENGTH)
 	_update_fishing(delta)
 	if _sky_blend < 1.0:
 		_sky_blend = minf(1.0, _sky_blend + delta * 0.8)
@@ -744,16 +743,8 @@ func _build_town() -> void:
 		Style.add_mesh(self, Style.cylinder(0.10, 0.17, 0.30, 8), bark_mat,
 			stump + Vector3(cos(a) * 0.46, 0.11, sin(a) * 0.46), Vector3(0, 0, 0))
 	var axe_wood := Style.world_material("bark.png", Color("#D9B07E"), Vector2(1, 2))
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color("#D19A24")
-	gold.metallic = 0.45
-	gold.roughness = 0.40
-	gold.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var gold_edge := StandardMaterial3D.new()
-	gold_edge.albedo_color = Color("#F5C84F")
-	gold_edge.metallic = 0.35
-	gold_edge.roughness = 0.22
-	gold_edge.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var gold := Style.metal(Color("#D19A24"), 0.45, 0.40)
+	var gold_edge := Style.metal(Color("#F5C84F"), 0.35, 0.22)
 	Style.add_mesh(self, Style.cylinder(0.040, 0.058, 1.55, 10), axe_wood,
 		stump + Vector3(0.20, 1.15, 0.03), Vector3(0, 0, -22))
 	Style.add_mesh(self, Style.cylinder(0.070, 0.070, 0.10, 10), gold,

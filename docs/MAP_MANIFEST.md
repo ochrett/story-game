@@ -71,7 +71,7 @@ honorifics `Ibu / Bu / Pak`.
 | R5 | Post office | (70, -16, 20, 20) | Post office, paved yard, potted plants, post box |
 | R6 | Recycling yard | (64, 14, 30, 26) | E-waste shed, sorting yard, bins, tub, scrap heap, mouldy boards, tarp, crate |
 | R7 | Village green | (-96, 14, 154, 41) | Green, benches, compost bin, footbridge, utility poles, village sign, `Building_Church` and its gravel approach, Jalan Melati |
-| R8 | Backdrop hills and city | (-106, -70, 212, 140) | Curved backdrop terrain, hills, distant city, clouds. Never walkable. |
+| R8 | Backdrop sky | (-106, -70, 212, 140) | Reserved band behind the village. The hills are painted by `shaders/sky.gdshader` from the moment's horizon colour, so the region holds no geometry and is never walkable. |
 
 The 6 m street band Z +6 ... +12 (`Jalan Melati`) is deliberately outside every claimable zone;
 only route markers and street furniture sit there.
@@ -523,8 +523,9 @@ runs report 37-60 fps because each process pays shader compilation again.
 4. **Characters absent.** All twelve NPC anchors exist; the figures themselves await Branch A
    scenes, so the yard and corridor currently show empty anchors.
 5. **Screenshot method.** The brief suggests `--write-movie`, which drops frames in this
-   environment; `--shot=` captures the viewport texture after 90 frames instead. The command in
-   section 11 is the working one.
+   environment; `--shot=` captures the viewport texture after a 50-frame warm-up instead, long
+   enough for a weather moment's rain to fill the frame. `--strike=` fires a lightning bolt four
+   frames before the capture. The command in section 11 is the working one.
 6. **Label duplication fixed by rename.** The shed facade already reads `E-WASTE RECYCLING`, so the
    freestanding board at the yard gate was renamed `SORTING YARD` instead of repeating the name.
 7. **Camera boom mask.** `scripts/camera_rig.gd` sets the query mask to `0x00000001`; without it

@@ -102,7 +102,11 @@ posts drawn by `scripts/ui/chat_overlay.gd`, `icon_evidence` is stamped on the s
 card built by `scripts/ui/evidence_capture.gd` and added to the backpack as `chat_evidence`,
 and `icon_notebook` marks the science-project reminder.
 
-## 5. Audio (31 new, `audio/`, 44.1 kHz 16-bit mono WAV, 51.1 MB)
+## 5. Audio (34 new, `audio/`, 44.1 kHz 16-bit mono WAV, 58.9 MB)
+
+`ambience_rain`, `sfx_thunder` and `sfx_thunder_distant` are made by `tools/make_weather_audio.py`;
+the rain bed is played by `Atmosphere` and fades with the rain amount, the two thunder cues are
+fired 0.7–1.9 s after a lightning strike so the sound lags the flash.
 
 Loops are sample-accurate: the generator writes an exact number of periods and fades the seam, so
 the last sample joins the first without a click. The `.wav` format itself stores no loop flag, so Task 2
@@ -145,6 +149,9 @@ the 10 ms seam fade.
 | `sfx_ui_blip` | 0.14 s | one-shot | menu move |
 | `sfx_ui_confirm` | 0.38 s | one-shot | menu confirm, two steps |
 | `sfx_water_pour` | 1.60 s | one-shot | water into a jar |
+| `ambience_rain` | 5.00 s | loop | rain on roofs and leaves, weather bed |
+| `sfx_thunder` | 3.40 s | one-shot | close thunder, rolling tail |
+| `sfx_thunder_distant` | 4.20 s | one-shot | far rumble, low-pass |
 
 Note on weight: 51.1 MB of uncompressed WAV is the mandated delivery format. If the repository grows
 uncomfortable, the same cues can be re-exported as Ogg Vorbis without touching any path.

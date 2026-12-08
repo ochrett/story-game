@@ -12,6 +12,7 @@ const KIND_ERROR := 2
 const KIND_ECHO := 3
 const MAX_HISTORY := 40
 const MAX_LOG_LINES := 400
+const NO_ARGUMENT_COMMANDS := ["help", "clear", "recover", "unstuck", "restart", "next", "fullscreen"]
 const PANEL_HEIGHT := 300.0
 const MARGIN := 14.0
 
@@ -223,13 +224,13 @@ func _autocomplete() -> void:
 				matches.append(command)
 		if matches.size() == 1:
 			var only := matches[0]
-			_entry.text = "/" + only + ("" if only == "help" or only == "clear" else " ")
+			_entry.text = "/" + only + ("" if only in NO_ARGUMENT_COMMANDS else " ")
 			_entry.caret_column = _entry.text.length()
 		else:
 			_show_commands(prefix)
 		return
 	var command := parts[0].to_lower()
-	if command == "freecam" or command == "fly" or command == "camera_unlock":
+	if command in ["freecam", "fly", "noclip", "camera_unlock"]:
 		if parts.size() == 2:
 			var prefix := parts[1].to_lower()
 			if "true".begins_with(prefix):
@@ -237,6 +238,13 @@ func _autocomplete() -> void:
 			elif "false".begins_with(prefix):
 				_entry.text = "/" + command + " false"
 			_entry.caret_column = _entry.text.length()
+	elif command == "perf" and parts.size() == 2:
+		var prefix := parts[1].to_lower()
+		if "low".begins_with(prefix):
+			_entry.text = "/perf low"
+		elif "high".begins_with(prefix):
+			_entry.text = "/perf high"
+		_entry.caret_column = _entry.text.length()
 
 func _show_commands(prefix: String) -> void:
 	var line := "commands: "

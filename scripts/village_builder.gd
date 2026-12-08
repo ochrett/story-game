@@ -6,35 +6,30 @@ extends Node3D
 
 const L = preload("res://scripts/village_layout.gd")
 const K = preload("res://scripts/village_kit.gd")
+const Atmosphere = preload("res://scripts/atmosphere.gd")
 
-## Sky presets for the story beats. The builder owns the sky, so a chapter asks
-## SceneFlow.set_sky() and the blend happens here over a few seconds.
-const SKY_PRESETS := {
-	"day": {"top": "#174CC2", "horizon": "#A8D8F4", "ground": "#BFE3F2", "sun": "#FFF2CF", "sun_e": 0.98, "amb": "#E6EEDD", "amb_e": 0.75, "fog": "#D9EFFB"},
-	"dusk": {"top": "#4A4C9A", "horizon": "#F8B279", "ground": "#E8A874", "sun": "#FFC48A", "sun_e": 0.80, "amb": "#C9A38C", "amb_e": 0.62, "fog": "#E9B48C"},
-	"night": {"top": "#101A44", "horizon": "#2C3D77", "ground": "#22305C", "sun": "#9FB4E8", "sun_e": 0.45, "amb": "#5D6A96", "amb_e": 0.45, "fog": "#3A4870"},
-}
+## A weather moment starts its particles on the frame it is applied, so a shot
+## taken immediately shows an empty sky. Waiting lets the rain fill in; when a
+## strike is requested the bolt is fired a few frames before the capture, so it
+## is still at full brightness.
+const SHOT_WARMUP := 50
 
 var _world: Node3D
 var _interiors: Node3D
 var _hud: CanvasLayer
 var _rooms: Dictionary = {}
 var _buildings: Dictionary = {}
+## Painted cloud slabs were retired in favour of the sky shader's clouds; the
+## field stays because debug tooling and old scenes still address it.
 var _clouds: Node3D
 var _rain: GPUParticles3D
 var _env: Environment
-var _sky_material: ProceduralSkyMaterial
+var _atmosphere: Atmosphere
 var _sun: DirectionalLight3D
 var _fill: DirectionalLight3D
-var _rain_enabled := false
 var _view := "default"
 var _interior_room := ""
-var _cloud_drift := 0.0
 var _rng := RandomNumberGenerator.new()
-var _sky_from: Dictionary = {}
-var _sky_to: Dictionary = {}
-var _sky_blend := 1.0
-var _sky_seconds := 1.0
 
 func _ready() -> void:
 	_rng.seed = 20260817
@@ -51,7 +46,6 @@ func _ready() -> void:
 	_build_post_office_yard()
 	_build_recycling_yard()
 	_build_village_green()
-	_build_horizon()
 	_build_street_furniture()
 	_build_markers()
 	_build_camshots()
@@ -66,9 +60,18 @@ func _ready() -> void:
 		return
 	add_to_group("gameplay_root")
 	_apply_view(_read_view())
+	var shot_view := _read_cli_value("--view=")
+	if shot_view != "":
+		_apply_view(shot_view)
 	var shot_path := _read_cli_value("--shot=")
+	var shot_moment := _read_cli_value("--moment=")
+	if shot_moment != "":
+		set_sky(shot_moment, 0.0)
 	if shot_path != "":
+		var strike := _read_cli_value("--strike=")
 		_capture_shot.call_deferred(shot_path)
+		if strike != "":
+			_strike_for_shot.call_deferred(float(strike))
 	# Phase 2: the boot flow asks for gameplay, so hand the staged scene to
 	# SceneFlow instead of staying inside the Phase 1 screenshot contract.
 	if SceneFlow.wants_gameplay:
@@ -85,10 +88,18 @@ func _read_cli_value(prefix: String) -> String:
 			return String(arg).substr(prefix.length())
 	return ""
 
+func _strike_for_shot(strength: float) -> void:
+	for _i in SHOT_WARMUP - 4:
+		await get_tree().process_frame
+	if _atmosphere != null:
+		_atmosphere.strike(strength)
+
 func _capture_shot(path: String) -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	# A strike taken during the first frames is still queued behind the frame
+	# that is already in flight, and would otherwise miss the shot.
+	for _i in SHOT_WARMUP:
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -100,106 +111,41 @@ func _capture_shot(path: String) -> void:
 	print("SCREENSHOT %s err=%d" % [path, err])
 	get_tree().quit(0 if err == OK else 1)
 
-## Sky blend, called by SceneFlow.set_sky() when a chapter changes the time of day.
+## Time of day and weather, called by SceneFlow.set_sky() when a chapter asks
+## for a story moment ("ch1_morning", "ch2_church_storm", ...). The old day /
+## dusk / night names still work: the atmosphere maps them to moments.
 func set_sky(mode: String, seconds: float = 2.0) -> void:
-	if not SKY_PRESETS.has(mode):
+	if _atmosphere == null:
 		return
-	_sky_from = _current_sky()
-	_sky_to = SKY_PRESETS[mode]
-	_sky_seconds = maxf(0.05, seconds)
-	_sky_blend = 0.0
-	print("SKY " + mode)
+	_atmosphere.set_moment(mode, seconds)
 
-func _current_sky() -> Dictionary:
-	return {
-		"top": _sky_material.sky_top_color.to_html(),
-		"horizon": _sky_material.sky_horizon_color.to_html(),
-		"ground": _sky_material.ground_horizon_color.to_html(),
-		"sun": _sun.light_color.to_html(),
-		"sun_e": _sun.light_energy,
-		"amb": _env.ambient_light_color.to_html(),
-		"amb_e": _env.ambient_light_energy,
-		"fog": _env.fog_light_color.to_html(),
-	}
+func atmosphere_moment() -> String:
+	return _atmosphere.moment if _atmosphere != null else ""
 
-func _apply_sky(target: Dictionary, k: float) -> void:
-	var from := _sky_from if not _sky_from.is_empty() else target
-	_sky_material.sky_top_color = Color(String(from["top"])).lerp(Color(String(target["top"])), k)
-	_sky_material.sky_horizon_color = Color(String(from["horizon"])).lerp(Color(String(target["horizon"])), k)
-	_sky_material.ground_horizon_color = Color(String(from["ground"])).lerp(Color(String(target["ground"])), k)
-	_sky_material.ground_bottom_color = _sky_material.ground_horizon_color.darkened(0.12)
-	_sun.light_color = Color(String(from["sun"])).lerp(Color(String(target["sun"])), k)
-	_sun.light_energy = lerpf(float(from["sun_e"]), float(target["sun_e"]), k)
-	_env.ambient_light_color = Color(String(from["amb"])).lerp(Color(String(target["amb"])), k)
-	_env.ambient_light_energy = lerpf(float(from["amb_e"]), float(target["amb_e"]), k)
-	_env.fog_light_color = Color(String(from["fog"])).lerp(Color(String(target["fog"])), k)
+func set_low_quality(value: bool) -> void:
+	if _atmosphere != null:
+		_atmosphere.set_low_quality(value)
 
 func _process(delta: float) -> void:
 	# G4: every exterior material bends around the active camera. Interiors and
 	# plan views opt out so their geometry stays square.
 	var active_cam := get_viewport().get_camera_3d()
 	if active_cam:
-		RenderingServer.global_shader_parameter_set("curve_camera_position", active_cam.global_position)
+		WorldCurve.set_camera_position(active_cam.global_position)
 	var flat_view := _view == "topdown" or _view == "village_overview" or _interior_room != ""
-	RenderingServer.global_shader_parameter_set("curve_strength", 0.0 if flat_view else 0.0007)
-	if _sky_blend < 1.0:
-		_sky_blend = minf(1.0, _sky_blend + delta / maxf(0.05, _sky_seconds))
-		_apply_sky(_sky_to, smoothstep(0.0, 1.0, _sky_blend))
-	if _clouds and _clouds.visible:
-		_cloud_drift += delta
-		_clouds.position.x = fposmod(_cloud_drift * 0.55, 150.0) - 75.0
+	WorldCurve.set_strength(0.0 if flat_view else WorldCurve.DEFAULT_STRENGTH)
 
 # ---------------------------------------------------------------------------
 # Sky, light and atmosphere
 # ---------------------------------------------------------------------------
 
 func _build_environment() -> void:
+	# The Environment, the sky shader, the moon, rain, lightning and the sun
+	# flare all live in the Atmosphere node; the builder only owns the ground
+	# furniture (painted clouds) and the fill light.
 	_env = Environment.new()
-	_env.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	_sky_material = ProceduralSkyMaterial.new()
-	_sky_material.sky_top_color = Color("#174CC2")
-	_sky_material.sky_horizon_color = Color("#A8D8F4")
-	_sky_material.sky_curve = 0.10
-	_sky_material.sky_energy_multiplier = 1.0
-	_sky_material.ground_bottom_color = Color("#5B9AC2")
-	_sky_material.ground_horizon_color = Color("#BFE3F2")
-	_sky_material.ground_curve = 0.05
-	_sky_material.sun_angle_max = 8.0
-	_sky_material.sun_curve = 0.08
-	sky.sky_material = _sky_material
-	_env.sky = sky
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_color = Color("#E6EEDD")
-	_env.ambient_light_energy = 0.75
-	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_env.tonemap_exposure = 0.9
-	_env.tonemap_white = 6.0
-	_env.adjustment_enabled = true
-	_env.adjustment_brightness = 1.0
-	_env.adjustment_contrast = 1.05
-	_env.adjustment_saturation = 1.0
-	_env.glow_enabled = true
-	_env.glow_intensity = 0.3
-	_env.glow_strength = 1.0
-	_env.glow_bloom = 0.08
-	_env.glow_hdr_threshold = 1.0
-	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	_env.ssao_enabled = false
-	_env.ssil_enabled = false
-	_env.ssr_enabled = false
-	_env.sdfgi_enabled = false
-	_env.volumetric_fog_enabled = false
-	_env.fog_enabled = true
-	_env.fog_mode = Environment.FOG_MODE_DEPTH
-	_env.fog_light_color = Color("#D9EFFB")
-	_env.fog_light_energy = 0.95
-	_env.fog_density = 0.30
-	_env.fog_depth_begin = 48.0
-	_env.fog_depth_end = 230.0
-	_env.fog_aerial_perspective = 0.12
-	_env.fog_sky_affect = 0.28
-	_env.fog_depth_curve = 1.2
+	# The sky, sun, moon, rain, lightning and flare all live in the Atmosphere
+	# node; the builder only owns the ground furniture below.
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = _env
@@ -210,6 +156,12 @@ func _build_environment() -> void:
 	_sun.light_energy = 0.98
 	_sun.rotation_degrees = Vector3(-52, -32, 0)
 	_sun.shadow_enabled = false
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_max_distance = 70.0
+	_sun.shadow_bias = 0.06
+	# The sky shader paints its own disc, but it still needs the light to be
+	# registered as a sky light: LIGHT0_DIRECTION only exists for lights with
+	# SKY_MODE_LIGHT_AND_SKY.
 	_sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 	_world.add_child(_sun)
 	_fill = DirectionalLight3D.new()
@@ -220,57 +172,11 @@ func _build_environment() -> void:
 	_fill.shadow_enabled = false
 	_fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	_world.add_child(_fill)
-	_build_clouds()
-	_build_rain()
+	_atmosphere = Atmosphere.new()
+	_atmosphere.name = "Atmosphere"
+	_world.add_child(_atmosphere)
+	_atmosphere.setup(_world, _env, _sun)
 
-func _build_clouds() -> void:
-	_clouds = Node3D.new()
-	_clouds.name = "Clouds"
-	_world.add_child(_clouds)
-	var mat_top := K.world_material("plaster.png", Color("#FFFDF5"), Vector2(1.4, 1.1))
-	var mat_low := K.world_material("plaster.png", Color("#E3EDF7"), Vector2(1.4, 1.1))
-	for c in [Vector3(-44, 22, -98), Vector3(38, 24, -112), Vector3(98, 21, -72),
-			Vector3(-78, 20, 76), Vector3(22, 19, 108), Vector3(86, 23, 122)]:
-		var cluster := Node3D.new()
-		cluster.position = c
-		_clouds.add_child(cluster)
-		for o in [[Vector3(0, 0.3, 0), 4.6, true], [Vector3(4.7, 0.0, 0.5), 3.6, true],
-				[Vector3(-4.6, -0.1, -0.4), 3.4, false], [Vector3(1.4, 2.6, -0.8), 3.0, true],
-				[Vector3(-2.1, 2.1, 0.7), 2.7, true], [Vector3(7.4, -0.4, -0.2), 2.4, false]]:
-			var blob := MeshInstance3D.new()
-			blob.mesh = Style.sphere(o[1], o[1] * 1.35, 20, 12)
-			blob.material_override = mat_top if o[2] else mat_low
-			blob.position = o[0]
-			blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			cluster.add_child(blob)
-
-func _build_rain() -> void:
-	_rain = GPUParticles3D.new()
-	_rain.name = "Rain"
-	_rain.amount = 1600
-	_rain.lifetime = 1.9
-	_rain.visibility_aabb = AABB(Vector3(-34, -16, -34), Vector3(68, 34, 68))
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(26, 2, 26)
-	pm.direction = Vector3(0.18, -1, 0.05)
-	pm.spread = 3.0
-	pm.initial_velocity_min = 17.0
-	pm.initial_velocity_max = 22.0
-	pm.gravity = Vector3(0, -9, 0)
-	_rain.process_material = pm
-	var q := QuadMesh.new()
-	q.size = Vector2(0.075, 0.85)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_texture = Style.texture("rain_streak.png")
-	m.albedo_color = Color(0.90, 0.95, 1.0, 0.85)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	q.material = m
-	_rain.draw_pass_1 = q
-	_rain.emitting = false
-	_world.add_child(_rain)
 
 # ---------------------------------------------------------------------------
 # Terrain: flat walkable deck, clipped cliffs, rounded lips, boundary colliders
@@ -826,37 +732,11 @@ func _build_banana_clump(pos: Vector3) -> void:
 		mi.rotation_degrees.z = -20.0
 
 # ---------------------------------------------------------------------------
-# Horizon: layered hills and a distant city grid without the global curve
+# Horizon
 # ---------------------------------------------------------------------------
-
-func _horizon_material(tex_name: String, tint: Color, uv: Vector2) -> ShaderMaterial:
-	var base := K.world_material(tex_name, tint, uv)
-	var m := base.duplicate() as ShaderMaterial
-	m.set_shader_parameter("use_curve", false)
-	return m
-
-func _build_horizon() -> void:
-	var far := Node3D.new()
-	far.name = "Horizon"
-	_world.add_child(far)
-	var hill_cols := [Color("#8FB78B"), Color("#A3C4A2"), Color("#B7D2B2")]
-	var hills := [[Vector3(-42, 0, -205), 48.0, 13.0, 34.0], [Vector3(42, 0, -232), 58.0, 15.0, 42.0], [Vector3(136, 0, -190), 44.0, 11.0, 30.0]]
-	for i in range(hills.size()):
-		var h: Array = hills[i]
-		var p: Vector3 = h[0]
-		Style.add_mesh(far, Style.superellipsoid(Vector3(h[1], h[2], h[3]), 0.56, 32, 16), _horizon_material("plaster.png", hill_cols[i], Vector2(10, 5)), Vector3(p.x, h[2] * 0.26, p.z), Vector3.ZERO, Vector3.ONE, "BackdropHill")
-	# distant city grid on the east horizon
-	var city_mat := _horizon_material("plaster.png", Color("#BCCAD0"), Vector2(2, 6))
-	var city := Node3D.new()
-	city.name = "CitySkyline"
-	far.add_child(city)
-	for i in range(14):
-		var bx := 138.0 + float(i % 7) * 7.0
-		var bz := -50.0 + float(i / 7) * 9.0
-		var bh := 10.0 + float((i * 5) % 19)
-		Style.add_mesh(city, K.box_mesh(Vector3(4.4, bh, 5.0), 4.0), city_mat, Vector3(bx, bh * 0.5, bz), Vector3.ZERO, Vector3.ONE, "CityBlock")
-	# The hills sit directly in the sky; no haze plane, so the map reads as a
-	# clean floating diorama rather than a second slab in the distance.
+# The distant hills are painted by the sky shader from the moment's own
+# horizon colour (see shaders/sky.gdshader), so there is no geometry to place
+# and nothing to re-tint when the time of day changes.
 
 # ---------------------------------------------------------------------------
 # Street furniture (Branch A shims)
@@ -1036,6 +916,10 @@ func _apply_view(requested: String) -> void:
 			rig.debug_frame(shot["pos"], shot["look"], float(shot["fov"]))
 			return
 		match _view:
+			"menu":
+				# The title screen's own camera, so a CLI capture frames the
+				# same backdrop the player sees behind the menu.
+				rig.debug_frame(Vector3(-4.0, 62.0, 96.0), Vector3(2.0, 2.0, -2.0), 58.0)
 			"village_overview":
 				rig.debug_frame(Vector3(-6.0, 86.0, 122.0), Vector3(0.0, 0.0, 5.0), 56.0)
 			"topdown":
@@ -1137,7 +1021,9 @@ func _set_interior_environment() -> void:
 	_env.adjustment_saturation = 1.0
 	_sun.visible = false
 	_fill.visible = false
-	_rain.visible = false
+	# Weather, lightning and the ground ripple layer belong to the exterior.
+	if _atmosphere != null:
+		_atmosphere.set_exterior_visible(false)
 
 # ---------------------------------------------------------------------------
 # Gameplay staging (Phase 2)
@@ -1170,7 +1056,7 @@ func enter_room(room_id: String) -> Node3D:
 	_interior_room = room_id
 	_set_hud_visible(false)
 	_set_interior_environment()
-	RenderingServer.global_shader_parameter_set("curve_strength", 0.0)
+	WorldCurve.set_strength(0.0)
 	return _rooms[room_id] as Node3D
 
 func exit_room() -> void:
@@ -1241,14 +1127,12 @@ func _restore_exterior() -> void:
 		parked.position = PARKED_STAGE_OFFSET
 	_env.background_mode = Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.ambient_light_color = Color("#E6EEDD")
-	_env.ambient_light_energy = 0.75
 	_env.fog_enabled = true
 	_env.glow_enabled = true
 	_env.adjustment_enabled = true
 	_env.adjustment_brightness = 1.0
-	_env.adjustment_contrast = 1.05
-	_env.adjustment_saturation = 1.0
-	_sun.visible = true
 	_fill.visible = true
-	_rain.visible = true
+	# Hands the sky back to the story: the current moment repaints the sun,
+	# ambient, fog and weather instead of a fixed daylight default.
+	if _atmosphere != null:
+		_atmosphere.set_exterior_visible(true)

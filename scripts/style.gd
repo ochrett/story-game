@@ -17,15 +17,44 @@ static func texture(tex_name: String) -> Texture2D:
 	_cache[key] = t
 	return t
 
-static func flat_lit(tint: Color) -> StandardMaterial3D:
+## Untextured lit colour. Routes through the same curve and half-Lambert wrap
+## as the textured world materials, so flat props bend with the town.
+static func flat_lit(tint: Color) -> ShaderMaterial:
 	var key := "flatlit|" + tint.to_html()
 	if _cache.has(key):
 		return _cache[key]
-	var m := StandardMaterial3D.new()
-	m.albedo_color = tint
-	m.roughness = 1.0
-	m.metallic_specular = 0.05
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/flat.gdshader")
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("use_curve", true)
+	_cache[key] = m
+	return m
+
+## Untextured metallic colour (the buried axe, small hardware).
+static func metal(tint: Color, metallic: float, roughness: float) -> ShaderMaterial:
+	var key := "metal|%s|%s|%s" % [tint.to_html(), str(metallic), str(roughness)]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/flat.gdshader")
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("metallic_value", metallic)
+	m.set_shader_parameter("roughness_value", roughness)
+	m.set_shader_parameter("use_curve", true)
+	_cache[key] = m
+	return m
+
+## Flat glowing marker (quest ring, interactable rings). Unshaded so it reads at
+## a glance, but still follows the world curve instead of hovering.
+static func flat_glow(color: Color, opacity: float = 1.0) -> ShaderMaterial:
+	var key := "glow|%s|%s" % [color.to_html(), str(opacity)]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/glow.gdshader")
+	m.set_shader_parameter("tint", color)
+	m.set_shader_parameter("opacity", opacity)
+	m.set_shader_parameter("use_curve", true)
 	_cache[key] = m
 	return m
 

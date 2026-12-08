@@ -29,7 +29,7 @@ func _ready() -> void:
 	# Loaded as the running scene an interior owns the world curve; nested inside
 	# main.tscn the exterior builder decides instead.
 	if get_parent() == get_tree().root:
-		RenderingServer.global_shader_parameter_set("curve_strength", 0.0)
+		WorldCurve.set_strength(0.0)
 	_rng.seed = hash(room_id)
 	_make_materials()
 	_build_shell()

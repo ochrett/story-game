@@ -183,6 +183,9 @@ func _beat_2_2() -> void:
 	await _reach(Vector3(15.0, 0.0, -8.5), 4.0)
 
 func _beat_2_3() -> void:
+	# The clouds have rolled in while the player was in class: grey first, then
+	# the shower that turns the school yard cold.
+	SceneFlow.set_sky("ch2_overcast", 2.0)
 	AudioManager.play_music("music_worry.wav")
 	_quest("Catch your breath in the school yard.", "Stay in the yard until the ringing stops", Vector3(15.0, 0.0, -8.5), "School yard")
 	await _say("body_reacts")
@@ -193,6 +196,9 @@ func _beat_2_3() -> void:
 	await _reach(CHURCH_DOOR, 3.0)
 
 func _beat_2_4() -> void:
+	# The rain breaks over the walk to the church: drizzle on the way, the storm
+	# at its worst once she is inside, so the thunder rolls through the nave.
+	SceneFlow.set_sky("ch2_rain", 0.0)
 	_quest("Walk to the church at the north end of Jalan Melati.", "Enter the church", CHURCH_DOOR, "Church")
 	await _goto_room("church", "Spawn_Church_1")
 	_quest("Sit on the last pew and let the quiet settle.", "Rest at the church pew", _spot("Spot_ChurchPew"), "Church pew")
@@ -205,7 +211,11 @@ func _beat_2_4() -> void:
 	await _say("indah_prayer")
 	CutsceneDirector.end()
 	await SceneFlow.show_title_card("2 Hours Later...", "The afternoon has gone quiet", 2.0)
-	SceneFlow.set_sky("dusk", 2.4)
+	# The storm has blown through; the sun comes back low and orange in time
+	# for the walk home.
+	SceneFlow.set_sky("ch2_breaking", 2.0)
+	await get_tree().create_timer(1.2).timeout
+	SceneFlow.set_sky("ch2_sunset", 6.0)
 	await get_tree().create_timer(2.5).timeout
 	var overlay := _open_chat()
 	var message := Chapter2Dialogue.line("pak_hendra_message")
@@ -227,6 +237,8 @@ func _beat_2_5() -> void:
 	await _reach(HOME_DOOR, 3.0)
 
 func _beat_2_6() -> void:
+	# The last of the light goes while she is at the desk.
+	SceneFlow.set_sky("ch2_dusk", 4.0)
 	_quest("Get home and open the science notebook on your desk.", "Enter your house", HOME_DOOR, "Front door")
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	AudioManager.play_ambience("amb_village_day.wav")
@@ -241,7 +253,8 @@ func _beat_2_7() -> void:
 	# Morning light, the school track and the new objective are all set before
 	# the card lifts. Previously the card cleared onto the dusk music and the
 	# old task, and both only changed once the player walked outside.
-	SceneFlow.set_sky("day", 1.2)
+	# The washed-out morning after a night of rain.
+	SceneFlow.set_sky("ch2_fresh_morning", 1.2)
 	AudioManager.play_music("music_school.wav")
 	AudioManager.play_ambience("amb_village_day.wav")
 	_quest("Go into the science lab and check your worksheet.", "Enter the science lab", SCIENCE_DOOR, "Science lab")
@@ -364,6 +377,8 @@ func _beat_2_9() -> void:
 	GameState.set_flag("ch2_mediation_done", true)
 
 func _beat_2_10() -> void:
+	# Dusk closes the chapter on a lighter note than the storm that opened it.
+	SceneFlow.set_sky("ch2_night", 6.0)
 	_quest("Reflect on the mediation in the staff room.", "Listen to the closing thoughts", _spot("Spot_MediationTable"), "Staff room")
 	await _say("chapter2_finale")
 	await SceneFlow.show_title_card("FIN - CHAPTER 2", "Words That Spread", 2.5)

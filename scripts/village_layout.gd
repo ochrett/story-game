@@ -59,7 +59,7 @@ const BUILDINGS := [
 		"wall_tint": Color("#B7D3CE"), "roof_tex": "roof_terracotta.png", "roof_tint": Color("#B97452"),
 		"door": Vector2(2.1, 2.2), "door_x": 0.0, "porch": false, "porch_depth": 0.6,
 		"windows": [Vector2(0.0, 1.55)], "shutters": false,
-		"sign": "WARUNG BU TINI", "door_name": "",
+		"sign": "WARUNG BU TINI", "sign_forward": 0.62, "door_name": "",
 	},
 	{
 		"name": "Building_WingA", "pos": Vector3(26.0, 0.0, -22.0), "size": Vector2(40.0, 8.0),

@@ -56,7 +56,7 @@ static func foliage_material(tex_name: String, tint: Color = Color.WHITE, uv_sca
 		return Style.flat_lit(tint)
 	return Style.foliage_material(path.get_file(), tint, uv_scale, alpha_cut)
 
-static func flat(tint: Color) -> StandardMaterial3D:
+static func flat(tint: Color) -> Material:
 	return Style.flat_lit(tint)
 
 # ---------------------------------------------------------------------------
@@ -409,6 +409,16 @@ static func build_building(parent: Node, spec: Dictionary) -> Node3D:
 			# A porch awning hides a flush wall board; hang the board from its fascia.
 			sign_y = 2.0
 			sign_z = size.y * 0.5 + float(spec.get("porch_depth", 1.1)) + 0.34
+		var sign_forward := float(spec.get("sign_forward", 0.0))
+		if sign_forward > 0.0:
+			# Deep eaves (the warung canopy) can hide a flush board from a low
+			# camera. Cantilever it forward on two short brackets instead of
+			# raising it into the roof or dropping it over the door.
+			sign_z += sign_forward
+			for sx in [-1.0, 1.0]:
+				_add_box(root, "SignBracket", Vector3(0.055, 0.055, sign_forward),
+					Vector3(door_x + sx * sw * 0.34, sign_y - 0.14, size.y * 0.5 + sign_forward * 0.5),
+					Style.flat_lit(Color("#3B2C1E")))
 		sign_label(root, sign_text, Vector3(door_x, sign_y, sign_z), 0.0, Vector2(sw, 0.42), Color("#F7F0DC"), "NameBoard")
 
 	if bool(spec.get("steeple", false)):
