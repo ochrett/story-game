@@ -206,7 +206,10 @@ func begin_chapter(chapter: int, beat: String) -> void:
 	GameState.chapter = chapter
 	GameState.beat = beat
 	# Before the scene exists: interiors are built with the flags already read.
+	# The backpack is filled too, so a mid-chapter beat opens with the items a
+	# full playthrough would already be carrying.
 	GameState.apply_beat_preconditions(beat)
+	GameState.apply_beat_items(beat)
 	await _launch(chapter, beat)
 
 func _launch(chapter: int, beat: String) -> void:
@@ -219,6 +222,15 @@ func _launch(chapter: int, beat: String) -> void:
 	GameState.chapter = chapter
 	GameState.beat = beat
 	root = null
+	# The director that was running belongs to the scene being replaced. Drop
+	# it first (as return_to_menu does), so an outgoing chapter cannot finish
+	# its beats over the top of the next jump.
+	if runner != null and is_instance_valid(runner):
+		runner.queue_free()
+	runner = null
+	QuestManager.clear_objective()
+	CutsceneDirector.end()
+	DialogueManager.dialogue_open = false
 	await fade_out(0.45)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 	var waited := 0.0

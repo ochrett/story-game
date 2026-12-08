@@ -32,8 +32,15 @@ func begin(from_beat: String) -> void:
 	var start := BEATS.find(beat)
 	if start < 0:
 		start = 0
+	# A Chapter Select jump has none of the earlier beats behind it, so put the
+	# player where this one opens instead of leaving them in the yard.
+	if start > 0:
+		await _prepare_jump(start)
 	for index in range(start, BEATS.size()):
+		if index > start and GameState.test_mode:
+			await _after_jump(start)
 		beat = BEATS[index]
+		set_meta("beat_started", beat)
 		print("CH3 BEAT " + beat)
 		GameState.set_beat(3, beat)
 		SaveManager.save_game()
@@ -59,6 +66,20 @@ func _beacon_at(room_id: String, at: Vector3) -> void:
 	# when the player walked into the interact zone (the desk and delivery steps).
 	QuestManager.set_waypoint(at)
 
+## In a test run every walk-in returns at once, so without this the next beat
+## opened while this one was still moving the player into place. The waits are
+## the ones this beat really spends before its walk-in, and nothing outside a
+## test run ever reaches them.
+func _after_jump(index: int) -> void:
+	# 3.1 rides the bicycle; 3.9 opens on the moral card.
+	match BEATS[index]:
+		"3.1":
+			await get_tree().create_timer(2.0).timeout
+		"3.9":
+			await get_tree().create_timer(2.6).timeout
+		_:
+			await get_tree().create_timer(1.0).timeout
+
 func _cleanup() -> void:
 	QuestManager.clear_objective()
 	DialogueManager.clear_bubbles()
@@ -67,16 +88,37 @@ func _cleanup() -> void:
 			node.queue_free()
 	_extras.clear()
 
+## Chapter Select can start the chapter at any beat. Every beat that opens in
+## a room used to wait on a door the player had no quest for, so the run began
+## in the yard beside the house with a blank tracker: the spawn now happens
+## here, before the beat's own quest is set.
+func _prepare_jump(index: int) -> void:
+	match BEATS[index]:
+		"3.2", "3.4":
+			await SceneFlow.teleport_village("Spawn_IndahHome_2")
+			_stage_bike(HOME_GATE, 90.0)
+		"3.5":
+			await SceneFlow.teleport_village("Spawn_SchoolGate_1")
+			if SceneFlow.player:
+				SceneFlow.player.global_position = POST_OFFICE_GATE + Vector3(0.0, 0.07, 0.0)
+			_stage_bike(POST_OFFICE_GATE, 90.0)
+		"3.6":
+			await SceneFlow.teleport_room("ewaste_shed", "Spawn_EWasteShed_1")
+		"3.7", "3.8":
+			await SceneFlow.teleport_village("Spawn_IndahHome_2")
+		"3.9":
+			await SceneFlow.teleport_village("Spawn_Warehouse_2")
+
 # --- beats ---------------------------------------------------------------
 
 func _beat_3_1() -> void:
-	await SceneFlow.show_title_card("CHAPTER 3", "What We Throw Away", 2.0)
 	await _goto_village("Spawn_ClassroomX4_2")
+	await SceneFlow.show_title_card("CHAPTER 3", "What We Throw Away", 2.0)
 	AudioManager.play_music("music_village.wav", 1.0)
 	AudioManager.play_ambience("amb_village_day.wav")
 	SceneFlow.set_sky("day", 1.2)
 	_stage_bike(SCHOOL_RACK + Vector3(0.0, 0.0, 1.35), 90.0)
-	_quest("Go to the school bicycle rack and ride your bicycle home.", "Take the bicycle from the rack", SCHOOL_RACK, "Bicycle rack")
+	_quest("Take the bicycle from the school rack.", "Take the bicycle from the rack", SCHOOL_RACK, "Bicycle rack")
 	await _reach(SCHOOL_RACK, 2.6)
 	await _interact("Take the bicycle", SCHOOL_RACK + Vector3(0.0, 0.9, 0.0), "")
 	CutsceneDirector.begin()
@@ -92,6 +134,9 @@ func _beat_3_1() -> void:
 	await _reach(HOME_DOOR, 3.0)
 
 func _beat_3_2() -> void:
+	# The front door is set before the walk through it, so the tracker is never
+	# empty while the player looks for the way inside.
+	_quest("Get inside and put your bag down.", "Enter your house", HOME_DOOR, "Front door")
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	AudioManager.play_music("music_worry.wav", 1.0)
 	AudioManager.play_ambience("amb_village_day.wav")
@@ -153,6 +198,9 @@ func _beat_3_3() -> void:
 	_despawn(book)
 	GameState.add_item("newspaper", "Newspaper", "icon_newspaper.png")
 	GameState.add_item("booklet", "Mini Science Guidebook", "icon_booklet.png")
+	# Read by the 3.6 workshop: a Chapter Select jump into it (or into 3.3 and
+	# 3.5) still has to hold the battery the boxed one stands in for.
+	GameState.add_item("battery_swollen", "Swollen battery", "icon_battery.png")
 	await _say("newspaper_grabbed")
 	await _say("booklet_grabbed")
 	# The delivery quest used to sit on "Pick up the delivery" until the player
@@ -239,6 +287,11 @@ func _beat_3_5() -> void:
 
 func _beat_3_6() -> void:
 	AudioManager.play_ambience("amb_shed.wav")
+	# The whole workshop runs inside the shed. A Chapter Select jump used to
+	# start this beat in the yard, so the camera pointed at Pak Joko standing
+	# outside and the conveyor, the microscope and the rebuilt case were all
+	# staged metres away on the recycling path.
+	await _goto_room("ewaste_shed", "Spawn_EWasteShed_1")
 	AudioManager.play_music("music_hope.wav", 1.0)
 	var joko_at := Vector3(-0.4, 0.0, -2.3)
 	var indah_at := player.global_position if player else _spot("Spot_Conveyor")
@@ -251,6 +304,7 @@ func _beat_3_6() -> void:
 		look.amplitude_degrees = 12.0
 		look.turn_speed = 2.2
 		joko.add_child(look)
+	_quest("Meet Pak Joko inside the e-waste shed.", "Talk with Pak Joko", joko_at, "Pak Joko")
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_EWasteShed"]
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
@@ -312,6 +366,9 @@ func _beat_3_6() -> void:
 	await _reach(HOME_DOOR, 3.0)
 
 func _beat_3_7() -> void:
+	# At dusk, after the ride home; a Chapter Select jump opens the step that
+	# leads through the front door before the house exists.
+	_quest("Get inside and open the refurbished laptop.", "Enter your house", HOME_DOOR, "Front door")
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	_spawn_prop("res://scenes/props/prop_laptop_refurb.tscn", Vector3(3.9, 0.79, -2.4), "Prop_LaptopRefurb")
 	_spawn_prop("res://scenes/props/prop_notebook_open.tscn", Vector3(1.75, 0.79, 2.3), "Prop_Notebook_Open")
@@ -344,14 +401,23 @@ func _beat_3_7() -> void:
 	await _wait(1.4)
 	SceneFlow.set_sky("day", 2.0)
 	await _wait(0.6)
+	# Morning comes in wherever the night ran: back outside the front door for
+	# a full run (as before), or right where a Chapter Select jump left her.
+	if SceneFlow.current_room == "indah_home":
+		_quest("Morning. Step outside and take the refurbished laptop to school.", "Go outside", HOME_DOOR, "Front door")
+		await _reach(HOME_DOOR, 3.0)
+		await _goto_village("Spawn_IndahHome_2")
 	await SceneFlow.show_title_card("Monday Morning", "Back to school", 1.8)
-	_quest("Monday morning. Bring the refurbished laptop back to your classroom.", "Go to school", SCHOOL_GATE, "School")
+	_quest("Monday morning. Take the refurbished laptop to school.", "Go to school", SCHOOL_GATE, "School")
 
 func _beat_3_8() -> void:
 	AudioManager.play_music("music_school.wav", 1.0)
 	AudioManager.play_ambience("amb_classroom.wav")
-	# Monday morning begins at home. Walk to the gate, then the quest changes
-	# explicitly to entering Classroom X-4 before the scene transition.
+	# Monday morning begins at home. Walk to the school, then the quest changes
+	# explicitly to entering Classroom X-4 before the scene transition. The
+	# step is set first: a Chapter Select jump starts this beat on the village
+	# path and the tracker used to stay blank until the gate was reached.
+	_quest("Walk to school with the refurbished laptop.", "Go to school", SCHOOL_GATE, "School")
 	await _reach(SCHOOL_GATE, 7.0)
 	_quest("You made it to school. Walk inside to Classroom X-4.", "Enter Classroom X-4", CLASSROOM_DOOR, "Classroom X-4")
 	await _reach(CLASSROOM_DOOR, 3.0)
@@ -371,7 +437,7 @@ func _beat_3_8() -> void:
 	await _goto_room("school_warehouse", "Spawn_Warehouse_1")
 	AudioManager.play_music("music_ending.wav", 1.2)
 	AudioManager.play_ambience("amb_warehouse.wav")
-	_quest("Join the workshop circle in the school warehouse.", "Stand on the workshop mat", _spot("Spot_WarehouseShelves"), "Workshop mat")
+	_quest("Join the workshop circle in the school warehouse.", "Stand on the workshop mat", Vector3(0.4, 0.0, 1.2), "Workshop mat")
 	# The mat is the trigger, not the whole back of the shed: from the spawn
 	# door it is two metres in, so a wide radius fired the scene at the door.
 	await _reach(_spot("Spot_WarehouseShelves"), 1.6)
@@ -423,6 +489,7 @@ func _beat_3_8() -> void:
 
 func _beat_3_9() -> void:
 	await SceneFlow.fade_in(0.6)
+	_quest("Close the chapter on the school scrap pile.", "Watch the morning workshop end", Vector3(56.0, 0.0, -32.0), "Scrap yard")
 	await SceneFlow.show_title_card("FIN - CHAPTER 3", "What We Throw Away", 2.4)
 	await _say("moral")
 	AudioManager.play_music("music_ending.wav", 1.4)
@@ -446,6 +513,9 @@ func _ride(route_name: String, start: Vector3, end: Vector3, s0_max: float) -> i
 		sim.attach_bike(bike)
 	CutsceneDirector.begin()
 	var result: int = await _minigame(sim)
+	# The sim drives the camera while it runs. A Chapter Select jump that
+	# starts a later beat still has to hand the view back, or the ride's
+	# frame sticks over the interior that follows.
 	CutsceneDirector.end()
 	print("CH3 RIDE %s RESULT %d" % [route_name, result])
 	if bike:
@@ -556,6 +626,10 @@ func _reach(target: Vector3, radius: float) -> void:
 			player.global_position = target + Vector3(0.0, 0.07, 0.0)
 		await get_tree().process_frame
 		return
+	# The wait can span a room change, so read the live player every frame
+	# instead of trusting the reference captured when the chapter began.
+	if player == null or not is_instance_valid(player):
+		player = SceneFlow.player
 	var waited := 0.0
 	while player != null and player.global_position.distance_to(target) > radius:
 		await get_tree().process_frame
@@ -638,7 +712,14 @@ func _minigame(node: Node) -> int:
 	return int(result[0])
 
 func _goto_room(room_id: String, spawn: String) -> void:
+	# The spawn is re-applied even when the beat already stands in the room:
+	# otherwise a beat staged in the yard kept the player at the old village
+	# spawn while the camera framed the right interior.
 	if SceneFlow.current_room == room_id:
+		if room_id == "":
+			SceneFlow.teleport_village(spawn)
+		else:
+			SceneFlow.teleport_room(room_id, spawn)
 		return
 	if GameState.test_mode:
 		if room_id == "":
@@ -652,6 +733,10 @@ func _goto_room(room_id: String, spawn: String) -> void:
 		waited += get_process_delta_time()
 		if waited > 600.0:
 			break
+	# The door fades in and only then hands the controls back. A camera taken
+	# before that is overridden on the next frame, so wait it out first.
+	while SceneFlow.is_transitioning():
+		await get_tree().process_frame
 
 func _goto_village(spawn: String) -> void:
 	await _goto_room("", spawn)

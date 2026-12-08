@@ -20,6 +20,9 @@ func _ready() -> void:
 		if String(arg) == "--full-chain":
 			_spawn_full_chain.call_deferred()
 			return
+		if String(arg) == "--select-audit":
+			_spawn_select_audit.call_deferred()
+			return
 		if String(arg) == "--ch3-test":
 			_spawn_ch3_test.call_deferred()
 			return
@@ -106,6 +109,19 @@ func _spawn_ch3_test() -> void:
 		return
 	var node := Node.new()
 	node.name = "Ch3Playthrough"
+	node.set_script(harness)
+	SceneFlow.add_child(node)
+
+## Every beat of Chapters 1-3 through the Chapter Select path: spawn, quest
+## and (for 3.6) the room the cutscene plays in.
+func _spawn_select_audit() -> void:
+	var harness := load("res://scripts/tests/chapter_select_audit.gd") as Script
+	if harness == null:
+		push_error("boot: chapter select audit missing")
+		get_tree().quit(2)
+		return
+	var node := Node.new()
+	node.name = "SelectAudit"
 	node.set_script(harness)
 	SceneFlow.add_child(node)
 

@@ -32,8 +32,15 @@ func begin(from_beat: String) -> void:
 	var start := BEATS.find(beat)
 	if start < 0:
 		start = 0
+	# A Chapter Select jump has none of the earlier beats behind it, so put the
+	# player where this one opens instead of leaving them in the yard.
+	if start > 0:
+		await _prepare_jump(start)
 	for index in range(start, BEATS.size()):
+		if index > start and GameState.test_mode:
+			await _after_jump(start)
 		beat = BEATS[index]
+		set_meta("beat_started", beat)
 		print("CH2 BEAT " + beat)
 		GameState.set_beat(2, beat)
 		SaveManager.save_game()
@@ -66,6 +73,36 @@ func _cleanup() -> void:
 			node.queue_free()
 	_extras.clear()
 
+## In a test run the jump's teleports are instant, so the beat after the jump
+## would otherwise open while the jump beat's own walk-in plays. Give it the
+## frames that walk-in asks for; nothing here has a visible effect in play.
+func _after_jump(index: int) -> void:
+	# 2.1 runs its opening cutscene; 2.4 waits out the "2 Hours Later" clock.
+	await get_tree().create_timer(2.2 if BEATS[index] == "2.1" or BEATS[index] == "2.4" else 0.9).timeout
+
+## Chapter Select can start the chapter at any beat. Every beat that opens in
+## a room used to wait on a door the player had no quest for, so the run began
+## in the yard beside the house with a blank tracker: the spawn now happens
+## here, before the beat's own quest is set.
+func _prepare_jump(index: int) -> void:
+	match BEATS[index]:
+		"2.2", "2.3":
+			await SceneFlow.teleport_village("Spawn_Corridor_2")
+		"2.4":
+			await SceneFlow.teleport_village("Spawn_Church_2")
+		"2.5":
+			await SceneFlow.teleport_room("church", "Spawn_Church_1")
+		"2.6":
+			await SceneFlow.teleport_village("Spawn_IndahHome_2")
+		"2.7":
+			await SceneFlow.teleport_room("indah_home", "Spawn_IndahHome_1")
+		"2.8":
+			await SceneFlow.teleport_village("Spawn_BKRoom_2")
+		"2.9":
+			await SceneFlow.teleport_village("Spawn_SchoolGate_1")
+		"2.10":
+			await SceneFlow.teleport_room("staff_room", "Spawn_StaffRoom_1")
+
 # --- beats ---------------------------------------------------------------
 
 func _beat_2_1() -> void:
@@ -80,6 +117,9 @@ func _beat_2_1() -> void:
 		player.set_controls(false)
 	await SceneFlow.show_title_card("CHAPTER 2", "Words That Spread", 2.0)
 	_room_guard("classroom_x4", "Spawn_ClassroomX4_1")
+	# The opening scene is long, so the tracker names it from the first frame
+	# instead of showing the bare chapter pill until the bell rings.
+	_quest("Sit through the morning lesson in Class X-4.", "Stay in your seat", _spot("Spot_SeatIndah"), "Your seat")
 	AudioManager.play_music("music_worry.wav")
 	AudioManager.play_ambience("amb_classroom.wav")
 	CutsceneDirector.begin()
@@ -104,6 +144,9 @@ func _beat_2_1() -> void:
 	_quest("Step out into the school corridor and the yard.", "Leave Classroom X-4", CLASSROOM_DOOR, "School corridor")
 
 func _beat_2_2() -> void:
+	# The corridor is a door away, so the step that leads through it is set
+	# before the wait: otherwise Chapter Select opened on a blank tracker.
+	_quest("Step out into the school corridor.", "Enter the school corridor", CORRIDOR_DOOR, "Corridor door")
 	await _goto_room("school_corridor", "Spawn_Corridor_1")
 	AudioManager.play_ambience("amb_corridor.wav")
 	_quest("Walk the corridor and cross the yard.", "Reach the east end of the corridor", CORRIDOR_EAST, "Corridor east")
@@ -141,6 +184,7 @@ func _beat_2_2() -> void:
 
 func _beat_2_3() -> void:
 	AudioManager.play_music("music_worry.wav")
+	_quest("Catch your breath in the school yard.", "Stay in the yard until the ringing stops", Vector3(15.0, 0.0, -8.5), "School yard")
 	await _say("body_reacts")
 	await _minigame(Ch2BiologyCoordinationViz.new())
 	await _say("indah_needs_air")
@@ -149,6 +193,7 @@ func _beat_2_3() -> void:
 	await _reach(CHURCH_DOOR, 3.0)
 
 func _beat_2_4() -> void:
+	_quest("Walk to the church at the north end of Jalan Melati.", "Enter the church", CHURCH_DOOR, "Church")
 	await _goto_room("church", "Spawn_Church_1")
 	_quest("Sit on the last pew and let the quiet settle.", "Rest at the church pew", _spot("Spot_ChurchPew"), "Church pew")
 	await _reach(_spot("Spot_ChurchPew"), 2.2)
@@ -173,6 +218,7 @@ func _beat_2_4() -> void:
 	_quest("Open the digital map on your tablet before leaving.", "Study the village map", _spot("Spot_ChurchPew"), "Tablet map")
 
 func _beat_2_5() -> void:
+	_quest("Open the digital map on your tablet before leaving.", "Study the village map", _spot("Spot_ChurchPew"), "Tablet map")
 	await _say("route_triangle")
 	var result: int = await _minigame(Ch2TrigMapPuzzle.new())
 	print("CH2 ROUTE RESULT %d" % result)
@@ -181,6 +227,7 @@ func _beat_2_5() -> void:
 	await _reach(HOME_DOOR, 3.0)
 
 func _beat_2_6() -> void:
+	_quest("Get home and open the science notebook on your desk.", "Enter your house", HOME_DOOR, "Front door")
 	await _goto_room("indah_home", "Spawn_IndahHome_1")
 	AudioManager.play_ambience("amb_village_day.wav")
 	_quest("Open the science notebook on your desk.", "Run the Pascal's Law simulation", _spot("Spot_Notebook"), "Notebook")
@@ -237,6 +284,11 @@ func _beat_2_7() -> void:
 	await _reach(BK_DOOR, 3.0)
 
 func _beat_2_8() -> void:
+	# The counselling room is on the west wall of the yard, so walking there
+	# is part of the beat. Before this the step was only set after the player
+	# had already found the right door on their own.
+	_quest("Walk to the counselling room and report the messages.", "Enter the BK room", BK_DOOR, "Counselling room")
+	await _reach(BK_DOOR, 3.0)
 	await _goto_room("bk_room", "Spawn_BKRoom_1")
 	var chair := _spot("Spot_BKChairs")
 	var sari_at := chair + Vector3(0.9, 0.0, -0.7)
@@ -264,6 +316,7 @@ func _beat_2_8() -> void:
 	_quest("Return after class tomorrow for the mediation session.", "Meet Bu Ratna and Bu Sari in the staff room", STAFF_DOOR, "Staff room")
 
 func _beat_2_9() -> void:
+	_quest("Go to the staff room for the mediation session.", "Walk to the staff room", STAFF_DOOR, "Staff room")
 	await SceneFlow.show_title_card("Next Day...", "", 1.9)
 	# Bu Sari's "next day" closes the counselling room scene. Put the player
 	# back at the school gate for the mediation morning instead of leaving
@@ -311,6 +364,7 @@ func _beat_2_9() -> void:
 	GameState.set_flag("ch2_mediation_done", true)
 
 func _beat_2_10() -> void:
+	_quest("Reflect on the mediation in the staff room.", "Listen to the closing thoughts", _spot("Spot_MediationTable"), "Staff room")
 	await _say("chapter2_finale")
 	await SceneFlow.show_title_card("FIN - CHAPTER 2", "Words That Spread", 2.5)
 	AudioManager.play_music("music_ending.wav")

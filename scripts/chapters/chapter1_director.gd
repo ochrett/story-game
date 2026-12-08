@@ -34,7 +34,10 @@ func begin(from_beat: String) -> void:
 	if start > 0:
 		await _prepare_jump(start)
 	for index in range(start, BEATS.size()):
+		if index > start and GameState.test_mode:
+			await _after_jump(start)
 		beat = BEATS[index]
+		set_meta("beat_started", beat)
 		print("CH1 BEAT " + beat)
 		GameState.set_beat(1, beat)
 		SaveManager.save_game()
@@ -61,11 +64,19 @@ func _beacon_at(room_id: String, at: Vector3) -> void:
 ## applied in GameState.BEAT_PRECONDITIONS before the scene is even built.
 func _prepare_jump(index: int) -> void:
 	match index:
+		2: # 1.3 - morning arrival at the school gate
+			await SceneFlow.teleport_village("Spawn_SchoolGate_1")
 		3: # 1.4 - the walk home starts, the house is still closed and the box is unopened
 			await SceneFlow.teleport_village("Spawn_IndahHome_2")
 		4, 5, 6, 7: # 1.5 to 1.8 open at home, beside the desk
 			await SceneFlow.teleport_room("indah_home", "Spawn_IndahHome_1")
 
+## In a test run every walk-in returns at once, so without this the next beat
+## opened while this one was still moving the player into place. The waits are
+## the ones this beat really spends before its walk-in, and nothing outside a
+## test run ever reaches them.
+func _after_jump(index: int) -> void:
+	await get_tree().create_timer(2.0 if index == 2 or index == 7 else 1.0).timeout
 func _cleanup() -> void:
 	QuestManager.clear_objective()
 	DialogueManager.clear_bubbles()
@@ -104,6 +115,7 @@ func _beat_1_2() -> void:
 	await _reach(GATE, 7.0)
 
 func _beat_1_3() -> void:
+	_quest("Arrive at SMAN 1 Suka Maju for morning class.", "Listen to the school bell", GATE, "SMAN 1 Suka Maju")
 	CutsceneDirector.begin()
 	var shot: Dictionary = VillageLayout.CAMS["CamShot_SchoolExterior"]
 	CutsceneDirector.frame(shot["pos"], shot["look"], float(shot["fov"]))
