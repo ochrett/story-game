@@ -21,8 +21,13 @@ extends Node
 
 const DebugConsoleScript := preload("res://scripts/debug/debug_console.gd")
 const DebugFpsGraphScript := preload("res://scripts/debug/debug_fps_graph.gd")
+const DebugOperationsScript := preload("res://scripts/debug/debug_operations.gd")
 
-const COMMANDS := ["freecam", "fly", "noclip", "camera_unlock", "speed", "help", "clear"]
+const COMMANDS := [
+	"freecam", "fly", "noclip", "camera_unlock", "speed",
+	"recover", "unstuck", "restart", "next", "perf", "fullscreen",
+	"help", "clear",
+]
 const PLAYER_GROUP := "player"
 const CAMERA_RIG_NAME := "CameraPivot"
 const CAMERA_NAME := "Camera3D"
@@ -59,6 +64,7 @@ var _graph: Control
 var _footer: Label
 var _min_button: Button
 var _console: PanelContainer
+var _operations: Node
 
 var _shown := false
 var _built := false
@@ -116,6 +122,10 @@ func _ready() -> void:
 	_cpu_name = OS.get_processor_name()
 	_os_name = OS.get_name()
 	_engine_name = String(Engine.get_version_info().get("string", "4.x"))
+	_operations = DebugOperationsScript.new() as Node
+	_operations.name = "DebugOperations"
+	add_child(_operations)
+	_operations.call("setup", self)
 	set_process(true)
 	set_physics_process(true)
 	set_process_input(true)
@@ -212,9 +222,6 @@ func _input_mouse_button(event: InputEventMouseButton) -> void:
 		var up := event.button_index == MOUSE_BUTTON_WHEEL_UP
 		if _unlock:
 			_zoom_camera(up)
-			get_viewport().set_input_as_handled()
-		elif _freecam or _fly or _noclip:
-			_adjust_speed(up)
 			get_viewport().set_input_as_handled()
 
 func _input_mouse_motion(event: InputEventMouseMotion) -> void:
@@ -797,6 +804,8 @@ func _on_command(raw: String) -> void:
 			_cmd_unlock(args)
 		"speed":
 			_cmd_speed(args)
+		"recover", "unstuck", "restart", "next", "perf", "fullscreen":
+			_operations.call("execute", command, args)
 		"help":
 			_cmd_help(args)
 		"clear":
@@ -833,7 +842,7 @@ func _cmd_freecam(args: PackedStringArray) -> void:
 		if _unlock:
 			_set_unlock(false)
 		_set_freecam(true)
-		_say("freecam on · WASD move · Space/Shift up/down · RMB look · wheel speed (%.1f m/s)" % _freecam_speed, 1)
+		_say("freecam on · WASD move · Space/Shift up/down · RMB look · /speed (%.1f m/s)" % _freecam_speed, 1)
 	else:
 		_set_freecam(false)
 		_say("freecam off · camera returned to Indah.", 1)
@@ -861,7 +870,7 @@ func _cmd_fly(args: PackedStringArray) -> void:
 		if _noclip:
 			_set_noclip(false)
 		_set_fly(true)
-		_say("fly on · WASD move · Space/Shift up/down · wheel speed (%.1f m/s) · collision stays on · /camera_unlock true to steer" % _fly_speed, 1)
+		_say("fly on · WASD move · Space/Shift up/down · /speed (%.1f m/s) · collision stays on · /camera_unlock true to steer" % _fly_speed, 1)
 	else:
 		_set_fly(false)
 		_say("fly off · normal gravity restored.", 1)
@@ -889,7 +898,7 @@ func _cmd_noclip(args: PackedStringArray) -> void:
 		if _fly:
 			_set_fly(false)
 		_set_noclip(true)
-		_say("noclip on · WASD move · Space/Shift up/down · wheel speed (%.1f m/s) · walls, floors and props ignored" % _fly_speed, 1)
+		_say("noclip on · WASD move · Space/Shift up/down · /speed (%.1f m/s) · walls, floors and props ignored" % _fly_speed, 1)
 	else:
 		_set_noclip(false)
 		_say("noclip off · world collision and gravity restored.", 1)
@@ -922,8 +931,12 @@ func _cmd_unlock(args: PackedStringArray) -> void:
 
 func _cmd_speed(args: PackedStringArray) -> void:
 	if args.is_empty():
-		_say("freecam speed %.1f m/s · fly/noclip speed %.1f m/s · usage: /speed <%.1f-%.1f>" % [
-			_freecam_speed, _fly_speed, MIN_SPEED, MAX_SPEED,
+		var walk := 0.0
+		var runner := _player()
+		if runner != null:
+			walk = float(runner.get("walk_speed"))
+		_say("player walk %.1f m/s · freecam %.1f m/s · fly/noclip %.1f m/s · usage: /speed <%.1f-%.1f>" % [
+			walk, _freecam_speed, _fly_speed, MIN_SPEED, MAX_SPEED,
 		], 0)
 		return
 	if args.size() > 1:
@@ -938,7 +951,11 @@ func _cmd_speed(args: PackedStringArray) -> void:
 		return
 	_freecam_speed = value
 	_fly_speed = value
-	_say("speed set to %.1f m/s for freecam and fly/noclip." % value, 1)
+	var runner := _player()
+	if runner != null:
+		runner.set("walk_speed", value)
+		runner.set("run_speed", value * 1.5)
+	_say("speed set to %.1f m/s for player, freecam and fly/noclip." % value, 1)
 
 func _cmd_help(args: PackedStringArray) -> void:
 	if args.is_empty():
@@ -946,20 +963,38 @@ func _cmd_help(args: PackedStringArray) -> void:
 		_say("/fly <true|false>   Indah flies; collision stays on", 1)
 		_say("/noclip <true|false>   fly through walls, floors and props", 1)
 		_say("/camera_unlock <true|false>   RMB orbit, wheel zoom", 1)
-		_say("/speed <m/s>   freecam and fly/noclip speed", 1)
+		_say("/speed <m/s>   player, freecam and fly/noclip speed", 1)
+		_say("/recover   reset transient control/camera/UI/debug state", 1)
+		_say("/unstuck   return to the last safe grounded position", 1)
+		_say("/restart   reload the current chapter and beat", 1)
+		_say("/next   jump to the next beat in this chapter", 1)
+		_say("/perf <low|high>   emergency quality / restore previous", 1)
+		_say("/fullscreen   toggle fullscreen/windowed mode", 1)
 		_say("/help [command]   /clear   clear the console", 1)
 		return
 	match args[0].to_lower():
 		"freecam":
-			_say("freecam: detaches the camera from Indah. WASD moves, Space/Shift rise and sink, hold RMB to look, wheel changes speed. /freecam false returns the camera.", 0)
+			_say("freecam: detaches the camera from Indah. WASD moves, Space/Shift rise and sink, hold RMB to look; /speed changes speed. /freecam false returns the camera.", 0)
 		"fly":
-			_say("fly: Indah keeps her body and collision but ignores gravity. WASD moves relative to the camera, Space/Shift rise and sink, wheel changes speed. /camera_unlock true lets you steer.", 0)
+			_say("fly: Indah keeps her body and collision but ignores gravity. WASD moves relative to the camera, Space/Shift rise and sink; /speed changes speed. /camera_unlock true lets you steer.", 0)
 		"noclip":
-			_say("noclip: Indah ignores world collision and gravity, so she can pass through walls, floors and props. WASD moves relative to the camera, Space/Shift rise and sink, wheel changes speed. /noclip false restores collision.", 0)
+			_say("noclip: Indah ignores world collision and gravity, so she can pass through walls, floors and props. WASD moves relative to the camera, Space/Shift rise and sink; /speed changes speed. /noclip false restores collision.", 0)
 		"camera_unlock", "unlock", "camera":
 			_say("camera_unlock: replaces the fixed third-person shot with an orbit around Indah. Hold RMB to orbit, wheel to zoom. /camera_unlock false restores the original rig.", 0)
 		"speed":
-			_say("speed: sets the freecam and fly/noclip speed in metres per second (%d-%d)." % [int(MIN_SPEED), int(MAX_SPEED)], 0)
+			_say("speed: sets the player, freecam and fly/noclip speed in metres per second (%d-%d)." % [int(MIN_SPEED), int(MAX_SPEED)], 0)
+		"recover":
+			_say("recover: best-effort reset of controls, camera, pause, dialogue, mouse and debug movement. It does not change chapter, beat, flags or inventory.", 0)
+		"unstuck":
+			_say("unstuck: teleports to the last grounded position sampled during normal play in this scene/room, then resets velocity and camera.", 0)
+		"restart":
+			_say("restart: reloads the current chapter at the beginning of the current beat through SceneFlow.begin_chapter.", 0)
+		"next":
+			_say("next: jumps to the next listed beat in this chapter, applying that beat's existing prerequisites. It stops at the chapter's last beat.", 0)
+		"perf":
+			_say("perf low: emergency 60% 3D resolution with MSAA/FXAA/TAA off. perf high restores the exact settings captured by perf low.", 0)
+		"fullscreen":
+			_say("fullscreen: toggles fullscreen/windowed display and keeps the normal Settings preference in sync.", 0)
 		_:
 			_say("No help for /%s." % args[0], 2)
 
@@ -1097,13 +1132,6 @@ func _zoom_camera(up: bool) -> void:
 		return
 	var factor := 1.12 if up else 1.0 / 1.12
 	_unlock_distance = clampf(_unlock_distance * factor, MIN_ZOOM, MAX_ZOOM)
-
-func _adjust_speed(up: bool) -> void:
-	var factor := 1.15 if up else 1.0 / 1.15
-	if _freecam:
-		_freecam_speed = clampf(_freecam_speed * factor, MIN_SPEED, MAX_SPEED)
-	if _fly or _noclip:
-		_fly_speed = clampf(_fly_speed * factor, MIN_SPEED, MAX_SPEED)
 
 ## Shared lookups ---------------------------------------------------------
 

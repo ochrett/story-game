@@ -44,6 +44,17 @@ func _build_ui() -> void:
 	var subtitle := CreamUI.label("A story about the technological divide", 23, CreamUI.TEXT_SOFT, true)
 	subtitle.custom_minimum_size = Vector2(420, 0)
 	column.add_child(subtitle)
+	var version := CreamUI.label("v" + String(ProjectSettings.get_setting("application/config/version", "7.5")), 18, CreamUI.TEXT_SOFT)
+	version.name = "VersionLabel"
+	version.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	version.offset_left = -180.0
+	version.offset_right = -24.0
+	version.offset_top = 20.0
+	version.offset_bottom = 52.0
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	version.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	version.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(version)
 	column.add_child(CreamUI.spacer(22))
 	var save_summary := SaveManager.save_summary()
 	var continue_button := CreamUI.button("Continue", 25, 420)

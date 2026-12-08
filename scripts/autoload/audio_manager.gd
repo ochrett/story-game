@@ -9,6 +9,7 @@ const LOOPING := [
 	"music_village", "music_school", "music_hope", "music_worry", "music_ending",
 	"amb_village_day", "amb_school_yard", "amb_classroom", "amb_corridor",
 	"amb_shed", "amb_warehouse", "sfx_conveyor_loop", "sfx_typing_loop",
+	"ambience_rain",
 ]
 
 const BUSES := ["Music", "Ambience", "SFX"]

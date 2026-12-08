@@ -18,15 +18,7 @@ static func make_ring(color: Color, radius := 0.55) -> MeshInstance3D:
 	var ring := MeshInstance3D.new()
 	ring.name = "Ring"
 	ring.mesh = torus
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = 1.6
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color.a = 0.85
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring.material_override = mat
+	ring.material_override = Style.flat_glow(color, 0.85)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return ring
 

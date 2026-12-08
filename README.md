@@ -66,6 +66,16 @@ both rides into the house end with an explicit enter-house objective, the shed d
 and both Chapter 3 quizzes now recover from a wrong answer. Chapter Select's Start Chapter
 buttons open each chapter at its own first beat and opening location.
 
+An atmosphere pass then gave the village a real sky. `scripts/atmosphere.gd` holds 26 named
+moments (morning, golden hour, sunset, dusk, night, dawn, overcast, rain, storm, the smoke
+days) that blend into each other over a few seconds, driving one `shaders/sky.gdshader`:
+the sun and moon rise and set along a short arc that always faces the camera, the distant
+hills are painted by the sky in each moment's own horizon colour, and the dawn sun carries a
+short lens flare that fades as it climbs. Rain is a sparse sheet of thin streaks over a wet
+ground shader with faint ripple rings, with a looping rain bed under it; a storm adds a
+purple bolt, a whole-sky flash and thunder that lags the flash by 0.7-1.9 s. Chapter beats
+call `SceneFlow.set_sky("ch2_sunset", 6.0)` so each scene changes time of day on its own.
+
 Phase 3 added Chapter 2, "Words That Spread", in ten playable beats: the mocking
 comment in Classroom X-4, a corridor of whispers that follow Indah as she walks, a
 Class X-4 group chat that pushes the peer count from 12 to 28 while she reads it, a
@@ -148,6 +158,7 @@ and the three-step porting note for the v7 branch.
 | `scripts/village_builder.gd` | assembles the map, stages views, runs the validator |
 | `scripts/village_kit.gd` | building, roof, door and prop plumbing |
 | `scripts/style.gd` | palette, materials, mesh helpers, blob shadows |
+| `scripts/world_curve.gd` | curve uniforms and the Label3D curve offset |
 | `scripts/interior_room.gd` | the shared cutaway-room builder |
 | `scripts/player.gd`, `camera_rig.gd` | movement and the 6.1 m fixed-boom camera |
 | `scripts/autoload/` | `GameState`, `AudioManager`, `SaveManager`, `DialogueManager`, `QuestManager`, `SceneFlow`, `CutsceneDirector` |
@@ -158,7 +169,7 @@ and the three-step porting note for the v7 branch.
 | `scripts/minigames/` | the teaching puzzles each beat opens |
 | `scripts/systems/` | interactable props, doors and character actors |
 | `scripts/tests/` | the automated playthroughs used to verify each chapter |
-| `shaders/` | world curve, water, foliage and overlay shaders |
+| `shaders/` | world curve, flat/glow, water, foliage and overlay shaders |
 | `textures/`, `audio/` | generated assets, all original |
 | `tools/generate_assets.py` | regenerates the texture and audio sets |
 | `tools/render_staging_views.ps1` | re-renders every staging screenshot |

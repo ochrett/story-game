@@ -65,10 +65,9 @@ func _sync_beacon() -> void:
 		ring.rings = 28
 		ring.ring_segments = 8
 		_beacon_mesh.mesh = ring
-		var mat: StandardMaterial3D = Style.flat_lit(Color("#CFEFD8"))
-		mat.emission_enabled = true
-		mat.emission = Color("#8FD8AE")
-		mat.emission_energy_multiplier = 0.45
+		var mat := (Style.flat_lit(Color("#CFEFD8")) as ShaderMaterial).duplicate() as ShaderMaterial
+		mat.set_shader_parameter("emission_color", Color("#8FD8AE"))
+		mat.set_shader_parameter("emission_energy", 0.45)
 		_beacon_mesh.material_override = mat
 		_beacon_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_beacon.add_child(_beacon_mesh)
