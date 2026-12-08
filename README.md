@@ -117,6 +117,19 @@ godot --headless --path . --quit     # load everything, print the layout verdict
 The keyboard map is the same one the chapters are written against; Chapter 1-3
 prompts use `E` for every interaction so nothing has to be relearned mid-story.
 
+### Debug overlay
+
+Press **F1 + F2 + F3** together (any order, within one second) to toggle a
+self-contained debug layer: a live FPS/performance panel in the top-right and a
+command console in the bottom-right. Press `/` while it is open to type commands.
+**F4** (or the `−` button in the panel header) collapses the performance panel to
+a compact FPS bar and expands it again. `/freecam true`, `/fly true`,
+`/noclip true` and `/camera_unlock true` are the movement and camera switches;
+`/help` lists every command. Closing the overlay (the same chord) always returns
+the camera, player physics and console to normal. See
+[`scripts/debug/README.md`](scripts/debug/README.md) for the full key/command table
+and the three-step porting note for the v7 branch.
+
 ## Folder map
 
 | Path | What lives there |
@@ -138,6 +151,7 @@ prompts use `E` for every interaction so nothing has to be relearned mid-story.
 | `scripts/interior_room.gd` | the shared cutaway-room builder |
 | `scripts/player.gd`, `camera_rig.gd` | movement and the 6.1 m fixed-boom camera |
 | `scripts/autoload/` | `GameState`, `AudioManager`, `SaveManager`, `DialogueManager`, `QuestManager`, `SceneFlow`, `CutsceneDirector` |
+| `scripts/debug/` | self-contained F1+F2+F3 debug overlay, console and self-test |
 | `scripts/ui/` | `CreamUI` palette, HUD, minimap, pause and settings cards |
 | `scripts/chapters/` | one director per chapter plus the runner that launches it |
 | `scripts/dialogue/` | every spoken line of every chapter in one table |
@@ -161,6 +175,7 @@ $G = 'C:\Users\Matthew\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stab
 & $G --headless --path . --quit-after 120 -- --layout-check
 & $G --headless --path . scenes/debug/prop_gallery.tscn -- --validate
 & $G --headless --path . scenes/debug/audio_loop_check.tscn   # AUDIO LOOP OK
+& $G --headless --path . scenes/debug/debug_overlay_selftest.tscn   # DEBUGTEST PASS
 & $G --headless --path . -- --ch1-test                        # CH1TEST PASS, then CH2
 & $G --headless --path . -- --ch2-test                        # CH2TEST PASS
 & $G --headless --path . -- --ch3-test                        # CH3TEST PASS, credits, seal

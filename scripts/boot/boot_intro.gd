@@ -133,6 +133,8 @@ func _build() -> void:
 	add_child(center)
 	var column := CreamUI.vbox(6)
 	center.add_child(column)
+	var logo := _logo()
+	column.add_child(logo)
 	var studio := CreamUI.title("RUANG 10", 84, CreamUI.TEXT)
 	studio.name = "StudioName"
 	column.add_child(studio)
@@ -141,9 +143,24 @@ func _build() -> void:
 	column.add_child(presents)
 	studio.modulate.a = 0.0
 	presents.modulate.a = 0.0
+	logo.modulate.a = 0.0
 	var tween := create_tween()
-	tween.tween_property(studio, "modulate:a", 1.0, 0.9)
+	tween.tween_property(logo, "modulate:a", 1.0, 0.9)
+	tween.parallel().tween_property(studio, "modulate:a", 1.0, 0.9)
 	tween.parallel().tween_property(presents, "modulate:a", 1.0, 1.3)
+
+## The Serviam mark sits above the studio name and fades in on the same curve,
+## so the card reads as one gesture instead of a stack of separate pops.
+func _logo() -> TextureRect:
+	var r := TextureRect.new()
+	r.name = "ServiamLogo"
+	r.texture = Style.texture("serviam_logo.png")
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(150, 144)
+	r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
 
 func _run() -> void:
 	await get_tree().create_timer(2.6).timeout
